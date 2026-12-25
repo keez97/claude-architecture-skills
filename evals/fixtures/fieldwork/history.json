@@ -1,0 +1,2253 @@
+{
+ "authors": {
+  "priya": "Priya Raman <priya.raman@example.com>",
+  "tom": "Tom Hallworth <tom.hallworth@example.com>",
+  "ines": "Ines Carvalho <ines.carvalho@example.com>"
+ },
+ "commits": [
+  {
+   "days_ago": 668,
+   "author": "priya",
+   "message": "Project skeleton: FastAPI app, settings, database session",
+   "files": [
+    "README.md",
+    ".gitignore",
+    "requirements.txt",
+    "requirements-dev.txt",
+    "pyproject.toml",
+    "app/__init__.py",
+    "app/main.py",
+    "app/core/__init__.py",
+    "app/core/config.py",
+    "app/core/db.py",
+    "app/core/errors.py",
+    "tests/__init__.py"
+   ]
+  },
+  {
+   "days_ago": 666,
+   "author": "priya",
+   "message": "Dockerfile and compose file for local Postgres",
+   "files": [
+    "Dockerfile",
+    "docker-compose.yml",
+    ".env.example"
+   ]
+  },
+  {
+   "days_ago": 663,
+   "author": "priya",
+   "message": "Businesses and users",
+   "files": [
+    "app/accounts/__init__.py",
+    "app/accounts/models.py",
+    "app/accounts/schemas.py",
+    "app/accounts/service.py",
+    "app/accounts/router.py",
+    "app/auth/__init__.py",
+    "app/auth/models.py",
+    "app/auth/schemas.py",
+    "app/auth/service.py",
+    "app/core/security.py",
+    "app/tables.py"
+   ]
+  },
+  {
+   "days_ago": 661,
+   "author": "priya",
+   "message": "Bearer token sign-in and request dependencies",
+   "files": [
+    "app/auth/service.py",
+    "app/auth/router.py",
+    "app/auth/dependencies.py",
+    "app/main.py",
+    "tests/conftest.py",
+    "tests/test_auth.py"
+   ]
+  },
+  {
+   "days_ago": 658,
+   "author": "priya",
+   "message": "Alembic setup and first migration",
+   "files": [
+    "alembic.ini",
+    "migrations/env.py",
+    "migrations/script.py.mako",
+    "migrations/versions/0001_core_schema.py",
+    "requirements.txt"
+   ]
+  },
+  {
+   "days_ago": 655,
+   "author": "priya",
+   "message": "ADR 0001: modular monolith with one database",
+   "files": [
+    "docs/adr/0001-modular-monolith.md",
+    "README.md"
+   ]
+  },
+  {
+   "days_ago": 652,
+   "author": "priya",
+   "message": "Customers: model, service, endpoints",
+   "files": [
+    "app/customers/__init__.py",
+    "app/customers/models.py",
+    "app/customers/schemas.py",
+    "app/customers/service.py",
+    "app/customers/router.py",
+    "app/main.py",
+    "app/tables.py",
+    "tests/test_customers.py"
+   ]
+  },
+  {
+   "days_ago": 649,
+   "author": "priya",
+   "message": "Pagination helper and JSON error responses",
+   "files": [
+    "app/core/pagination.py",
+    "app/core/errors.py",
+    "app/customers/router.py"
+   ]
+  },
+  {
+   "days_ago": 645,
+   "author": "priya",
+   "message": "Clock helpers; timestamps are stored as naive UTC",
+   "files": [
+    "app/core/clock.py",
+    "app/core/db.py"
+   ]
+  },
+  {
+   "days_ago": 641,
+   "author": "priya",
+   "message": "ADR 0003: tenancy by business_id in a shared database",
+   "files": [
+    "docs/adr/0003-tenancy.md"
+   ]
+  },
+  {
+   "days_ago": 638,
+   "author": "priya",
+   "message": "Crew members and skills",
+   "files": [
+    "app/crews/__init__.py",
+    "app/crews/models.py",
+    "app/crews/schemas.py",
+    "app/crews/service.py",
+    "app/crews/router.py",
+    "app/main.py",
+    "app/tables.py",
+    "migrations/versions/0001_core_schema.py",
+    "tests/test_crews.py"
+   ]
+  },
+  {
+   "days_ago": 634,
+   "author": "priya",
+   "message": "Jobs with line items",
+   "files": [
+    "app/jobs/__init__.py",
+    "app/jobs/models.py",
+    "app/jobs/schemas.py",
+    "app/jobs/service.py",
+    "app/jobs/router.py",
+    "app/main.py",
+    "app/tables.py",
+    "tests/test_jobs.py",
+    "tests/helpers.py"
+   ]
+  },
+  {
+   "days_ago": 631,
+   "author": "priya",
+   "message": "Per-business reference numbers (J-000001)",
+   "files": [
+    "app/core/sequences.py",
+    "app/jobs/service.py",
+    "migrations/versions/0001_core_schema.py"
+   ]
+  },
+  {
+   "days_ago": 628,
+   "author": "priya",
+   "message": "Scheduling rules: working hours, overlap, travel time",
+   "files": [
+    "app/scheduling/__init__.py",
+    "app/scheduling/rules.py",
+    "tests/test_scheduling_rules.py"
+   ]
+  },
+  {
+   "days_ago": 622,
+   "author": "priya",
+   "message": "Money helpers: pence, basis points, formatting",
+   "files": [
+    "app/core/money.py",
+    "app/jobs/service.py"
+   ]
+  },
+  {
+   "days_ago": 615,
+   "author": "priya",
+   "message": "Test helpers for a second business",
+   "files": [
+    "tests/conftest.py",
+    "tests/helpers.py",
+    "tests/test_accounts.py"
+   ]
+  },
+  {
+   "days_ago": 608,
+   "author": "tom",
+   "message": "Appointments: assign crew to a job",
+   "files": [
+    "app/scheduling/models.py",
+    "app/scheduling/schemas.py",
+    "app/scheduling/service.py",
+    "app/scheduling/router.py",
+    "app/main.py",
+    "app/tables.py",
+    "migrations/versions/0001_core_schema.py",
+    "tests/test_scheduling.py"
+   ]
+  },
+  {
+   "days_ago": 601,
+   "author": "tom",
+   "message": "Bank holidays by region, with Easter and substitute days",
+   "files": [
+    "app/scheduling/rules.py",
+    "tests/test_scheduling_rules.py"
+   ]
+  },
+  {
+   "days_ago": 596,
+   "author": "priya",
+   "message": "Quotes and quote lines",
+   "files": [
+    "app/quotes/__init__.py",
+    "app/quotes/models.py",
+    "app/quotes/schemas.py",
+    "app/quotes/service.py",
+    "app/quotes/router.py",
+    "app/main.py",
+    "app/tables.py",
+    "migrations/versions/0001_core_schema.py",
+    "tests/test_quotes.py"
+   ]
+  },
+  {
+   "days_ago": 590,
+   "author": "tom",
+   "message": "Crew time off",
+   "files": [
+    "app/crews/models.py",
+    "app/crews/schemas.py",
+    "app/crews/service.py",
+    "app/crews/router.py",
+    "tests/test_crews.py"
+   ]
+  },
+  {
+   "days_ago": 585,
+   "author": "priya",
+   "message": "Job notes",
+   "files": [
+    "app/jobs/models.py",
+    "app/jobs/schemas.py",
+    "app/jobs/service.py",
+    "app/jobs/router.py"
+   ]
+  },
+  {
+   "days_ago": 575,
+   "author": "tom",
+   "message": "Skills catalogue, certificates and the apprentice rule",
+   "files": [
+    "app/scheduling/rules.py",
+    "app/crews/models.py",
+    "tests/test_scheduling_rules.py"
+   ]
+  },
+  {
+   "days_ago": 568,
+   "author": "priya",
+   "message": "Email client for the mail relay",
+   "files": [
+    "app/notifications/__init__.py",
+    "app/notifications/email.py",
+    "app/notifications/templates.py",
+    "app/core/config.py",
+    ".env.example"
+   ]
+  },
+  {
+   "days_ago": 560,
+   "author": "priya",
+   "message": "Estimate pricing for jobs and quotes",
+   "files": [
+    "app/jobs/pricing.py",
+    "app/jobs/service.py",
+    "app/quotes/service.py",
+    "tests/test_pricing.py"
+   ]
+  },
+  {
+   "days_ago": 552,
+   "author": "tom",
+   "message": "SMS client for the text gateway",
+   "files": [
+    "app/notifications/sms.py",
+    "app/notifications/templates.py",
+    ".env.example"
+   ]
+  },
+  {
+   "days_ago": 546,
+   "author": "tom",
+   "message": "Suggest slots for a job",
+   "files": [
+    "app/scheduling/service.py",
+    "app/scheduling/router.py",
+    "app/scheduling/schemas.py"
+   ]
+  },
+  {
+   "days_ago": 540,
+   "author": "tom",
+   "message": "Rank suggested slots by travel and spread of work",
+   "files": [
+    "app/scheduling/rules.py",
+    "tests/test_scheduling_rules.py"
+   ]
+  },
+  {
+   "days_ago": 536,
+   "author": "priya",
+   "message": "Add Celery and Redis for background email and SMS",
+   "files": [
+    "requirements.txt",
+    "docker-compose.yml",
+    "app/core/config.py",
+    ".env.example"
+   ],
+   "add": [
+    "app/tasks/__init__.py",
+    "app/tasks/celery_app.py",
+    "app/tasks/notifications.py",
+    "app/tasks/reminders.py",
+    "app/core/redis.py"
+   ]
+  },
+  {
+   "days_ago": 528,
+   "author": "priya",
+   "message": "Send appointment texts from a Celery task",
+   "files": [
+    "app/scheduling/service.py",
+    "app/notifications/templates.py"
+   ]
+  },
+  {
+   "days_ago": 520,
+   "author": "tom",
+   "message": "Customers: repository interface, SQL implementation and factory",
+   "files": [
+    "app/customers/domain.py",
+    "app/customers/repository.py",
+    "app/customers/sql_repository.py",
+    "app/customers/factory.py",
+    "app/customers/mappers.py",
+    "app/customers/service.py",
+    "app/customers/router.py"
+   ]
+  },
+  {
+   "days_ago": 512,
+   "author": "tom",
+   "message": "Customer search and archive",
+   "files": [
+    "app/customers/sql_repository.py",
+    "app/customers/service.py",
+    "app/customers/schemas.py",
+    "app/customers/router.py",
+    "tests/test_customers.py"
+   ]
+  },
+  {
+   "days_ago": 505,
+   "author": "priya",
+   "message": "Request logging",
+   "files": [
+    "app/core/logging.py",
+    "app/main.py"
+   ]
+  },
+  {
+   "days_ago": 498,
+   "author": "tom",
+   "message": "Daily and weekly load limits, rest between days",
+   "files": [
+    "app/scheduling/rules.py",
+    "tests/test_scheduling_rules.py"
+   ]
+  },
+  {
+   "days_ago": 490,
+   "author": "priya",
+   "message": "Roles and user management",
+   "files": [
+    "app/auth/service.py",
+    "app/auth/router.py",
+    "app/auth/schemas.py",
+    "app/auth/dependencies.py",
+    "tests/test_auth.py"
+   ]
+  },
+  {
+   "days_ago": 480,
+   "author": "priya",
+   "message": "Business settings: tax rate, invoice terms, hourly rate",
+   "files": [
+    "app/accounts/models.py",
+    "app/accounts/schemas.py",
+    "app/accounts/service.py",
+    "app/accounts/router.py",
+    "migrations/versions/0001_core_schema.py",
+    "tests/test_accounts.py"
+   ]
+  },
+  {
+   "days_ago": 470,
+   "author": "priya",
+   "message": "Invoices: model, numbering, totals",
+   "files": [
+    "app/invoicing/__init__.py",
+    "app/invoicing/models.py",
+    "app/invoicing/schemas.py",
+    "app/invoicing/numbering.py",
+    "app/invoicing/totals.py",
+    "app/invoicing/service.py",
+    "app/invoicing/router.py",
+    "app/main.py",
+    "app/tables.py",
+    "app/core/sequences.py",
+    "migrations/versions/0003_invoices_and_payments.py",
+    "tests/test_invoicing.py"
+   ]
+  },
+  {
+   "days_ago": 463,
+   "author": "priya",
+   "message": "Plain-text invoice rendering",
+   "files": [
+    "app/invoicing/render.py",
+    "app/invoicing/service.py",
+    "app/invoicing/router.py"
+   ]
+  },
+  {
+   "days_ago": 455,
+   "author": "tom",
+   "message": "Customer preferred windows and emergency cover",
+   "files": [
+    "app/scheduling/rules.py",
+    "app/scheduling/schemas.py",
+    "tests/test_scheduling_rules.py"
+   ]
+  },
+  {
+   "days_ago": 450,
+   "author": "tom",
+   "message": "Parts catalogue and stock movements",
+   "files": [
+    "app/parts/__init__.py",
+    "app/parts/models.py",
+    "app/parts/schemas.py",
+    "app/parts/service.py",
+    "app/parts/router.py",
+    "app/main.py",
+    "app/tables.py",
+    "migrations/versions/0002_parts_and_stock.py",
+    "tests/test_parts.py"
+   ]
+  },
+  {
+   "days_ago": 443,
+   "author": "priya",
+   "message": "Bump FastAPI and pydantic",
+   "files": [
+    "requirements.txt"
+   ]
+  },
+  {
+   "days_ago": 436,
+   "author": "priya",
+   "message": "Paystream client and card payments",
+   "files": [
+    "app/payments/__init__.py",
+    "app/payments/models.py",
+    "app/payments/schemas.py",
+    "app/payments/provider.py",
+    "app/payments/service.py",
+    "app/payments/router.py",
+    "app/main.py",
+    "app/tables.py",
+    "migrations/versions/0003_invoices_and_payments.py",
+    ".env.example",
+    "tests/test_payments.py"
+   ]
+  },
+  {
+   "days_ago": 430,
+   "author": "ines",
+   "message": "Manual payments: cash, cheque, bank transfer",
+   "files": [
+    "app/payments/service.py",
+    "app/payments/schemas.py",
+    "app/payments/router.py",
+    "tests/test_payments.py"
+   ]
+  },
+  {
+   "days_ago": 425,
+   "author": "ines",
+   "message": "README: how to run the app and the tests",
+   "files": [
+    "README.md"
+   ]
+  },
+  {
+   "days_ago": 421,
+   "author": "tom",
+   "message": "Day utilisation and route length helpers",
+   "files": [
+    "app/scheduling/rules.py",
+    "app/scheduling/service.py",
+    "tests/test_scheduling_rules.py"
+   ]
+  },
+  {
+   "days_ago": 415,
+   "author": "ines",
+   "message": "Audit trail",
+   "files": [
+    "app/audit/__init__.py",
+    "app/audit/models.py",
+    "app/audit/schemas.py",
+    "app/audit/service.py",
+    "app/audit/router.py",
+    "app/main.py",
+    "app/tables.py",
+    "migrations/versions/0001_core_schema.py",
+    "app/jobs/service.py",
+    "tests/test_audit.py"
+   ]
+  },
+  {
+   "days_ago": 408,
+   "author": "tom",
+   "message": "Day board for the office",
+   "files": [
+    "app/scheduling/service.py",
+    "app/scheduling/router.py",
+    "app/scheduling/schemas.py"
+   ]
+  },
+  {
+   "days_ago": 402,
+   "author": "ines",
+   "message": "Payment links",
+   "files": [
+    "app/payments/provider.py",
+    "app/payments/service.py",
+    "app/payments/router.py"
+   ]
+  },
+  {
+   "days_ago": 396,
+   "author": "priya",
+   "message": "CLAUDE.md with the conventions",
+   "files": [
+    "CLAUDE.md"
+   ]
+  },
+  {
+   "days_ago": 390,
+   "author": "ines",
+   "message": "Revenue reports with read-only SQL",
+   "files": [
+    "app/reports/__init__.py",
+    "app/reports/queries.py",
+    "app/reports/schemas.py",
+    "app/reports/service.py",
+    "app/reports/router.py",
+    "app/main.py",
+    "docs/adr/0001-modular-monolith.md",
+    "tests/test_reports.py"
+   ]
+  },
+  {
+   "days_ago": 386,
+   "author": "tom",
+   "message": "Certificates expiring soon",
+   "files": [
+    "app/scheduling/service.py",
+    "app/scheduling/router.py",
+    "app/crews/service.py"
+   ]
+  },
+  {
+   "days_ago": 382,
+   "author": "ines",
+   "message": "Aged debtors report",
+   "files": [
+    "app/reports/queries.py",
+    "app/reports/service.py",
+    "app/reports/router.py",
+    "app/reports/schemas.py"
+   ]
+  },
+  {
+   "days_ago": 379,
+   "author": "priya",
+   "message": "Scripts: seed a demo business",
+   "files": [
+    "scripts/__init__.py",
+    "scripts/seed_demo.py"
+   ]
+  },
+  {
+   "days_ago": 376,
+   "author": "tom",
+   "message": "Use on job: bill a part and take it from stock",
+   "files": [
+    "app/parts/service.py",
+    "app/parts/router.py",
+    "app/jobs/service.py",
+    "tests/test_parts.py"
+   ]
+  },
+  {
+   "days_ago": 373,
+   "author": "priya",
+   "message": "Expire quotes nightly",
+   "files": [
+    "scripts/expire_quotes.py",
+    "app/quotes/service.py"
+   ]
+  },
+  {
+   "days_ago": 355,
+   "author": "ines",
+   "message": "Paystream webhooks: confirm payment links",
+   "files": [
+    "app/payments/webhooks.py",
+    "app/payments/router.py",
+    "app/core/http.py",
+    "app/core/security.py",
+    "tests/test_payments.py"
+   ]
+  },
+  {
+   "days_ago": 353,
+   "author": "priya",
+   "message": "Start, complete and cancel jobs",
+   "files": [
+    "app/jobs/service.py",
+    "app/jobs/router.py",
+    "app/jobs/schemas.py",
+    "tests/test_jobs.py"
+   ]
+  },
+  {
+   "days_ago": 352,
+   "author": "ines",
+   "message": "Named report periods (this month, last quarter)",
+   "files": [
+    "app/reports/service.py",
+    "app/reports/router.py",
+    "app/core/clock.py",
+    "tests/test_reports.py"
+   ]
+  },
+  {
+   "days_ago": 350,
+   "author": "priya",
+   "message": "Invoice a finished job from its line items",
+   "files": [
+    "app/jobs/models.py",
+    "app/invoicing/service.py",
+    "app/invoicing/router.py",
+    "tests/test_invoicing.py"
+   ]
+  },
+  {
+   "days_ago": 348,
+   "author": "priya",
+   "message": "Accepting a quote creates the job",
+   "files": [
+    "app/quotes/service.py",
+    "app/jobs/service.py",
+    "app/quotes/router.py",
+    "tests/test_quotes.py"
+   ]
+  },
+  {
+   "days_ago": 347,
+   "author": "priya",
+   "message": "Void invoices",
+   "files": [
+    "app/invoicing/service.py",
+    "app/invoicing/router.py",
+    "app/invoicing/schemas.py",
+    "tests/test_invoicing.py"
+   ]
+  },
+  {
+   "days_ago": 346,
+   "author": "tom",
+   "message": "Check an assignment without booking it",
+   "files": [
+    "app/scheduling/service.py",
+    "app/scheduling/router.py",
+    "app/scheduling/schemas.py"
+   ]
+  },
+  {
+   "days_ago": 344,
+   "author": "ines",
+   "message": "Refund card and manual payments",
+   "files": [
+    "app/payments/service.py",
+    "app/payments/provider.py",
+    "app/payments/router.py",
+    "app/payments/schemas.py",
+    "tests/test_payments.py"
+   ]
+  },
+  {
+   "days_ago": 343,
+   "author": "priya",
+   "message": "Discounts on quotes and invoices",
+   "files": [
+    "app/jobs/pricing.py",
+    "app/invoicing/totals.py",
+    "app/jobs/schemas.py",
+    "app/invoicing/schemas.py",
+    "tests/test_pricing.py",
+    "tests/test_invoicing.py"
+   ]
+  },
+  {
+   "days_ago": 342,
+   "author": "tom",
+   "message": "Crew skills with levels and expiry dates",
+   "files": [
+    "app/crews/models.py",
+    "app/crews/schemas.py",
+    "app/crews/service.py",
+    "tests/test_crews.py"
+   ]
+  },
+  {
+   "days_ago": 339,
+   "author": "priya",
+   "message": "Change password and revoke tokens",
+   "files": [
+    "app/auth/service.py",
+    "app/auth/router.py",
+    "app/auth/schemas.py",
+    "tests/test_auth.py"
+   ]
+  },
+  {
+   "days_ago": 338,
+   "author": "priya",
+   "message": "Carry the job's discount onto its invoice",
+   "files": [
+    "app/jobs/models.py",
+    "app/invoicing/service.py",
+    "tests/test_invoicing.py"
+   ]
+  },
+  {
+   "days_ago": 336,
+   "author": "priya",
+   "message": "Send and decline quotes",
+   "files": [
+    "app/quotes/service.py",
+    "app/quotes/router.py",
+    "app/quotes/schemas.py",
+    "tests/test_quotes.py"
+   ]
+  },
+  {
+   "days_ago": 335,
+   "author": "priya",
+   "message": "Remove Celery and Redis\n\nQueued tasks were lost twice: once when Redis was restarted during the host\nupgrade, and once when a deploy left the workers on old code and the\nreminder tasks were dropped after their retries. The broker, the worker\npool and their monitoring are more than three of us want to operate for a\nfew thousand messages a day.\n\nEmail and SMS are sent by the services that raise them.",
+   "files": [
+    "requirements.txt",
+    "docker-compose.yml",
+    "app/core/config.py",
+    ".env.example",
+    "app/scheduling/service.py",
+    "app/invoicing/service.py",
+    "app/payments/service.py"
+   ],
+   "delete": [
+    "app/tasks/__init__.py",
+    "app/tasks/celery_app.py",
+    "app/tasks/notifications.py",
+    "app/tasks/reminders.py",
+    "app/core/redis.py"
+   ]
+  },
+  {
+   "days_ago": 333,
+   "author": "tom",
+   "message": "Receive stock and update unit cost",
+   "files": [
+    "app/parts/service.py",
+    "app/parts/router.py",
+    "app/parts/schemas.py",
+    "tests/test_parts.py"
+   ]
+  },
+  {
+   "days_ago": 330,
+   "author": "tom",
+   "message": "Text crew and customer when a visit is rescheduled",
+   "files": [
+    "app/scheduling/service.py",
+    "app/notifications/templates.py",
+    "tests/test_scheduling.py"
+   ]
+  },
+  {
+   "days_ago": 328,
+   "author": "priya",
+   "message": "ADR 0003: list the lookups that run before the business is known",
+   "files": [
+    "docs/adr/0003-tenancy.md"
+   ]
+  },
+  {
+   "days_ago": 327,
+   "author": "priya",
+   "message": "Copy required skills from the quote to the job",
+   "files": [
+    "app/quotes/service.py",
+    "app/jobs/service.py",
+    "app/jobs/schemas.py",
+    "app/quotes/schemas.py"
+   ]
+  },
+  {
+   "days_ago": 326,
+   "author": "tom",
+   "message": "Text crew and customer when a visit is cancelled",
+   "files": [
+    "app/scheduling/service.py",
+    "app/notifications/templates.py"
+   ]
+  },
+  {
+   "days_ago": 322,
+   "author": "priya",
+   "message": "Add completed_at to jobs; invoices are raised from finished jobs",
+   "files": [
+    "app/jobs/models.py",
+    "app/jobs/service.py",
+    "app/invoicing/service.py",
+    "migrations/versions/0001_core_schema.py"
+   ]
+  },
+  {
+   "days_ago": 320,
+   "author": "ines",
+   "message": "Attachments on jobs and customers",
+   "files": [
+    "app/attachments/__init__.py",
+    "app/attachments/models.py",
+    "app/attachments/schemas.py",
+    "app/attachments/storage.py",
+    "app/attachments/service.py",
+    "app/attachments/router.py",
+    "app/main.py",
+    "app/tables.py",
+    "migrations/versions/0004_attachments.py",
+    "tests/test_attachments.py"
+   ]
+  },
+  {
+   "days_ago": 318,
+   "author": "ines",
+   "message": "Welcome email for new customers",
+   "files": [
+    "app/customers/service.py",
+    "app/notifications/templates.py",
+    "tests/test_customers.py"
+   ]
+  },
+  {
+   "days_ago": 316,
+   "author": "priya",
+   "message": "Overdue invoices",
+   "files": [
+    "app/invoicing/service.py",
+    "app/invoicing/router.py",
+    "tests/test_invoicing.py"
+   ]
+  },
+  {
+   "days_ago": 314,
+   "author": "priya",
+   "message": "Email the customer when their job is completed",
+   "files": [
+    "app/jobs/service.py",
+    "app/notifications/templates.py",
+    "tests/test_jobs.py"
+   ]
+  },
+  {
+   "days_ago": 311,
+   "author": "priya",
+   "message": "Filter and search the jobs list",
+   "files": [
+    "app/jobs/service.py",
+    "app/jobs/router.py",
+    "tests/test_jobs.py"
+   ]
+  },
+  {
+   "days_ago": 310,
+   "author": "priya",
+   "message": "Minimum labour charge and quarter-hour billing",
+   "files": [
+    "app/jobs/pricing.py",
+    "tests/test_pricing.py"
+   ]
+  },
+  {
+   "days_ago": 308,
+   "author": "ines",
+   "message": "Crew hours report",
+   "files": [
+    "app/reports/queries.py",
+    "app/reports/service.py",
+    "app/reports/router.py"
+   ]
+  },
+  {
+   "days_ago": 305,
+   "author": "priya",
+   "message": "Price quotes through the job estimate",
+   "files": [
+    "app/quotes/service.py",
+    "app/jobs/service.py",
+    "tests/test_quotes.py"
+   ]
+  },
+  {
+   "days_ago": 303,
+   "author": "ines",
+   "message": "Tests: builders for finished jobs and sent invoices",
+   "files": [
+    "tests/helpers.py",
+    "tests/conftest.py"
+   ]
+  },
+  {
+   "days_ago": 301,
+   "author": "priya",
+   "message": "Mark the job invoiced when its invoice is raised",
+   "files": [
+    "app/jobs/models.py",
+    "app/invoicing/service.py"
+   ]
+  },
+  {
+   "days_ago": 300,
+   "author": "tom",
+   "message": "Export invoices to Xero",
+   "files": [
+    "app/integrations/__init__.py",
+    "app/integrations/models.py",
+    "app/integrations/schemas.py",
+    "app/integrations/xero_client.py",
+    "app/integrations/export.py",
+    "app/integrations/status_map.py",
+    "app/integrations/service.py",
+    "app/integrations/router.py",
+    "app/invoicing/service.py",
+    "app/invoicing/models.py",
+    "migrations/versions/0005_accounting.py",
+    "app/main.py",
+    "app/tables.py",
+    "app/core/config.py",
+    ".env.example",
+    "tests/test_integrations.py"
+   ]
+  },
+  {
+   "days_ago": 298,
+   "author": "tom",
+   "message": "Start and finish visits from the crew app",
+   "files": [
+    "app/scheduling/service.py",
+    "app/scheduling/router.py",
+    "app/scheduling/models.py",
+    "tests/test_scheduling.py"
+   ]
+  },
+  {
+   "days_ago": 296,
+   "author": "priya",
+   "message": "Untaxed lines on quotes and invoices",
+   "files": [
+    "app/jobs/pricing.py",
+    "app/invoicing/totals.py",
+    "tests/test_pricing.py"
+   ]
+  },
+  {
+   "days_ago": 294,
+   "author": "priya",
+   "message": "Deactivate users",
+   "files": [
+    "app/auth/service.py",
+    "app/auth/router.py",
+    "tests/test_auth.py"
+   ]
+  },
+  {
+   "days_ago": 292,
+   "author": "tom",
+   "message": "Xero: reuse contacts by email address",
+   "files": [
+    "app/integrations/export.py",
+    "app/integrations/xero_client.py"
+   ]
+  },
+  {
+   "days_ago": 290,
+   "author": "priya",
+   "message": "Reopen a cancelled job",
+   "files": [
+    "app/jobs/service.py",
+    "app/jobs/router.py"
+   ]
+  },
+  {
+   "days_ago": 288,
+   "author": "ines",
+   "message": "Attachments: size limit and allowed types",
+   "files": [
+    "app/attachments/storage.py",
+    "app/attachments/service.py",
+    "tests/test_attachments.py"
+   ]
+  },
+  {
+   "days_ago": 286,
+   "author": "ines",
+   "message": "Record declined cards with the provider's reason",
+   "files": [
+    "app/payments/service.py",
+    "app/payments/models.py",
+    "app/core/errors.py",
+    "tests/test_payments.py"
+   ]
+  },
+  {
+   "days_ago": 284,
+   "author": "priya",
+   "message": "Taxable flag on job lines, carried through to invoice lines",
+   "files": [
+    "app/jobs/models.py",
+    "app/jobs/schemas.py",
+    "app/invoicing/service.py",
+    "app/invoicing/models.py"
+   ]
+  },
+  {
+   "days_ago": 282,
+   "author": "priya",
+   "message": "Quote validity and expiry",
+   "files": [
+    "app/quotes/service.py",
+    "app/quotes/models.py",
+    "tests/test_quotes.py"
+   ]
+  },
+  {
+   "days_ago": 279,
+   "author": "ines",
+   "message": "CSV download for revenue by customer",
+   "files": [
+    "app/reports/service.py",
+    "app/reports/router.py",
+    "tests/test_reports.py"
+   ]
+  },
+  {
+   "days_ago": 276,
+   "author": "priya",
+   "message": "ADR 0002: a database outbox instead of Celery",
+   "files": [
+    "docs/adr/0002-outbox-instead-of-celery.md",
+    "README.md",
+    "CLAUDE.md"
+   ]
+  },
+  {
+   "days_ago": 275,
+   "author": "tom",
+   "message": "Low stock list",
+   "files": [
+    "app/parts/service.py",
+    "app/parts/router.py"
+   ]
+  },
+  {
+   "days_ago": 270,
+   "author": "priya",
+   "message": "Add the outbox and its worker; invoice emails go through it",
+   "files": [
+    "app/core/outbox.py",
+    "worker/__init__.py",
+    "worker/outbox_worker.py",
+    "app/invoicing/service.py",
+    "app/notifications/service.py",
+    "migrations/versions/0006_outbox.py",
+    "app/tables.py",
+    "docker-compose.yml",
+    "tests/test_outbox_worker.py"
+   ]
+  },
+  {
+   "days_ago": 269,
+   "author": "tom",
+   "message": "SMS: normalise UK mobile numbers",
+   "files": [
+    "app/notifications/sms.py",
+    "tests/test_scheduling.py"
+   ]
+  },
+  {
+   "days_ago": 268,
+   "author": "priya",
+   "message": "Revise the quote when the job's lines change",
+   "files": [
+    "app/quotes/service.py",
+    "app/jobs/service.py",
+    "tests/test_quotes.py"
+   ]
+  },
+  {
+   "days_ago": 266,
+   "author": "priya",
+   "message": "Due dates skip weekends; check digits on payment references",
+   "files": [
+    "app/invoicing/numbering.py",
+    "tests/test_invoicing.py"
+   ]
+  },
+  {
+   "days_ago": 264,
+   "author": "tom",
+   "message": "Finishing a visit records notes and completes the job",
+   "files": [
+    "app/scheduling/service.py",
+    "app/scheduling/schemas.py"
+   ]
+  },
+  {
+   "days_ago": 263,
+   "author": "priya",
+   "message": "Alembic reads the database URL from settings",
+   "files": [
+    "migrations/env.py",
+    "alembic.ini"
+   ]
+  },
+  {
+   "days_ago": 262,
+   "author": "priya",
+   "message": "Outbox: retry with backoff and stop after six attempts",
+   "files": [
+    "app/core/outbox.py",
+    "worker/outbox_worker.py",
+    "app/core/config.py",
+    "tests/test_outbox_worker.py"
+   ]
+  },
+  {
+   "days_ago": 260,
+   "author": "tom",
+   "message": "Add ruff and sort imports",
+   "files": [
+    "requirements-dev.txt",
+    "pyproject.toml",
+    "app/tables.py"
+   ]
+  },
+  {
+   "days_ago": 259,
+   "author": "priya",
+   "message": "Mark the job paid when its invoice is settled",
+   "files": [
+    "app/jobs/models.py",
+    "app/invoicing/service.py",
+    "app/payments/webhooks.py"
+   ]
+  },
+  {
+   "days_ago": 255,
+   "author": "tom",
+   "message": "Crew members with a given skill",
+   "files": [
+    "app/crews/service.py",
+    "app/crews/router.py"
+   ]
+  },
+  {
+   "days_ago": 252,
+   "author": "tom",
+   "message": "Xero webhooks keep the invoice status in step",
+   "files": [
+    "app/integrations/webhooks.py",
+    "app/integrations/service.py",
+    "app/integrations/router.py",
+    "app/integrations/status_map.py",
+    "app/invoicing/service.py",
+    "tests/test_integrations.py"
+   ]
+  },
+  {
+   "days_ago": 250,
+   "author": "ines",
+   "message": "Audit list with filters",
+   "files": [
+    "app/audit/service.py",
+    "app/audit/router.py",
+    "app/audit/schemas.py",
+    "tests/test_audit.py"
+   ]
+  },
+  {
+   "days_ago": 247,
+   "author": "priya",
+   "message": "Round half-up wherever money is computed",
+   "files": [
+    "app/core/money.py",
+    "app/jobs/pricing.py",
+    "app/invoicing/totals.py"
+   ]
+  },
+  {
+   "days_ago": 244,
+   "author": "ines",
+   "message": "Sort revenue by customer on any column",
+   "files": [
+    "app/reports/router.py",
+    "app/reports/queries.py"
+   ]
+  },
+  {
+   "days_ago": 242,
+   "author": "ines",
+   "message": "Tenancy tests for customers, jobs and invoices",
+   "files": [
+    "tests/test_tenancy.py"
+   ]
+  },
+  {
+   "days_ago": 240,
+   "author": "ines",
+   "message": "Payment receipts go through the outbox",
+   "files": [
+    "app/payments/service.py",
+    "app/notifications/service.py",
+    "app/notifications/templates.py",
+    "tests/test_payments.py"
+   ]
+  },
+  {
+   "days_ago": 238,
+   "author": "priya",
+   "message": "Labour estimate endpoint",
+   "files": [
+    "app/jobs/service.py",
+    "app/jobs/router.py",
+    "app/jobs/schemas.py",
+    "tests/test_jobs.py"
+   ]
+  },
+  {
+   "days_ago": 236,
+   "author": "priya",
+   "message": "Cancelling a job reopens its quote",
+   "files": [
+    "app/quotes/service.py",
+    "app/jobs/service.py",
+    "tests/test_jobs.py"
+   ]
+  },
+  {
+   "days_ago": 233,
+   "author": "priya",
+   "message": "Email: timeout from settings",
+   "files": [
+    "app/notifications/email.py",
+    "app/core/config.py"
+   ]
+  },
+  {
+   "days_ago": 231,
+   "author": "priya",
+   "message": "Store part_id on job lines and copy it to invoice lines",
+   "files": [
+    "app/jobs/models.py",
+    "app/invoicing/service.py",
+    "app/invoicing/models.py",
+    "app/parts/service.py"
+   ]
+  },
+  {
+   "days_ago": 228,
+   "author": "tom",
+   "message": "Day board shows utilisation per crew member",
+   "files": [
+    "app/scheduling/service.py",
+    "app/scheduling/router.py",
+    "tests/test_scheduling.py"
+   ]
+  },
+  {
+   "days_ago": 226,
+   "author": "ines",
+   "message": "Parts usage report",
+   "files": [
+    "app/reports/queries.py",
+    "app/reports/service.py",
+    "app/reports/router.py",
+    "app/reports/schemas.py",
+    "tests/test_reports.py"
+   ]
+  },
+  {
+   "days_ago": 225,
+   "author": "priya",
+   "message": "Bump FastAPI, pydantic and uvicorn",
+   "files": [
+    "requirements.txt"
+   ]
+  },
+  {
+   "days_ago": 222,
+   "author": "priya",
+   "message": "Invoice status follows what has been paid",
+   "files": [
+    "app/invoicing/totals.py",
+    "app/invoicing/service.py",
+    "tests/test_invoicing.py"
+   ]
+  },
+  {
+   "days_ago": 218,
+   "author": "ines",
+   "message": "Report invoices that differ from the accounting package",
+   "files": [
+    "app/reports/queries.py",
+    "app/reports/service.py",
+    "app/reports/router.py",
+    "app/reports/schemas.py"
+   ]
+  },
+  {
+   "days_ago": 216,
+   "author": "priya",
+   "message": "Priority on jobs; urgent work first in the list",
+   "files": [
+    "app/jobs/models.py",
+    "app/jobs/schemas.py",
+    "app/jobs/service.py"
+   ]
+  },
+  {
+   "days_ago": 213,
+   "author": "ines",
+   "message": "Handle refund webhooks; a refunded job goes back to invoiced",
+   "files": [
+    "app/payments/webhooks.py",
+    "app/payments/service.py",
+    "app/invoicing/service.py",
+    "app/jobs/models.py",
+    "tests/test_payments.py"
+   ]
+  },
+  {
+   "days_ago": 211,
+   "author": "priya",
+   "message": "Editing a sent quote starts a new version",
+   "files": [
+    "app/quotes/service.py",
+    "app/quotes/models.py",
+    "app/quotes/schemas.py",
+    "tests/test_quotes.py"
+   ]
+  },
+  {
+   "days_ago": 208,
+   "author": "ines",
+   "message": "Customer billing address and notes",
+   "files": [
+    "app/customers/domain.py",
+    "app/customers/models.py",
+    "app/customers/mappers.py",
+    "app/customers/schemas.py",
+    "app/customers/sql_repository.py"
+   ]
+  },
+  {
+   "days_ago": 206,
+   "author": "tom",
+   "message": "Worker: poll interval and batch size settings",
+   "files": [
+    "worker/outbox_worker.py",
+    "docker-compose.yml"
+   ]
+  },
+  {
+   "days_ago": 204,
+   "author": "priya",
+   "message": "Quote reference on job detail, job status on quote detail",
+   "files": [
+    "app/quotes/service.py",
+    "app/jobs/service.py",
+    "app/jobs/schemas.py",
+    "app/quotes/schemas.py",
+    "app/jobs/router.py",
+    "app/quotes/router.py"
+   ]
+  },
+  {
+   "days_ago": 201,
+   "author": "tom",
+   "message": "Default part price from cost plus markup",
+   "files": [
+    "app/parts/service.py",
+    "app/parts/schemas.py",
+    "tests/test_parts.py"
+   ]
+  },
+  {
+   "days_ago": 198,
+   "author": "priya",
+   "message": "Voiding an invoice returns its job to completed",
+   "files": [
+    "app/jobs/models.py",
+    "app/invoicing/service.py",
+    "tests/test_invoicing.py"
+   ]
+  },
+  {
+   "days_ago": 196,
+   "author": "priya",
+   "message": "Ignore the ruff cache",
+   "files": [
+    ".gitignore"
+   ]
+  },
+  {
+   "days_ago": 194,
+   "author": "ines",
+   "message": "Unbilled work report",
+   "files": [
+    "app/reports/queries.py",
+    "app/reports/service.py",
+    "app/reports/router.py",
+    "app/reports/schemas.py",
+    "tests/test_reports.py"
+   ]
+  },
+  {
+   "days_ago": 190,
+   "author": "ines",
+   "message": "Search across customers, jobs, quotes and invoices",
+   "files": [
+    "app/search/__init__.py",
+    "app/search/models.py",
+    "app/search/schemas.py",
+    "app/search/service.py",
+    "app/search/router.py",
+    "scripts/reindex_search.py",
+    "migrations/versions/0007_search_documents.py",
+    "app/main.py",
+    "app/tables.py",
+    "app/core/config.py",
+    "README.md",
+    "tests/test_search.py"
+   ]
+  },
+  {
+   "days_ago": 188,
+   "author": "tom",
+   "message": "Bank holiday listing for the calendar",
+   "files": [
+    "app/scheduling/service.py",
+    "app/scheduling/router.py"
+   ]
+  },
+  {
+   "days_ago": 185,
+   "author": "priya",
+   "message": "Basis points for tax and discount rates",
+   "files": [
+    "app/jobs/pricing.py",
+    "app/invoicing/totals.py",
+    "app/accounts/schemas.py"
+   ]
+  },
+  {
+   "days_ago": 182,
+   "author": "ines",
+   "message": "Search: exact match on references",
+   "files": [
+    "app/search/service.py",
+    "tests/test_search.py"
+   ]
+  },
+  {
+   "days_ago": 180,
+   "author": "priya",
+   "message": "Dockerfile: install dependencies in their own layer",
+   "files": [
+    "Dockerfile"
+   ]
+  },
+  {
+   "days_ago": 178,
+   "author": "priya",
+   "message": "Job detail: customer name and line totals",
+   "files": [
+    "app/jobs/service.py",
+    "app/jobs/router.py",
+    "app/jobs/schemas.py"
+   ]
+  },
+  {
+   "days_ago": 176,
+   "author": "ines",
+   "message": "Attachments on quotes and invoices",
+   "files": [
+    "app/attachments/service.py",
+    "app/attachments/schemas.py",
+    "app/attachments/router.py"
+   ]
+  },
+  {
+   "days_ago": 173,
+   "author": "priya",
+   "message": "Edit the lines of a draft invoice",
+   "files": [
+    "app/invoicing/service.py",
+    "app/invoicing/router.py",
+    "app/invoicing/schemas.py"
+   ]
+  },
+  {
+   "days_ago": 171,
+   "author": "priya",
+   "message": "Quote versions: bump when revised from the job",
+   "files": [
+    "app/quotes/service.py",
+    "app/jobs/service.py",
+    "app/quotes/models.py"
+   ]
+  },
+  {
+   "days_ago": 169,
+   "author": "tom",
+   "message": "More bank holiday cases for Scotland and Ireland",
+   "files": [
+    "tests/test_scheduling_rules.py"
+   ]
+  },
+  {
+   "days_ago": 167,
+   "author": "ines",
+   "message": "Quote conversion report",
+   "files": [
+    "app/reports/queries.py",
+    "app/reports/service.py",
+    "app/reports/schemas.py"
+   ]
+  },
+  {
+   "days_ago": 164,
+   "author": "ines",
+   "message": "Reject webhooks with stale timestamps",
+   "files": [
+    "app/payments/webhooks.py",
+    "app/core/security.py",
+    "tests/test_payments.py"
+   ]
+  },
+  {
+   "days_ago": 163,
+   "author": "priya",
+   "message": "Site address on jobs, printed on the invoice",
+   "files": [
+    "app/jobs/models.py",
+    "app/jobs/schemas.py",
+    "app/invoicing/service.py",
+    "app/invoicing/render.py"
+   ]
+  },
+  {
+   "days_ago": 160,
+   "author": "tom",
+   "message": "Deactivate crew members",
+   "files": [
+    "app/crews/service.py",
+    "app/crews/router.py",
+    "app/crews/schemas.py",
+    "tests/test_crews.py"
+   ]
+  },
+  {
+   "days_ago": 157,
+   "author": "ines",
+   "message": "Search: filter by kind",
+   "files": [
+    "app/search/service.py",
+    "app/search/router.py",
+    "app/search/schemas.py",
+    "tests/test_search.py"
+   ]
+  },
+  {
+   "days_ago": 155,
+   "author": "priya",
+   "message": "CLAUDE.md: adding a table and a customer message",
+   "files": [
+    "CLAUDE.md"
+   ]
+  },
+  {
+   "days_ago": 152,
+   "author": "tom",
+   "message": "QuickBooks settings",
+   "files": [
+    "app/core/config.py",
+    ".env.example"
+   ]
+  },
+  {
+   "days_ago": 150,
+   "author": "tom",
+   "message": "Export invoices to QuickBooks Online",
+   "files": [
+    "app/integrations/export.py",
+    "app/integrations/status_map.py",
+    "app/integrations/webhooks.py",
+    "app/integrations/quickbooks_client.py",
+    "app/integrations/schemas.py",
+    "app/invoicing/service.py",
+    "app/reports/queries.py"
+   ]
+  },
+  {
+   "days_ago": 148,
+   "author": "tom",
+   "message": "Tests for the QuickBooks export",
+   "files": [
+    "tests/test_integrations.py"
+   ]
+  },
+  {
+   "days_ago": 146,
+   "author": "priya",
+   "message": "Fix quote expiry on the validity date itself",
+   "files": [
+    "app/quotes/service.py",
+    "tests/test_quotes.py"
+   ]
+  },
+  {
+   "days_ago": 144,
+   "author": "ines",
+   "message": "Customers: sort and page the list",
+   "files": [
+    "app/customers/sql_repository.py",
+    "app/customers/service.py",
+    "app/customers/router.py",
+    "tests/test_customers.py"
+   ]
+  },
+  {
+   "days_ago": 142,
+   "author": "priya",
+   "message": "Deposit calculation for quotes",
+   "files": [
+    "app/jobs/pricing.py",
+    "app/quotes/schemas.py",
+    "tests/test_pricing.py"
+   ]
+  },
+  {
+   "days_ago": 139,
+   "author": "tom",
+   "message": "QuickBooks: look for an existing customer before creating one",
+   "files": [
+    "app/integrations/export.py",
+    "app/integrations/quickbooks_client.py"
+   ]
+  },
+  {
+   "days_ago": 136,
+   "author": "priya",
+   "message": "Seed demo: add crew, parts and a finished job",
+   "files": [
+    "scripts/seed_demo.py"
+   ]
+  },
+  {
+   "days_ago": 135,
+   "author": "tom",
+   "message": "Cancelling the only visit clears the job's scheduled start",
+   "files": [
+    "app/scheduling/service.py",
+    "tests/test_scheduling.py"
+   ]
+  },
+  {
+   "days_ago": 133,
+   "author": "priya",
+   "message": "Keep the quote deposit in step when the job's discount changes",
+   "files": [
+    "app/quotes/service.py",
+    "app/jobs/service.py",
+    "tests/test_quotes.py"
+   ]
+  },
+  {
+   "days_ago": 130,
+   "author": "priya",
+   "message": "Business settings: quote validity days and call-out fee",
+   "files": [
+    "app/accounts/models.py",
+    "app/accounts/schemas.py",
+    "app/accounts/service.py",
+    "tests/test_accounts.py"
+   ]
+  },
+  {
+   "days_ago": 128,
+   "author": "priya",
+   "message": "Zero tax rate on quotes and invoices",
+   "files": [
+    "app/jobs/pricing.py",
+    "app/invoicing/totals.py",
+    "tests/test_invoicing.py"
+   ]
+  },
+  {
+   "days_ago": 126,
+   "author": "priya",
+   "message": "README: scheduled work table",
+   "files": [
+    "README.md"
+   ]
+  },
+  {
+   "days_ago": 124,
+   "author": "tom",
+   "message": "Stock movements list",
+   "files": [
+    "app/parts/service.py",
+    "app/parts/router.py",
+    "app/parts/schemas.py"
+   ]
+  },
+  {
+   "days_ago": 121,
+   "author": "priya",
+   "message": "Keep the cancel reason on the job; cancelled jobs cannot be invoiced",
+   "files": [
+    "app/jobs/models.py",
+    "app/jobs/service.py",
+    "app/invoicing/service.py"
+   ]
+  },
+  {
+   "days_ago": 119,
+   "author": "ines",
+   "message": "List payments with filters",
+   "files": [
+    "app/payments/service.py",
+    "app/payments/router.py",
+    "app/payments/schemas.py"
+   ]
+  },
+  {
+   "days_ago": 116,
+   "author": "ines",
+   "message": "Dashboard figures for the home screen",
+   "files": [
+    "app/reports/service.py",
+    "app/reports/router.py",
+    "app/reports/schemas.py",
+    "tests/test_reports.py"
+   ]
+  },
+  {
+   "days_ago": 114,
+   "author": "tom",
+   "message": "Fix travel band lookup for postcodes without a space",
+   "files": [
+    "app/scheduling/service.py",
+    "tests/test_scheduling.py"
+   ]
+  },
+  {
+   "days_ago": 112,
+   "author": "tom",
+   "message": "Export all pending invoices in one go",
+   "files": [
+    "app/integrations/service.py",
+    "app/integrations/router.py",
+    "app/integrations/schemas.py"
+   ]
+  },
+  {
+   "days_ago": 110,
+   "author": "tom",
+   "message": "Bump requests and psycopg",
+   "files": [
+    "requirements.txt"
+   ]
+  },
+  {
+   "days_ago": 108,
+   "author": "priya",
+   "message": "Add a line item from the crew app",
+   "files": [
+    "app/jobs/service.py",
+    "app/jobs/router.py",
+    "app/parts/service.py"
+   ]
+  },
+  {
+   "days_ago": 105,
+   "author": "priya",
+   "message": "Log request ids",
+   "files": [
+    "app/core/logging.py",
+    "app/main.py"
+   ]
+  },
+  {
+   "days_ago": 103,
+   "author": "ines",
+   "message": "Reindex removes documents for archived records",
+   "files": [
+    "app/search/service.py",
+    "scripts/reindex_search.py",
+    "tests/test_search.py"
+   ]
+  },
+  {
+   "days_ago": 99,
+   "author": "priya",
+   "message": "Quotes for a customer",
+   "files": [
+    "app/quotes/service.py",
+    "app/quotes/router.py"
+   ]
+  },
+  {
+   "days_ago": 97,
+   "author": "ines",
+   "message": "Fix the 31-60 day bucket boundary in aged debtors",
+   "files": [
+    "app/reports/service.py",
+    "tests/test_reports.py"
+   ]
+  },
+  {
+   "days_ago": 95,
+   "author": "priya",
+   "message": "Partially paid status while part of the balance remains",
+   "files": [
+    "app/invoicing/totals.py",
+    "app/invoicing/service.py"
+   ]
+  },
+  {
+   "days_ago": 93,
+   "author": "priya",
+   "message": "Longer job titles",
+   "files": [
+    "app/jobs/models.py",
+    "app/jobs/schemas.py",
+    "migrations/versions/0001_core_schema.py"
+   ]
+  },
+  {
+   "days_ago": 91,
+   "author": "ines",
+   "message": "Tests: record outbound requests in one place",
+   "files": [
+    "tests/conftest.py"
+   ]
+  },
+  {
+   "days_ago": 88,
+   "author": "priya",
+   "message": "Carry the site address from the quote to the job",
+   "files": [
+    "app/quotes/service.py",
+    "app/jobs/service.py",
+    "app/quotes/models.py",
+    "app/quotes/schemas.py"
+   ]
+  },
+  {
+   "days_ago": 86,
+   "author": "priya",
+   "message": "Token lifetime from settings",
+   "files": [
+    "app/auth/service.py",
+    "app/core/config.py",
+    "tests/test_auth.py"
+   ]
+  },
+  {
+   "days_ago": 84,
+   "author": "tom",
+   "message": "Time off: reject ranges that end before they start",
+   "files": [
+    "app/crews/schemas.py",
+    "app/crews/service.py",
+    "tests/test_crews.py"
+   ]
+  },
+  {
+   "days_ago": 82,
+   "author": "tom",
+   "message": "Skip inactive crew when suggesting slots",
+   "files": [
+    "app/scheduling/service.py",
+    "app/crews/service.py"
+   ]
+  },
+  {
+   "days_ago": 79,
+   "author": "ines",
+   "message": "Attachment downloads send the stored content type",
+   "files": [
+    "app/attachments/router.py",
+    "app/attachments/service.py"
+   ]
+  },
+  {
+   "days_ago": 77,
+   "author": "priya",
+   "message": "Line order on jobs, kept on the invoice",
+   "files": [
+    "app/jobs/models.py",
+    "app/jobs/schemas.py",
+    "app/invoicing/service.py"
+   ]
+  },
+  {
+   "days_ago": 74,
+   "author": "ines",
+   "message": "Payments for an invoice",
+   "files": [
+    "app/payments/service.py",
+    "app/payments/router.py"
+   ]
+  },
+  {
+   "days_ago": 71,
+   "author": "ines",
+   "message": "Payments by method report",
+   "files": [
+    "app/reports/queries.py",
+    "app/reports/router.py",
+    "tests/test_reports.py"
+   ]
+  },
+  {
+   "days_ago": 68,
+   "author": "tom",
+   "message": "Parts: search by SKU or name",
+   "files": [
+    "app/parts/service.py",
+    "app/parts/router.py",
+    "tests/test_parts.py"
+   ]
+  },
+  {
+   "days_ago": 66,
+   "author": "priya",
+   "message": "Cap discounts at 100% on quotes and invoices",
+   "files": [
+    "app/jobs/pricing.py",
+    "app/invoicing/totals.py",
+    "tests/test_pricing.py"
+   ]
+  },
+  {
+   "days_ago": 63,
+   "author": "tom",
+   "message": "Reject stock adjustments that would go below zero",
+   "files": [
+    "app/parts/service.py",
+    "tests/test_parts.py"
+   ]
+  },
+  {
+   "days_ago": 61,
+   "author": "ines",
+   "message": "Audit history for a single record",
+   "files": [
+    "app/audit/service.py",
+    "app/audit/router.py"
+   ]
+  },
+  {
+   "days_ago": 58,
+   "author": "tom",
+   "message": "Record failed exports with the provider's message",
+   "files": [
+    "app/integrations/service.py",
+    "app/integrations/models.py",
+    "tests/test_integrations.py"
+   ]
+  },
+  {
+   "days_ago": 56,
+   "author": "priya",
+   "message": "Users list for business owners",
+   "files": [
+    "app/auth/service.py",
+    "app/auth/router.py",
+    "app/auth/schemas.py"
+   ]
+  },
+  {
+   "days_ago": 54,
+   "author": "priya",
+   "message": "List invoices not yet exported",
+   "files": [
+    "app/invoicing/service.py",
+    "app/invoicing/router.py"
+   ]
+  },
+  {
+   "days_ago": 52,
+   "author": "tom",
+   "message": "Validate skill codes against the catalogue",
+   "files": [
+    "app/crews/schemas.py",
+    "tests/test_crews.py"
+   ]
+  },
+  {
+   "days_ago": 49,
+   "author": "priya",
+   "message": "Jobs for a customer",
+   "files": [
+    "app/jobs/service.py",
+    "app/jobs/router.py"
+   ]
+  },
+  {
+   "days_ago": 47,
+   "author": "ines",
+   "message": "Customer phone numbers: accept spaces and +44",
+   "files": [
+    "app/customers/schemas.py",
+    "tests/test_customers.py"
+   ]
+  },
+  {
+   "days_ago": 44,
+   "author": "priya",
+   "message": "README: accounting integrations and what is next",
+   "files": [
+    "README.md"
+   ]
+  },
+  {
+   "days_ago": 41,
+   "author": "priya",
+   "message": "Audit quote acceptance and job creation",
+   "files": [
+    "app/quotes/service.py",
+    "app/jobs/service.py",
+    "app/audit/service.py"
+   ]
+  },
+  {
+   "days_ago": 39,
+   "author": "tom",
+   "message": "Xero: send the sales account code when one is set",
+   "files": [
+    "app/integrations/export.py",
+    "app/integrations/models.py",
+    "app/integrations/schemas.py"
+   ]
+  },
+  {
+   "days_ago": 37,
+   "author": "tom",
+   "message": "Appointments list: filter by crew member and job",
+   "files": [
+    "app/scheduling/service.py",
+    "app/scheduling/router.py"
+   ]
+  },
+  {
+   "days_ago": 34,
+   "author": "priya",
+   "message": "Index jobs by customer and status for the invoice run",
+   "files": [
+    "app/jobs/models.py",
+    "app/invoicing/service.py"
+   ]
+  },
+  {
+   "days_ago": 31,
+   "author": "ines",
+   "message": "Expire quotes script: one line of output per business",
+   "files": [
+    "scripts/expire_quotes.py"
+   ]
+  },
+  {
+   "days_ago": 29,
+   "author": "ines",
+   "message": "Search stats endpoint",
+   "files": [
+    "app/search/service.py",
+    "app/search/router.py",
+    "app/search/schemas.py"
+   ]
+  },
+  {
+   "days_ago": 26,
+   "author": "priya",
+   "message": "Tests for part payments and overdue invoices",
+   "files": [
+    "tests/test_invoicing.py",
+    "tests/test_payments.py"
+   ]
+  },
+  {
+   "days_ago": 24,
+   "author": "tom",
+   "message": "Crew list: filter by active",
+   "files": [
+    "app/crews/service.py",
+    "app/crews/router.py"
+   ]
+  },
+  {
+   "days_ago": 22,
+   "author": "priya",
+   "message": "Invoices for a customer",
+   "files": [
+    "app/invoicing/service.py",
+    "app/invoicing/router.py"
+   ]
+  },
+  {
+   "days_ago": 19,
+   "author": "ines",
+   "message": "Payment link amount defaults to the balance",
+   "files": [
+    "app/payments/service.py",
+    "tests/test_payments.py"
+   ]
+  },
+  {
+   "days_ago": 17,
+   "author": "tom",
+   "message": "Day board: order crew by name",
+   "files": [
+    "app/scheduling/service.py"
+   ]
+  },
+  {
+   "days_ago": 15,
+   "author": "priya",
+   "message": "Dependency updates",
+   "files": [
+    "requirements.txt",
+    "requirements-dev.txt"
+   ]
+  },
+  {
+   "days_ago": 12,
+   "author": "priya",
+   "message": "CLAUDE.md: test helpers",
+   "files": [
+    "CLAUDE.md"
+   ]
+  },
+  {
+   "days_ago": 10,
+   "author": "ines",
+   "message": "Reports: reject periods that end before they start",
+   "files": [
+    "app/reports/service.py",
+    "tests/test_reports.py"
+   ]
+  },
+  {
+   "days_ago": 8,
+   "author": "priya",
+   "message": "README: third-party services table",
+   "files": [
+    "README.md"
+   ]
+  },
+  {
+   "days_ago": 6,
+   "author": "tom",
+   "message": "Parts: reorder level on create",
+   "files": [
+    "app/parts/schemas.py",
+    "app/parts/service.py"
+   ]
+  },
+  {
+   "days_ago": 4,
+   "author": "priya",
+   "message": "Job notes are listed oldest first",
+   "files": [
+    "app/jobs/service.py",
+    "tests/test_jobs.py"
+   ]
+  },
+  {
+   "days_ago": 2,
+   "author": "ines",
+   "message": "Customers: trim names and emails",
+   "files": [
+    "app/customers/schemas.py",
+    "app/customers/mappers.py"
+   ]
+  }
+ ]
+}

@@ -1,0 +1,77 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-shopfront}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-shopfront}
+      POSTGRES_DB: ${POSTGRES_DB:-shopfront}
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-shopfront}"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  catalog:
+    build:
+      context: .
+      dockerfile: services/catalog/Dockerfile
+    environment:
+      PORT: 4001
+      DATABASE_URL: postgres://shopfront:shopfront@postgres:5432/shopfront
+      ADMIN_TOKEN: ${ADMIN_TOKEN:-local-admin-token}
+      AWS_REGION: ${AWS_REGION:-eu-west-1}
+      IMAGES_BUCKET: ${IMAGES_BUCKET:-shopfront-product-images-dev}
+      IMAGES_BASE_URL: ${IMAGES_BASE_URL:-https://images.thistleandkiln.example}
+      LOG_LEVEL: ${LOG_LEVEL:-info}
+    ports:
+      - "4001:4001"
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  orders:
+    build:
+      context: .
+      dockerfile: services/orders/Dockerfile
+    environment:
+      PORT: 4002
+      DATABASE_URL: postgres://shopfront:shopfront@postgres:5432/shopfront
+      ADMIN_TOKEN: ${ADMIN_TOKEN:-local-admin-token}
+      CATALOG_URL: http://catalog:4001
+      INVENTORY_URL: http://inventory:4003
+      PAYMENTS_API_URL: ${PAYMENTS_API_URL:-https://sandbox.tillpoint.example}
+      PAYMENTS_API_KEY: ${PAYMENTS_API_KEY:-sandbox-key}
+      AWS_REGION: ${AWS_REGION:-eu-west-1}
+      ORDER_EMAIL_QUEUE_URL: ${ORDER_EMAIL_QUEUE_URL:-}
+      LOG_LEVEL: ${LOG_LEVEL:-info}
+    ports:
+      - "4002:4002"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      catalog:
+        condition: service_started
+      inventory:
+        condition: service_started
+
+  inventory:
+    build:
+      context: .
+      dockerfile: services/inventory/Dockerfile
+    environment:
+      PORT: 4003
+      DATABASE_URL: postgres://shopfront:shopfront@postgres:5432/shopfront
+      ADMIN_TOKEN: ${ADMIN_TOKEN:-local-admin-token}
+      LOG_LEVEL: ${LOG_LEVEL:-info}
+    ports:
+      - "4003:4003"
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+volumes:
+  pgdata:

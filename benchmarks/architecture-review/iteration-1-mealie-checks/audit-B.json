@@ -1,0 +1,693 @@
+{
+  "claims": [
+    {
+      "claim": "Git history starts at a squash commit, af274bf4, June 2025.",
+      "where_in_review": "Basis",
+      "verdict": "partly",
+      "evidence": "Oldest commit is af274bf4 (2025-06-26, 'fix: markdown list padding and replace nuxtjs/mdc (#5577)'), so hash and date are right. But it is not a history squash: `git rev-parse --is-shallow-repository` = true and .git/shallow lists af274bf4. It is an ordinary PR merge commit that happens to be the shallow-clone boundary."
+    },
+    {
+      "claim": "The 12-month window has 880 human commits.",
+      "where_in_review": "Basis",
+      "verdict": "confirmed",
+      "evidence": "`git log --since='12 months ago'` = 1831 commits, 962 by non-[bot] authors. 880 is 8.5% low; within tolerance, but the exact figure is 962."
+    },
+    {
+      "claim": "869 bot commits were skipped in the 12-month window.",
+      "where_in_review": "Basis",
+      "verdict": "confirmed",
+      "evidence": "renovate[bot] 775 + mealie-actions[bot] 49 + mealie-commit-bot[bot] 37 + github-actions[bot] 8 = 869 exactly."
+    },
+    {
+      "claim": "A principles file was written at docs/architecture/principles.md (untracked, not committed).",
+      "where_in_review": "Basis",
+      "verdict": "unverifiable",
+      "evidence": "Not present in the audited repository: `ls docs/architecture` fails and `git status --short` is clean. The review also says the sandbox was read-only. Whether it was written to some other checkout cannot be established from the repo."
+    },
+    {
+      "claim": "The top hotspot files each had 11-14 authors in 12 months.",
+      "where_in_review": "Basis / driver D1",
+      "verdict": "confirmed",
+      "evidence": "Distinct author emails over 12 months: recipe_service.py 14, core/settings/settings.py 14, repository_recipes.py 13, scraper_strategies.py 12, recipe_crud_routes.py 11. (The top test file, test_recipe_crud.py, has 17.)"
+    },
+    {
+      "claim": "CLAUDE.md states a stricter layering rule: controllers delegate to services.",
+      "where_in_review": "Basis / F4 Why it matters",
+      "verdict": "confirmed",
+      "evidence": "CLAUDE.md:16 '**Controllers** ... handle HTTP concerns, delegate to services'."
+    },
+    {
+      "claim": "BackupV2.restore (backup_v2.py:95-131) validates only the zip layout before destroying data.",
+      "where_in_review": "F1",
+      "verdict": "confirmed",
+      "evidence": "backup_v2.py:108 calls contents.validate(); backup_file.py:45-55 only checks base dir, data dir and database.json exist. restore() spans lines 95-133."
+    },
+    {
+      "claim": "Restore order is drop_all() (:120), then db restore (:126), then rmtree + copy of the data dir (:87).",
+      "where_in_review": "F1",
+      "verdict": "confirmed",
+      "evidence": "backup_v2.py:120 self.db_exporter.drop_all(); :126 self.db_exporter.restore(database_json); :131 _copy_data, which does shutil.rmtree at :87 and copytree at :88."
+    },
+    {
+      "claim": "drop_all commits in its own transaction (alchemy_exporter.py:267).",
+      "where_in_review": "F1",
+      "verdict": "confirmed",
+      "evidence": "alchemy_exporter.py:267 `with self.engine.begin() as connection:` inside drop_all (262-302); restore opens a separate engine.begin() at :217."
+    },
+    {
+      "claim": "The alembic upgrade to the backup's revision (alchemy_exporter.py:213) runs after the drop.",
+      "where_in_review": "F1",
+      "verdict": "confirmed",
+      "evidence": "alchemy_exporter.py:213 `command.upgrade(alembic_cfg, alembic_version)` inside restore(), which backup_v2.py calls at :126, after drop_all at :120."
+    },
+    {
+      "claim": "The pre-restore copy is SQLite only (backup_v2.py:34-39); _postgres() is `pass` (:41-42).",
+      "where_in_review": "F1",
+      "verdict": "confirmed",
+      "evidence": "backup_v2.py:34-39 _sqlite copies the db file to mealie_<date>.bak.db; :41-42 `def _postgres(self) -> None: pass`."
+    },
+    {
+      "claim": "Nothing restores the SQLite pre-restore copy on failure.",
+      "where_in_review": "F1",
+      "verdict": "confirmed",
+      "evidence": "`grep -rn 'bak.db' mealie tests` hits only backup_v2.py:39 (the write). restore() has no try/except."
+    },
+    {
+      "claim": "BackupContents.schema_version() (backup_file.py:57) has no callers.",
+      "where_in_review": "F1",
+      "verdict": "confirmed",
+      "evidence": "`grep -rn schema_version` over .py/.ts/.vue: only the definition at backup_file.py:57 and an unrelated string constant in schema/static/recipe_keys.py:102."
+    },
+    {
+      "claim": "BackupSchemaMismatch (backup_v2.py:15) is caught at routes/admin/admin_backups.py:115 but never raised.",
+      "where_in_review": "F1",
+      "verdict": "confirmed",
+      "evidence": "grep BackupSchemaMismatch: class at backup_v2.py:15, import at admin_backups.py:107, `except BackupSchemaMismatch` at :115. No `raise`."
+    },
+    {
+      "claim": "The backups doc says a mismatched restore 'will throw an error and alert the user'.",
+      "where_in_review": "F1",
+      "verdict": "confirmed",
+      "evidence": "docs/docs/documentation/getting-started/usage/backups-and-restoring.md:36: 'Post beta-v5 performing a mismatched restore will throw an error and alert the user of the issue.'"
+    },
+    {
+      "claim": "The Postgres sequence reset list (alchemy_exporter.py:232-248) names 15 tables.",
+      "where_in_review": "F1",
+      "verdict": "confirmed",
+      "evidence": "alchemy_exporter.py:232-248: 15 (sequence, table) tuples."
+    },
+    {
+      "claim": "18 tables have integer ids.",
+      "where_in_review": "F1",
+      "verdict": "confirmed",
+      "evidence": "AST scan of mealie/db/models resolving each __tablename__ class's `id` column: 18 Integer primary keys, 39 GUID. Association sa.Table objects have no id column."
+    },
+    {
+      "claim": "Three integer-id tables are missing from the sequence list: recipe_note_ref_link (added by b386e728), ai_provider_headers and ai_provider_params (added by c3f87736).",
+      "where_in_review": "F1",
+      "verdict": "confirmed",
+      "evidence": "18 integer tables minus the 15 listed = exactly those three. b386e728 (2026-09-13, 'feat: add recipe note linking...') adds the recipe_note_ref_link migration and model; c3f87736 (2026-05-23, 'feat: In-app AI Provider Configuration') is the first commit to introduce ai_provider_headers (git log -S)."
+    },
+    {
+      "claim": "The datetime column list has a guard test (test_alchemy_exporter.py:21); the sequence list has none.",
+      "where_in_review": "F1 / Worth preserving",
+      "verdict": "confirmed",
+      "evidence": "tests/unit_tests/services_tests/backup_v2_tests/test_alchemy_exporter.py:21 test_every_datetime_column_survives_a_backup. `grep -rn '_id_seq|SETVAL|sequences' tests` returns nothing."
+    },
+    {
+      "claim": "When the restore fails on an unknown revision the route returns 500.",
+      "where_in_review": "F1 Why it matters",
+      "verdict": "confirmed",
+      "evidence": "admin_backups.py:120-122: generic `except Exception` -> HTTPException(500). An unknown revision raises inside command.upgrade after drop_all has already committed. (Behaviour not executed.)"
+    },
+    {
+      "claim": "Tenant scoping is a helper each query calls: _filter_builder (repository_generic.py:88-96).",
+      "where_in_review": "F2",
+      "verdict": "confirmed",
+      "evidence": "repository_generic.py:88-96 defines _filter_builder, which adds group_id/household_id; it is invoked per query via filter_by(**self._filter_builder(...))."
+    },
+    {
+      "claim": "Generic create (repository_generic.py:186) writes whatever group_id the payload carries; only update paths are protected by _keep_scope.",
+      "where_in_review": "F2",
+      "verdict": "confirmed",
+      "evidence": "create at :186-198 does self.model(session=..., **data) with no scope handling. _keep_scope (:98-107) is called only from update (:232) and update_many (:252)."
+    },
+    {
+      "claim": "An omitted scope raises, but an explicit None means 'all tenants' (repository_generic.py:556, :573).",
+      "where_in_review": "F2",
+      "verdict": "confirmed",
+      "evidence": ":554-556 and :571-573: `if isinstance(group_id, NotSet): raise ValueError(...)`; `self._group_id = group_id or None`. With None, _filter_builder adds no filter."
+    },
+    {
+      "claim": "23 call sites pass group_id=None.",
+      "where_in_review": "F2",
+      "verdict": "confirmed",
+      "evidence": "`grep -rn 'group_id=None' mealie --include=*.py` = 29 lines; minus 2 function-signature defaults (auto_init.py:104,116) and 1 alembic migration = 26 call sites. 23 is ~12% low; within tolerance."
+    },
+    {
+      "claim": "34 more call sites pass only household_id=None.",
+      "where_in_review": "F2",
+      "verdict": "confirmed",
+      "evidence": "`grep -rn 'household_id=None' mealie | grep -v 'group_id=None'` = 34 exactly, all call sites."
+    },
+    {
+      "claim": "Seven missing-scope fixes landed between 2026-07-18 and 2026-11-07: f2873227, cf0c0f4f (repo scoping); c8e1f89a, b525154f, 622abec4, ab0c8d60 (payload carrying another tenant's id for a related row); 3be8f3d8 (imports).",
+      "where_in_review": "F2",
+      "verdict": "confirmed",
+      "evidence": "All seven exist with matching subjects: f2873227 2026-07-18 'scope bulk update/delete repository methods'; cf0c0f4f 2026-11-03 'keep updates from moving rows to another group or household'; c8e1f89a 2026-11-03 shopping list writes targeting another household's list; b525154f 2026-11-03 meal plan entries using another group's recipe; 622abec4 2026-11-07 'scope auto_init related-row lookups'; ab0c8d60 2026-10-05 (imported zip ids touching another group's tool/category); 3be8f3d8 2026-10-17 'scope migration imports to the group'."
+    },
+    {
+      "claim": "tests/multitenant_tests covers 5 entities.",
+      "where_in_review": "F2",
+      "verdict": "confirmed",
+      "evidence": "tests/multitenant_tests/test_multitenant_cases.py all_cases = Units, Foods, Tools, Tags, Category (5 case_*.py files)."
+    },
+    {
+      "claim": "repository_factory.py exposes 43 repos.",
+      "where_in_review": "F2",
+      "verdict": "partly",
+      "evidence": "AllRepositories has 37 @cached_property repository accessors (`grep -c '@cached_property' mealie/repos/repository_factory.py` = 37; one extra @property is scoped_group_id). 43 overstates by 16%. The underlying point (5 of ~40 covered) stands."
+    },
+    {
+      "claim": "Other cross-tenant tests are hand-written per endpoint, mostly added by the fixes themselves.",
+      "where_in_review": "F2",
+      "verdict": "confirmed",
+      "evidence": "Heuristic check: 60 test functions with cross-tenant names (other_group/another_household/...). git blame: 16 predate the shallow boundary; of the other 44, 30 come from fix-type commits (17 from the seven cited). All seven cited fixes add tests. 'Mostly' holds for tests whose origin is visible."
+    },
+    {
+      "claim": "CLAUDE.md says repositories 'automatically filter by group/household context'.",
+      "where_in_review": "F2 Why it matters",
+      "verdict": "confirmed",
+      "evidence": "CLAUDE.md:163 'Repositories automatically filter by group/household context'."
+    },
+    {
+      "claim": "29 of 59 human commits touching mealie/schema in 12 months also touch frontend/app/lib/api/types.",
+      "where_in_review": "F3",
+      "verdict": "confirmed",
+      "evidence": "Recomputed: 59 non-bot commits touch mealie/schema since 12 months ago; 29 of them also touch frontend/app/lib/api/types/. Exact match."
+    },
+    {
+      "claim": "There are 18 workflows; across workflows, mise.toml and pre-commit, the code generator runs only for locales (locale-sync.yml). No workflow regenerates and diffs.",
+      "where_in_review": "F3",
+      "verdict": "confirmed",
+      "evidence": "`ls .github/workflows | wc -l` = 18. Only locale-sync.yml:63-66 runs dev/code-generation/main.py (`crowdin-approvals locales`). .pre-commit-config.yaml has only yaml/json/toml/whitespace/ruff hooks. mise.toml defines dev:generate (:58) but nothing in CI calls it. tests/unit_tests/test_code_generation.py has one test, unrelated to freshness."
+    },
+    {
+      "claim": "There is no vue-tsc or `nuxt typecheck` anywhere.",
+      "where_in_review": "F3",
+      "verdict": "confirmed",
+      "evidence": "grep for vue-tsc|typecheck|type-check across yml/json/toml/ts/Dockerfile: only the backend 'Mypy Typecheck' step and transitive entries in frontend/pnpm-lock.yaml. frontend/package.json scripts have no typecheck."
+    },
+    {
+      "claim": "test-frontend.yml runs eslint and vitest.",
+      "where_in_review": "F3",
+      "verdict": "confirmed",
+      "evidence": ".github/workflows/test-frontend.yml:31-39: `pnpm nuxt prepare`, `pnpm lint --max-warnings=0` (security lint + eslint), `pnpm test:ci` (vitest)."
+    },
+    {
+      "claim": "CLAUDE.md:139 says 'All code must pass type checking'.",
+      "where_in_review": "F3",
+      "verdict": "confirmed",
+      "evidence": "CLAUDE.md:139 '2. **TypeScript strict mode:** All code must pass type checking'."
+    },
+    {
+      "claim": "The 'never edit' types directory holds a hand-written file, types/activity.ts.",
+      "where_in_review": "F3",
+      "verdict": "confirmed",
+      "evidence": "frontend/app/lib/api/types/activity.ts has no generated header and uses `ReturnType<typeof useI18n>`. (non-generated.ts is a second hand-written file there, not mentioned.) CLAUDE.md:36 says never manually edit this directory."
+    },
+    {
+      "claim": "events.ts and static.ts in the types directory carry a generated header and have no importers.",
+      "where_in_review": "F3",
+      "verdict": "confirmed",
+      "evidence": "Both begin with the pydantic2ts 'automatically generated' header. grep for types/events, types/static, './events', './static' across frontend/app, tests, dev: no importers. gen_ts_types.py:200 ignores the 'static' schema dir and there is no mealie/schema/events, so neither is regenerated."
+    },
+    {
+      "claim": "CLAUDE.md asks reviewers to check generated files by eye.",
+      "where_in_review": "F3 Why it matters",
+      "verdict": "confirmed",
+      "evidence": "CLAUDE.md:200-202: 'Verify frontend/app/lib/api/types/ files weren't manually edited', 'If schemas changed, confirm generated files were updated via mise run dev:generate'."
+    },
+    {
+      "claim": "Type generation was made deterministic in da1cf9dc.",
+      "where_in_review": "F3",
+      "verdict": "confirmed",
+      "evidence": "da1cf9dc 2026-09-16 'fix: make TypeScript generation deterministic (#8356)', touching dev/code-generation/gen_ts_types.py."
+    },
+    {
+      "claim": "noImplicitAny is off in the frontend.",
+      "where_in_review": "F3 Cost / risk",
+      "verdict": "confirmed",
+      "evidence": "frontend/tsconfig.json:4 '\"noImplicitAny\": false'."
+    },
+    {
+      "claim": "No 'forgot codegen' fix appears in history.",
+      "where_in_review": "F3 Not verified",
+      "verdict": "confirmed",
+      "evidence": "`git log --since='12 months ago' -i --grep='codegen|code generation|regenerat|generated types|dev:generate|stale types'` returns nothing (commit-message search only)."
+    },
+    {
+      "claim": "There are 36 publish_event call sites in 8 controller files.",
+      "where_in_review": "F4",
+      "verdict": "confirmed",
+      "evidence": "`grep -rn 'self.publish_event('`: recipe_crud_routes 11, timeline_events 4, controller_mealplan 4, controller_cookbooks 4, controller_shopping_lists 4, controller_categories 3, controller_tags 3, controller_labels 3 = 36 in 8 files."
+    },
+    {
+      "claim": "No request-path service publishes events.",
+      "where_in_review": "F4",
+      "verdict": "confirmed",
+      "evidence": "event bus dispatch( / EventBusService( under mealie/services appears only in scheduler tasks (delete_old_checked_shopping_list_items, create_timeline_events, post_webhooks) and the bus itself."
+    },
+    {
+      "claim": "11 of the publish sites are in mealie/routes/recipe/recipe_crud_routes.py.",
+      "where_in_review": "F4",
+      "verdict": "confirmed",
+      "evidence": "11 `self.publish_event(` lines (429, 531, 554, 683, 706, 728, 756, 776, 804, 825, 848)."
+    },
+    {
+      "claim": "recipe_crud_routes.py is the top backend hotspot: 20 commits, 11 authors, 1025 lines in 12 months.",
+      "where_in_review": "F4",
+      "verdict": "confirmed",
+      "evidence": "`wc -l` = 1025. 12-month log: 23 commits, 11 distinct author emails (20 is 13% low, within tolerance). By raw commit count recipe_service.py (26), settings.py (24) and scraper_strategies.py (24) are higher, but by commits x lines it is the top backend file."
+    },
+    {
+      "claim": "Single recipe delete publishes recipe_deleted (recipe_crud_routes.py:848).",
+      "where_in_review": "F4",
+      "verdict": "confirmed",
+      "evidence": "recipe_crud_routes.py:847-848 `self.publish_event(event_type=EventTypes.recipe_deleted, ...)` in delete_one."
+    },
+    {
+      "claim": "Bulk delete (bulk_actions.py:71-77 -> RecipeService.delete_many) publishes nothing.",
+      "where_in_review": "F4",
+      "verdict": "confirmed",
+      "evidence": "bulk_actions.py:70-77 bulk_delete_recipes calls self.recipe_service.delete_many only; no publish/event in the file. recipe_service.py:833-848 delete_many has no event call."
+    },
+    {
+      "claim": "Migrations (_migration_base.py:229) and the bulk scraper (recipe_bulk_scraper.py:114) create recipes without publishing events.",
+      "where_in_review": "F4",
+      "verdict": "confirmed",
+      "evidence": "_migration_base.py:229 `created = self.recipe_service.create_one(to_create)`; recipe_bulk_scraper.py:114 `self.service.create_one(recipe)`. Neither file references the event bus; RecipeService.create_one publishes nothing."
+    },
+    {
+      "claim": "A scheduler task imports a controller module to reuse event logic (scheduler/tasks/delete_old_checked_shopping_list_items.py:7).",
+      "where_in_review": "F4",
+      "verdict": "confirmed",
+      "evidence": "Line 7: `from mealie.routes.households.controller_shopping_lists import publish_list_item_events`."
+    },
+    {
+      "claim": "Commit 525750bc had to patch the same tools block in both the controller and the bulk scraper.",
+      "where_in_review": "F4",
+      "verdict": "confirmed",
+      "evidence": "525750bc 'fix: retain tools from JSON-LD recipe imports' adds the same `recipe.tools = [ToolDraft.model_validate(tool) for tool in extras.use_tools(ctx)]` block to recipe_crud_routes.py and recipe_bulk_scraper.py."
+    },
+    {
+      "claim": "publish_list_item_events is defined at controller_shopping_lists.py:41.",
+      "where_in_review": "F4 Recommendation",
+      "verdict": "confirmed",
+      "evidence": "mealie/routes/households/controller_shopping_lists.py:41 `def publish_list_item_events(publisher, items_collection)`."
+    },
+    {
+      "claim": "migration-guide.md:15 implies every creation path should publish a recipe-created event.",
+      "where_in_review": "F4 Not verified",
+      "verdict": "confirmed",
+      "evidence": "docs/docs/contributors/developers-guide/migration-guide.md:15: 'it now publishes a recipe-created notification, like every other creation endpoint'."
+    },
+    {
+      "claim": "There are 24 HTTP raises below the route layer: 16 in 7 service files and 8 in 5 repo files.",
+      "where_in_review": "F5",
+      "verdict": "confirmed",
+      "evidence": "grep for raise HTTPException/not_found under mealie/services and mealie/repos = 24. Services: shopping_lists 2, registration_service 6, password_reset_service 2, scraper 2, scraper_strategies 1, query_filter/builder 1, openai 2 = 16 in 7. Repos: repository_generic 3, repository_recipes 2, repository_ai_provider 1, repository_cookbooks 1, _recipe_suggestions 1 = 8 in 5."
+    },
+    {
+      "claim": "services/household_services/shopping_lists.py:11 imports not_found from routes, and has two not_found() raises.",
+      "where_in_review": "F5",
+      "verdict": "confirmed",
+      "evidence": "Line 11 `from mealie.routes._base.permissions import not_found`; `raise not_found()` at :286 and :588."
+    },
+    {
+      "claim": "recipe_crud_routes.py:296-303 reads an HTTPException's detail to recover a parser error.",
+      "where_in_review": "F5",
+      "verdict": "confirmed",
+      "evidence": "Lines 296-303: `if isinstance(ex, HTTPException): ... detail = ex.detail ... detail.get('details')`, with a comment about ParserErrors values."
+    },
+    {
+      "claim": "The recipe controller's own mapper (recipe_crud_routes.py:144-183) matches exact types and sends the rest to 500; a comment at :894 notes this.",
+      "where_in_review": "F5",
+      "verdict": "confirmed",
+      "evidence": "handle_exceptions at :144-183 uses `thrownType == exceptions.X` comparisons and an else branch raising 500. :894 comment: 'handle_exceptions turns any HTTPException raised inside it into a 500'."
+    },
+    {
+      "claim": "mealie/core/exceptions.py has 12 domain exception classes.",
+      "where_in_review": "F5",
+      "verdict": "confirmed",
+      "evidence": "`grep -c '^class ' mealie/core/exceptions.py` = 12."
+    },
+    {
+      "claim": "The only app-level exception handler is for request validation (routes/handlers.py:24).",
+      "where_in_review": "F5",
+      "verdict": "confirmed",
+      "evidence": "Only `@app.exception_handler(RequestValidationError)` at handlers.py:24; no add_exception_handler anywhere. It is registered by register_debug_handler, which returns early in production (handlers.py:21-22), so production has none."
+    },
+    {
+      "claim": "41d9334e changed a 500 to a 422 and needed a new exception class, a raise and a new controller branch.",
+      "where_in_review": "F5",
+      "verdict": "confirmed",
+      "evidence": "41d9334e adds MissingRequiredData to core/exceptions.py, a raise in recipe_service.py and an elif branch in recipe_crud_routes.py handle_exceptions."
+    },
+    {
+      "claim": "b377b394 changed a 500 to a 404.",
+      "where_in_review": "F5",
+      "verdict": "confirmed",
+      "evidence": "b377b394 'labels get-by-id returns 404 instead of 500 for missing id': controller_labels.py self.repo.get_one -> self.mixins.get_one."
+    },
+    {
+      "claim": "26924ab0 is a fix commit of the same shape (controller/service error mapping).",
+      "where_in_review": "F5",
+      "verdict": "partly",
+      "evidence": "26924ab0 is a 500 fix ('prevent 500 internal server error when patching recipe tags') but it fixes data handling in the model/repo (kwargs.pop('extras', None); group_id injection in repository_recipes.update). It does not touch error mapping, so it is weak evidence for this finding."
+    },
+    {
+      "claim": "Error bodies use a detail.message shape that the frontend toasts read.",
+      "where_in_review": "F5 Cost / risk",
+      "verdict": "confirmed",
+      "evidence": "frontend/app/plugins/axios.ts:42 reads detail.message; ErrorResponse.respond (mealie/schema/response/responses.py:14) produces {message, error, exception}."
+    },
+    {
+      "claim": ".github/workflows/auto-merge-dependencies.yml:31 rejects only titles matching (major|breaking), then enables auto-merge.",
+      "where_in_review": "F6",
+      "verdict": "confirmed",
+      "evidence": "Line 31 `grep -qiE '(major|breaking)'`; lines 96-105 `gh pr merge --auto --squash`."
+    },
+    {
+      "claim": "Single-package major updates are titled 'update dependency X to vN'.",
+      "where_in_review": "F6",
+      "verdict": "confirmed",
+      "evidence": "e.g. 44f8eda5 'fix(deps): update dependency openai to v3 (#8113)'; only 2 Renovate subjects in 12 months contain 'major'."
+    },
+    {
+      "claim": "There are 775 Renovate commits in 12 months.",
+      "where_in_review": "F6",
+      "verdict": "confirmed",
+      "evidence": "`git log --since='12 months ago' --author=renovate | wc -l` = 775."
+    },
+    {
+      "claim": "21 of them are 'to vN' without 'major'.",
+      "where_in_review": "F6",
+      "verdict": "confirmed",
+      "evidence": "grep ' to v[0-9]+' minus 'major' on Renovate subjects = 21."
+    },
+    {
+      "claim": "9 of those are runtime Python packages, including openai 2->3, apprise 1->2, pypdf 6->7, rapidfuzz 3->4.",
+      "where_in_review": "F6",
+      "verdict": "confirmed",
+      "evidence": "fix(deps) entries: rapidfuzz, pypdf, python-dateutil (x2), paho-mqtt, pillow, apprise, python-slugify, openai, tzdata = 9 distinct packages (10 commits; tzdata v2026 is calendar-versioned). pyproject diffs: openai 2.54.0->3.0.0, apprise 1.13.1->2.0.0, pypdf 6.21.4->7.1.1, rapidfuzz 3.14.7->4.0.1."
+    },
+    {
+      "claim": "renovate.json labels every PR `dependencies` and limits its own automerge to patch/minor.",
+      "where_in_review": "F6",
+      "verdict": "confirmed",
+      "evidence": "renovate.json addLabels ['dependencies']; every automerge packageRule has matchUpdateTypes limited to patch/minor (plus pin/digest; docker patch only), none include major."
+    },
+    {
+      "claim": "471680a7 widened the auto-merge allowed paths to .github/workflows/.",
+      "where_in_review": "F6",
+      "verdict": "confirmed",
+      "evidence": "471680a7 'dev: fix renovate auto-approvals' adds `[[ \"$file\" =~ ^\\.github/workflows/ ]]` (and widens .github/actions/) in auto-merge-dependencies.yml."
+    },
+    {
+      "claim": "Half of all commits are bots.",
+      "where_in_review": "F6 Why it matters",
+      "verdict": "confirmed",
+      "evidence": "869 of 1831 commits in 12 months (47%)."
+    },
+    {
+      "claim": "clearAllStores (composables/store/index.ts:23-33) has 9 entries.",
+      "where_in_review": "F7",
+      "verdict": "confirmed",
+      "evidence": "frontend/app/composables/store/index.ts:23-33: nine reset*Store() calls."
+    },
+    {
+      "claim": "clearComposableCaches (use-clear-composable-caches.ts) has 6 entries.",
+      "where_in_review": "F7",
+      "verdict": "confirmed",
+      "evidence": "frontend/app/composables/use-clear-composable-caches.ts:8-15: six reset calls."
+    },
+    {
+      "claim": "Logout calls both from use-auth-backend.ts:173-176.",
+      "where_in_review": "F7",
+      "verdict": "confirmed",
+      "evidence": "use-auth-backend.ts:173 clearAllStores(); :176 clearComposableCaches(); inside signOut's finally block."
+    },
+    {
+      "claim": "The second list was created by 3ddb47ac, 'clear cached recipe actions on logout to prevent cross-user leak'.",
+      "where_in_review": "F7",
+      "verdict": "confirmed",
+      "evidence": "3ddb47ac 2026-07-02 with that subject adds use-clear-composable-caches.ts (17 lines)."
+    },
+    {
+      "claim": "use-mealplan-rules.ts:55-57 caches household rules at module scope and its reset is called only from a test.",
+      "where_in_review": "F7",
+      "verdict": "confirmed",
+      "evidence": "Lines 55-57 are module-level refs (rules, loading, initialized). resetMealplanRuleStore (:59) is referenced only in composables/__tests__/use-mealplan-rules.test.ts; it is in neither logout list."
+    },
+    {
+      "claim": "Local-auth logout uses router.push, so module state survives.",
+      "where_in_review": "F7",
+      "verdict": "confirmed",
+      "evidence": "use-auth-backend.ts:181-186: external navigateTo only when an IdP redirect URL is returned; otherwise `await router.push(callbackUrl || '/login')` (no page reload)."
+    },
+    {
+      "claim": "pages/household/mealplan/settings.vue:132-177 edits rules without refreshing that cache, which GroupMealPlanEntryDialog.vue:185 reads.",
+      "where_in_review": "F7",
+      "verdict": "confirmed",
+      "evidence": "settings.vue createRule/deleteRule/updateRule (lines ~153-179) call only the page-local refreshAll() (:132); the page never imports useMealplanRules. GroupMealPlanEntryDialog.vue:185 `const { rules } = useMealplanRules();`."
+    },
+    {
+      "claim": "The leak was fixed once and recurred with the next cache.",
+      "where_in_review": "F7 Why it matters",
+      "verdict": "confirmed",
+      "evidence": "The module-scope rules cache was added by d5ccb6d4 on 2026-08-19, after the 3ddb47ac fix of 2026-07-02, and was not added to the reset list."
+    },
+    {
+      "claim": "0afeeb34, a `fix:` commit, removes cookTime from the generated types.",
+      "where_in_review": "F8",
+      "verdict": "confirmed",
+      "evidence": "0afeeb34 'fix: drop the recipe cook_time column and use perform_time (#9011)' deletes `cookTime?: string | null;` lines in types/household.ts, meal-plan.ts and recipe.ts."
+    },
+    {
+      "claim": "ec3e0305, a `fix:` commit, removes lastMade from the generated types.",
+      "where_in_review": "F8",
+      "verdict": "confirmed",
+      "evidence": "ec3e0305 'fix: remove aggregate recipe last made data (#7907)' deletes five `lastMade?: string | null;` lines across the three type files."
+    },
+    {
+      "claim": "No commit in 12 months carries a `!` marker or mentions 'breaking'.",
+      "where_in_review": "F8",
+      "verdict": "confirmed",
+      "evidence": "Subjects matching '^type(scope)?!:' = 0; `git log --format='%s%n%b' | grep -ci breaking` = 0."
+    },
+    {
+      "claim": "maintainers.md states a strict semver policy.",
+      "where_in_review": "F8",
+      "verdict": "confirmed",
+      "evidence": "docs/docs/contributors/developers-guide/maintainers.md:61 'Mealie tries to adhere to a strict Semver policy'."
+    },
+    {
+      "claim": "A `breaking-change` label already exists.",
+      "where_in_review": "F8 Recommendation",
+      "verdict": "confirmed",
+      "evidence": ".github/release-drafter.yml:10 and :40 reference the 'breaking-change' label."
+    },
+    {
+      "claim": "F5's handlers remove the same `routes` import that F4's first step touches.",
+      "where_in_review": "Suggested order",
+      "verdict": "partly",
+      "evidence": "They are two different services->routes imports. F5's step removes shopping_lists.py:11 (not_found from routes._base.permissions). F4's first step removes delete_old_checked_shopping_list_items.py:7 (publish_list_item_events from the controller). Both steps reduce services->routes imports, but not the same one."
+    },
+    {
+      "claim": "Every repository write commits on its own; there are 21 commits in mealie/repos.",
+      "where_in_review": "Deliberately not recommending",
+      "verdict": "confirmed",
+      "evidence": "`grep -rn 'commit()' mealie/repos` = 21 (repository_generic 7, repository_recipes 6, repository_factory 4, others 1 each)."
+    },
+    {
+      "claim": "Group creation is four separate commits.",
+      "where_in_review": "Deliberately not recommending",
+      "verdict": "partly",
+      "evidence": "GroupService.create_group (group_service.py:25-55) does five committing creates: groups.create, group_preferences.create, group_ai_provider_settings.create, then HouseholdService.create_household, which does households.create and household_preferences.create. The point (separate commits, no wrapping transaction) holds; the count is five."
+    },
+    {
+      "claim": "auto_init.py:190-192 silently skips unknown fields.",
+      "where_in_review": "Deliberately not recommending",
+      "verdict": "confirmed",
+      "evidence": "mealie/db/models/_model_utils/auto_init.py:190-192: `if not hasattr(cls, key): continue  # raise TypeError(...)`."
+    },
+    {
+      "claim": "The update path round-trips whole output schemas and depends on that leniency.",
+      "where_in_review": "Deliberately not recommending",
+      "verdict": "confirmed",
+      "evidence": "repository_generic.py:259-267 patch(): `entry_as_dict = self.schema.model_validate(entry).model_dump(); entry_as_dict.update(new_data); return self.update(...)`, and update() passes the dict to entry.update -> __init__."
+    },
+    {
+      "claim": "With multiple workers, each worker would run migrations and its own scheduler.",
+      "where_in_review": "Deliberately not recommending",
+      "verdict": "confirmed",
+      "evidence": "mealie/app.py:57-71 lifespan_fn calls init_db.main() and start_scheduler(); a lifespan runs once per uvicorn worker."
+    },
+    {
+      "claim": "UVICORN_WORKERS defaults to 1 and the docs say to leave it, citing memory.",
+      "where_in_review": "Deliberately not recommending",
+      "verdict": "confirmed",
+      "evidence": "settings.py:575 `UVICORN_WORKERS: int = 1`; backend-config.md:94 'may cause unforeseen memory leak issues ... best to leave these at the defaults'."
+    },
+    {
+      "claim": "A restart mid-import leaves the report 'in progress'; users can delete it.",
+      "where_in_review": "Deliberately not recommending",
+      "verdict": "confirmed",
+      "evidence": "Reports are created with ReportSummaryStatus.in_progress (_migration_base.py:115, recipe_bulk_scraper.py:39) and only set to success/failure/partial at the end of the run; nothing resets them at startup. controller_group_reports.py:43 has a DELETE route."
+    },
+    {
+      "claim": "Six old migrations import live application code.",
+      "where_in_review": "Deliberately not recommending",
+      "verdict": "partly",
+      "evidence": "Depends on the definition. Importing ORM models, repos or services: 6 files (04ac51cbe9a4, 0341b154f79a, dded3119c1fe, b1020f328e98, a39c7f1826e3, c7427796f7b6), 7 with mealie.pkgs.cache (4b91d3a7c0e2). But 19 of 67 migrations import some mealie module other than mealie.db.migration_types (e.g. the GUID type from mealie.db.models._model_utils.guid x10, root_logger x10, settings), which is also live code that can move."
+    },
+    {
+      "claim": "CI replays nine real anonymised backups through the migration chain on SQLite and Postgres (test_backup_v2.py:236-300).",
+      "where_in_review": "Deliberately not recommending / Worth preserving",
+      "verdict": "confirmed",
+      "evidence": "tests/unit_tests/services_tests/backup_v2_tests/test_backup_v2.py:236-298 test_database_restore_data lists 9 backup paths (docstring: real user backups, anonymized); test-backend.yml:25 matrix Database: [sqlite, postgres]. File has 298 lines, so the cited range runs 2 past the end."
+    },
+    {
+      "claim": "642c826f had to edit a 2023 migration after a model move.",
+      "where_in_review": "Deliberately not recommending",
+      "verdict": "confirmed",
+      "evidence": "642c826f moves mealie/db/models/labels.py to recipe/labels.py and changes the import in alembic/versions/2023-10-04..._dded3119c1fe_added_unique_constraints.py."
+    },
+    {
+      "claim": "21 of 50 controller files go straight to repositories.",
+      "where_in_review": "Deliberately not recommending",
+      "verdict": "confirmed",
+      "evidence": "50 files under mealie/routes contain `@controller(`; 21 of them have no `mealie.services` import. Exact match."
+    },
+    {
+      "claim": "settings.py has 22 commits from 14 authors in 12 months.",
+      "where_in_review": "Deliberately not recommending",
+      "verdict": "confirmed",
+      "evidence": "mealie/core/settings/settings.py: 24 commits, 14 distinct authors (22 is 8% low; within tolerance)."
+    },
+    {
+      "claim": "Each settings.py commit adds one setting.",
+      "where_in_review": "Deliberately not recommending",
+      "verdict": "partly",
+      "evidence": "Most of the 24 commits are small additions (1-10 lines), but several add blocks of settings (17398941 +52, 4a280cbd +35, 2d8b7428 +23, fb221afa +17) and three mainly remove (c3f87736 -49, cd2097ee -9, 29c6176d -4). 'Small, mostly additive' is accurate; 'each adds one' is not."
+    },
+    {
+      "claim": "Route permissions are declared with require(Perm.X), checked against an expected-route table in test_route_permissions.py, with semgrep rules in .semgrep/authz.yml.",
+      "where_in_review": "Worth preserving",
+      "verdict": "confirmed",
+      "evidence": "62 `require(Perm.` uses under mealie/; tests/integration_tests/test_route_permissions.py:17 EXPECTED_ROUTE_PERMISSIONS and :105 test_routes_declare_expected_permissions; .semgrep/authz.yml exists and test-backend.yml runs `mise run py:semgrep`."
+    },
+    {
+      "claim": "A repository cannot be constructed without stating a group or household scope (the scope sentinel).",
+      "where_in_review": "Worth preserving",
+      "verdict": "confirmed",
+      "evidence": "AllRepositories defaults group_id/household_id to NOT_SET (repository_factory.py:262-267) and Group/HouseholdRepositoryGeneric raise ValueError on NotSet (repository_generic.py:554, 571, 575). Exception by design: `groups` is a plain RepositoryGeneric with no scope argument (repository_factory.py:359)."
+    },
+    {
+      "claim": "mealie/pkgs/safehttp is the single place for outbound timeouts and allow/deny lists.",
+      "where_in_review": "Worth preserving",
+      "verdict": "partly",
+      "evidence": "safehttp exists (fetch.py, transport.py with allow/deny handling) and is used by the scraper, webhook publisher, image fetch, OIDC picture fetch and recipe actions. But it is not the single place: core/release_checker.py:23 uses requests.get directly, the OIDC client timeout is set in routes/auth/auth.py:101, the Apprise scheme allow-list lives in settings (settings.py:239 / publisher.py:33), and SMTP and OpenAI set their own timeouts."
+    },
+    {
+      "claim": "Every outbound call site checked sets a timeout.",
+      "where_in_review": "Worth preserving",
+      "verdict": "confirmed",
+      "evidence": "release_checker.py:23 timeout=5; publisher.py:65 timeout=15; email_senders.py:105/111 SMTP_TIMEOUT; openai.py:175 provider.timeout; openid_provider.py:235 timeout=15; safehttp fetch takes a timeout. The one exception, LDAP, is called out by the review itself."
+    },
+    {
+      "claim": "The end-to-end workflow builds and boots the production image on every PR.",
+      "where_in_review": "Worth preserving",
+      "verdict": "confirmed",
+      "evidence": "pull-requests.yml (on pull_request to mealie-next and merge_group) calls e2e.yml, which builds docker/Dockerfile (e2e.yml:33-41) and runs `docker compose up -d --wait` (:49)."
+    },
+    {
+      "claim": "The schema suffix convention was applied in one commit (1f18a45e) and is not half-migrated.",
+      "where_in_review": "Worth preserving",
+      "verdict": "confirmed",
+      "evidence": "1f18a45e 2026-11-07 'chore: name schemas by stage and make response types strict' changes 385 files. A handful of legacy names remain (CreateToken, LongLiveTokenInDB, PrivateUser, PrivatePasswordResetToken), which does not amount to half-migrated."
+    },
+    {
+      "claim": "243 of 244 Vue files use <script setup>.",
+      "where_in_review": "Worth preserving",
+      "verdict": "confirmed",
+      "evidence": "244 .vue files under frontend/app; only components/Layout/LayoutParts/AppFooter.vue has no script-setup block (AutoForm.vue uses `<script lang=\"ts\" setup>`)."
+    },
+    {
+      "claim": "RepositoryGeneric.delete_all builds a delete statement and never executes it (repository_generic.py:302-304); it has no callers.",
+      "where_in_review": "Noticed in passing",
+      "verdict": "confirmed",
+      "evidence": ":302-304: `delete(self.model)` (result discarded) then `self.session.commit()`. `grep -rn 'delete_all(' mealie tests` finds only the definition."
+    },
+    {
+      "claim": "controller_tags.py:132 and controller_tools.py:77 return get_one without a None check, the same shape as the 500 fixed in b377b394.",
+      "where_in_review": "Noticed in passing",
+      "verdict": "confirmed",
+      "evidence": "controller_tags.py:132 and controller_tools.py:77 both `return self.repo.get_one(<slug>, 'slug', override_schema=...)` with response_model set; b377b394 fixed the same pattern in controller_labels.py."
+    },
+    {
+      "claim": "The LDAP connection sets no network timeout (ldap_provider.py:124-132).",
+      "where_in_review": "Noticed in passing",
+      "verdict": "confirmed",
+      "evidence": "ldap.initialize at :126, options set at :127-132 are protocol version, referrals and TLS only; no 'timeout' or OPT_NETWORK_TIMEOUT anywhere in the file."
+    },
+    {
+      "claim": "The SQLite pre-restore copy is named by date only, so a second restore the same day overwrites the first (backup_v2.py:38-39).",
+      "where_in_review": "Noticed in passing",
+      "verdict": "confirmed",
+      "evidence": "backup_v2.py:38 strftime('%Y.%m.%d'); :39 shutil.copy to mealie_<date>.bak.db."
+    },
+    {
+      "claim": "The post-webhooks task keeps its window in a module global (post_webhooks.py:21-35).",
+      "where_in_review": "Noticed in passing",
+      "verdict": "confirmed",
+      "evidence": "post_webhooks.py:21 `last_ran = datetime.now(UTC)` at module level; :29-35 `global last_ran` ... `last_ran = end_dt = datetime.now(UTC)`. On restart the window restarts at process start."
+    },
+    {
+      "claim": "update_many and patch_many call the service outside the error wrapper the single-item routes use (recipe_crud_routes.py:748, :796).",
+      "where_in_review": "Noticed in passing",
+      "verdict": "confirmed",
+      "evidence": ":748 `r = self.service.update_one(recipe.id, recipe)` and :796 `r = self.service.patch_one(recipe.id, recipe)` with no try/handle_exceptions; update_one/patch_one/delete_one wrap theirs."
+    },
+    {
+      "claim": "There are 26 non-recipe event publish sites.",
+      "where_in_review": "Not covered",
+      "verdict": "confirmed",
+      "evidence": "36 controller publish_event sites minus 11 in recipe_crud_routes.py = 25 (26 if the registration route's direct event_bus.dispatch is counted). Right to within one."
+    },
+    {
+      "claim": "The scheduler and event bus run in-process.",
+      "where_in_review": "Verdict",
+      "verdict": "confirmed",
+      "evidence": "Scheduler started from the FastAPI lifespan (app.py:71, 134-154); EventBusService publishes via FastAPI BackgroundTasks or inline (event_bus_service.py:96-99). No broker or worker."
+    }
+  ],
+  "summary": {
+    "confirmed": 103,
+    "partly": 8,
+    "wrong": 0,
+    "unverifiable": 1,
+    "total": 112
+  },
+  "worst_errors": [
+    "No claim was found to be flatly wrong; every cited file, line, symbol and commit hash exists and says what the review says. The errors are all overstated counts or loose wording.",
+    "F2: 'repository_factory.py exposes 43 repos' - AllRepositories has 37 repository accessors (16% overstated). The 5-of-N coverage argument still holds.",
+    "Deliberately not recommending: 'Six [migrations] import live code' - 6-7 import ORM models/repos/services, but 19 of 67 import some non-type mealie module (GUID type, logger, settings), so the exposure is understated.",
+    "Deliberately not recommending: 'group creation is four separate commits' - it is five (group, group preferences, AI provider settings, household, household preferences).",
+    "F5: 26924ab0 is cited as a fix 'of this shape', but it fixes data handling in the model/repo, not controller error mapping.",
+    "Worth preserving: safehttp is called 'the single place' for outbound timeouts and allow/deny lists; release_checker (requests), the OIDC client, Apprise, SMTP and OpenAI each set their own.",
+    "Suggested order: says F5 removes the same routes import F4's first step touches; they are two different services->routes imports (shopping_lists.py:11 vs delete_old_checked_shopping_list_items.py:7).",
+    "Basis: history is said to start at a 'squash commit'; af274bf4 is the shallow-clone boundary, not a squash. Human-commit total is 962, not 880 (within tolerance). docs/architecture/principles.md, which the review says it wrote, is not in the repository."
+  ]
+}

@@ -1,0 +1,312 @@
+{
+  "claims": [
+    {
+      "claim": "The clone is shallow and its history covers 2025-06-26 to 2026-12-25.",
+      "where_in_review": "Assumptions",
+      "verdict": "confirmed",
+      "evidence": "`git rev-parse --is-shallow-repository` -> true; oldest commit date 2025-06-26, newest 2026-12-25 (HEAD c01785b3)."
+    },
+    {
+      "claim": "The history holds 2,542 commits.",
+      "where_in_review": "Assumptions",
+      "verdict": "confirmed",
+      "evidence": "`git log --oneline | wc -l` -> 2542."
+    },
+    {
+      "claim": "RepositoryGeneric._filter_builder is at mealie/repos/repository_generic.py:88 and adds group_id/household_id filters only when they are set.",
+      "where_in_review": "1. Tenant and permission checks are opt-in / Scoping is by convention",
+      "verdict": "confirmed",
+      "evidence": "mealie/repos/repository_generic.py:88-96: `def _filter_builder(self, **kwargs)`; `if self.group_id: dct['group_id'] = ...`; `if self.household_id: dct['household_id'] = ...`."
+    },
+    {
+      "claim": "Passing None as the scope means the repository sees everything.",
+      "where_in_review": "1 / Scoping is by convention",
+      "verdict": "confirmed",
+      "evidence": "repository_generic.py:543-577: GroupRepositoryGeneric/HouseholdRepositoryGeneric accept `group_id: UUID4 | None | NotSet` and store `group_id or None`; _filter_builder then adds no filter. repository_factory.py:273-276 docstring: 'None when they see every group'."
+    },
+    {
+      "claim": "There are 46 `household_id=None` call sites in routes and services.",
+      "where_in_review": "1 / Scoping is by convention",
+      "verdict": "confirmed",
+      "evidence": "`grep -rn 'household_id=None' mealie` -> routes 35 + services 11 = 46. Caveat: only 37 of them construct repositories (32 get_repositories, 5 AllRepositories); the other 9 are `household_id=None` keyword arguments to self.publish_event (e.g. routes/organizers/controller_categories.py:60), which is not repository scoping."
+    },
+    {
+      "claim": "There are 22 `group_id=None` occurrences in routes, services and core.",
+      "where_in_review": "1 / Scoping is by convention",
+      "verdict": "confirmed",
+      "evidence": "`grep -rn 'group_id=None' mealie` -> routes 10 + services 4 + core 8 = 22; all are get_repositories/AllRepositories constructions."
+    },
+    {
+      "claim": "IDs in request bodies are not covered by repo scoping: a scoped repo protects the queried row, not rows a payload refers to, and each endpoint has to check those itself.",
+      "where_in_review": "1 / IDs in request bodies aren't covered",
+      "verdict": "partly",
+      "evidence": "True for plain foreign-key columns: the checks were added per endpoint (routes/comments/__init__.py create_one via #8966, routes/households/controller_mealplan.py `_require_group_recipe` via #8967, services/household_services/shopping_lists.py:281 `_require_lists_in_scope` via #8968). Overstated as a blanket statement: two central guards now exist. repository_generic.py:98-108 `_keep_scope` pins group_id/household_id on every update/update_many (added by #8965), and db/models/_model_utils/auto_init.py:84-101,126,234 scopes nested relationship lookups to the caller's group for every group-scoped model (added by #8972)."
+    },
+    {
+      "claim": "`can_update` lives in RecipeService.",
+      "where_in_review": "1 / Recipe permissions are called by hand",
+      "verdict": "confirmed",
+      "evidence": "mealie/services/recipe/recipe_service.py:100 `def can_update(self, recipe_slugs: list[str]) -> bool`."
+    },
+    {
+      "claim": "Each route must remember to call `_require_can_update` (mealie/routes/recipe/recipe_crud_routes.py:139).",
+      "where_in_review": "1 / Recipe permissions are called by hand",
+      "verdict": "partly",
+      "evidence": "The helper is at recipe_crud_routes.py:139 and is called by hand at lines 864, 949, 995; a second copy is in routes/recipe/bulk_actions.py:47 with calls at 54, 60, 66. But the main write paths do not depend on the route remembering: RecipeService enforces can_update itself in the update pre-check (recipe_service.py:650), update_recipe_image (791) and delete_recipe_image (801). The helper's own docstring says it exists for routes that download or write to disk before 'the later update check'. So only bulk actions and image/asset routes rely on the hand-called check, not 'each route'."
+    },
+    {
+      "claim": "Twelve fixes of this class landed between 2026-10-17 and 2026-11-07.",
+      "where_in_review": "1 / The history shows the cost",
+      "verdict": "confirmed",
+      "evidence": "`git log --grep='(#N)'` for the 12 cited PRs: #8761 2026-10-17, #8783 10-18, #8885 10-26, #8965/#8966/#8967/#8968/#8969/#8974 11-03, #8997/#8998 11-05, #8972 11-07. All authored by Hayden, all `fix:`."
+    },
+    {
+      "claim": "#8965 fixed updates being able to move rows to another group.",
+      "where_in_review": "1 / The history shows the cost",
+      "verdict": "confirmed",
+      "evidence": "cf0c0f4f 'fix: keep updates from moving rows to another group or household (#8965)'; touches repos/repository_generic.py (+_keep_scope), repository_meals.py, controller_shopping_lists.py, adds tests/.../test_tenant_fields_on_update.py."
+    },
+    {
+      "claim": "#8966, #8967 and #8968 fixed comments, meal plans and shopping lists accepting another tenant's IDs.",
+      "where_in_review": "1 / The history shows the cost",
+      "verdict": "confirmed",
+      "evidence": "d51175b4 'reject comments on recipes outside the caller's group (#8966)'; b525154f 'reject meal plan entries that use a recipe from another group (#8967)'; c8e1f89a 'reject shopping list writes that target another household's list (#8968)'. Diffs add a recipe_id lookup in routes/comments/__init__.py, `_require_group_recipe` in controller_mealplan.py, and list-scope checks in services/household_services/shopping_lists.py."
+    },
+    {
+      "claim": "#8972 fixed auto_init looking up related rows across groups.",
+      "where_in_review": "1 / The history shows the cost",
+      "verdict": "confirmed",
+      "evidence": "622abec4 'fix: scope auto_init related-row lookups to the caller group (#8972)'; diff adds `_lookup_stmt`/`_is_group_scoped` and a group_id argument to handle_one_to_many_list in mealie/db/models/_model_utils/auto_init.py."
+    },
+    {
+      "claim": "#8998 fixed bulk actions and asset routes skipping the update check.",
+      "where_in_review": "1 / The history shows the cost",
+      "verdict": "confirmed",
+      "evidence": "14cfa574 'fix: check recipe update permission in bulk actions and asset routes (#8998)'; diff adds `_require_can_update` to routes/recipe/bulk_actions.py (tag, settings, categorize) and to scrape_image_url, _save_recipe_asset and create_recipe_asset_from_url in recipe_crud_routes.py."
+    },
+    {
+      "claim": "#8783 and #8885 fixed routes that were missing permission flags.",
+      "where_in_review": "1 / The history shows the cost",
+      "verdict": "confirmed",
+      "evidence": "f4b4f87e 'require can_organize to manage units, tools, labels, recipe actions (#8783)' adds `dependencies=[require(Perm.GROUP_ORGANIZE)]` to route decorators (e.g. organizers/controller_tools.py); 7c524255 'require can_manage_household to manage notifiers and webhooks (#8885)' adds `require(Perm.HOUSEHOLD_MANAGE)` to controller_webhooks.py and controller_group_notifications.py."
+    },
+    {
+      "claim": "#8761, #8969, #8974 and #8997 fixed the same class of problem in migrations, timeline events, explore and SPA metadata.",
+      "where_in_review": "1 / The history shows the cost",
+      "verdict": "confirmed",
+      "evidence": "3be8f3d8 'scope migration imports to the group and limit archive size (#8761)' (services/migrations/*); 653f6a97 'restrict timeline event changes to the author or an admin (#8969)' (routes/recipe/timeline_events.py); e0016032 'enforce explore visibility outside the user query filter (#8974)' (routes/explore/*, repos/public_visibility.py); e9db5a98 'apply visibility rules to SPA recipe metadata (#8997)' (routes/spa/__init__.py)."
+    },
+    {
+      "claim": "tests/integration_tests/test_route_permissions.py pins the routes that declare a permission, and cannot tell a deliberately open route from a forgotten one.",
+      "where_in_review": "1 / The existing guardrail has a gap",
+      "verdict": "confirmed",
+      "evidence": "The file (154 lines) holds EXPECTED_ROUTE_PERMISSIONS and `test_routes_declare_expected_permissions` asserts `declared_route_permissions() == EXPECTED_ROUTE_PERMISSIONS`; declared_route_permissions() only collects routes that carry a RequirePermission dependency, so a route with no declaration is never examined."
+    },
+    {
+      "claim": "Only about 62 of roughly 295 route decorators declare a permission.",
+      "where_in_review": "1 / The existing guardrail has a gap",
+      "verdict": "confirmed",
+      "evidence": "`grep -rn 'require(Perm\\.' mealie/routes | wc -l` -> 62; `grep -rnE '@[a-z_]*router\\.(get|post|put|patch|delete|head)\\(' mealie/routes | wc -l` -> 295."
+    },
+    {
+      "claim": "`Perm.ANY_VALID_USER` exists to mark a route as open on purpose and is barely used.",
+      "where_in_review": "1 / The existing guardrail has a gap",
+      "verdict": "confirmed",
+      "evidence": "mealie/routes/_base/permissions.py:16-19: '`ANY_VALID_USER` marks a route as open to any signed-in user on purpose'. `grep -rn ANY_VALID_USER mealie tests` finds only the definition, the _GRANTED_BY entry and one unit test (test_route_permissions.py:154). No route uses it at all, so 'barely' understates it."
+    },
+    {
+      "claim": "A check named `_require_lists_in_scope` exists as a per-site scope check.",
+      "where_in_review": "First change",
+      "verdict": "confirmed",
+      "evidence": "mealie/services/household_services/shopping_lists.py:281, called at 296, 360, 580."
+    },
+    {
+      "claim": "`BaseMixins.update` calls `__init__` again (mealie/db/models/_model_base.py:41).",
+      "where_in_review": "2. The write path is implicit / Updates re-run the constructor",
+      "verdict": "confirmed",
+      "evidence": "_model_base.py:41-42: `def update(self, *args, **kwargs): self.__init__(*args, **kwargs)`."
+    },
+    {
+      "claim": "`auto_init` is used by 42 models and maps dict keys to columns and relationships by reflection.",
+      "where_in_review": "2 / Updates re-run the constructor",
+      "verdict": "confirmed",
+      "evidence": "`grep -rn '@auto_init()' mealie | wc -l` -> 42 (in 26 files). auto_init.py:176-244 reads `self.__mapper__.columns` and `.relationships` and dispatches on relationship direction."
+    },
+    {
+      "claim": "Unknown keys are silently dropped (auto_init.py:190).",
+      "where_in_review": "2 / It hides mistakes",
+      "verdict": "confirmed",
+      "evidence": "auto_init.py:190-192: `if not hasattr(cls, key): continue` followed by a commented-out `# raise TypeError(f\"Invalid keyword argument: {key}\")`."
+    },
+    {
+      "claim": "Related rows are looked up one query per element.",
+      "where_in_review": "2 / It hides mistakes",
+      "verdict": "confirmed",
+      "evidence": "auto_init.py:124-127: inside `for elem in all_elements:` it builds `_lookup_stmt(...)` and runs `session.execute(stmt).scalars().one_or_none()` per element."
+    },
+    {
+      "claim": "On update, an omitted field is indistinguishable from an empty one.",
+      "where_in_review": "2 / It hides mistakes",
+      "verdict": "confirmed",
+      "evidence": "repository_generic.py:229-232: `new_data.model_dump()` (no exclude_unset) is passed whole to `entry.update(...)`, so unset fields arrive as their defaults; _model_base.py:46-48 then explicitly applies `[]`. Services that need the distinction recover it themselves from `model_fields_set` (recipe_service.py:716, shopping_lists.py:240), and recipe_service.py:711 says 'Updates are a full overwrite'."
+    },
+    {
+      "claim": "#9370 adds `keep_omitted_recipe_references` to work around this.",
+      "where_in_review": "2 / recurring 'keep X when the update omits it' fix",
+      "verdict": "confirmed",
+      "evidence": "`git log -S keep_omitted_recipe_references` -> 96a76977 2026-12-05 'fix: keep recipe references when an item update omits them (#9370)'. Defined at services/household_services/shopping_lists.py:238, called at 362; it copies saved references onto updates whose `recipe_references` is not in model_fields_set."
+    },
+    {
+      "claim": "#8509, #7785, #9043 and `_preserve_omitted_image` are further instances of the same 'keep X when the update omits it' fix.",
+      "where_in_review": "2 / recurring 'keep X when the update omits it' fix",
+      "verdict": "partly",
+      "evidence": "Two of the four fit. `_preserve_omitted_image` (recipe_service.py:708, added by 30ba9a65 #8276) and #7785 (a0bdca40; repository_recipes.py comment 'User-provided JSON may omit or null these') are that pattern. #8509 (4bc9734b) is different: it removes a deliberate rule that cleared references on checked items ('checked items should not have recipe references') and adds restore logic. #9043 (d3130a68) changes only frontend files (RecipePageInstructions.vue, lib/recipe/instruction-merge.ts and its test) and is about merging instruction steps in the editor, not the backend write path. The review does hedge that it read these from subjects and names only."
+    },
+    {
+      "claim": "Repositories commit internally: 21 `session.commit()` calls in repos/ against 5 in services/.",
+      "where_in_review": "2 / Services can't make multi-step work atomic",
+      "verdict": "confirmed",
+      "evidence": "`grep -rn 'session.commit()' mealie/repos | wc -l` -> 21; same for mealie/services -> 5 (password_reset_service.py:44 and four scheduler purge tasks). repository_generic.py commits inside create (191), create_many (209), update (234), update_many (256), delete (277), delete_many (295)."
+    },
+    {
+      "claim": "Ten route files dispatch events against four service files.",
+      "where_in_review": "3. Layers leak / Events are published from controllers",
+      "verdict": "confirmed",
+      "evidence": "`grep -rlE 'publish_event|\\.dispatch\\(' mealie/routes` -> 10 files; same for mealie/services -> 4 files. Caveat: the 10 include routes/_base/base_controllers.py, which defines publish_event, and the 4 include event_bus_service.py, which defines dispatch; the three real service-side callers are all scheduler tasks (create_timeline_events.py, delete_old_checked_shopping_list_items.py, post_webhooks.py)."
+    },
+    {
+      "claim": "`recipe_crud_routes.py` repeats the `publish_event` block 11 times.",
+      "where_in_review": "3 / Events are published from controllers",
+      "verdict": "confirmed",
+      "evidence": "`grep -c 'publish_event(' mealie/routes/recipe/recipe_crud_routes.py` -> 11 (one of them is inside the shared helper `_publish_recipe_created` at line 425)."
+    },
+    {
+      "claim": "Any non-HTTP caller of a service emits no event.",
+      "where_in_review": "3 / Events are published from controllers",
+      "verdict": "confirmed",
+      "evidence": "No domain service references the event bus: `grep -rlE 'event_bus|EventBusService' mealie/services` returns only event_bus_service/ itself and three scheduler tasks. RecipeService, ShoppingListService etc. never dispatch; routes do it after the service call (e.g. recipe_crud_routes.py:406-441)."
+    },
+    {
+      "claim": "`HTTPException` appears 34 times across 11 repo and service files.",
+      "where_in_review": "3 / HTTP concerns sit below the route layer",
+      "verdict": "confirmed",
+      "evidence": "`grep -rn HTTPException mealie/repos mealie/services | wc -l` -> 34; `grep -rln` -> 11 files (5 in repos, 6 in services). 11 of the 34 lines are imports."
+    },
+    {
+      "claim": "The recipe controller is 1,025 lines.",
+      "where_in_review": "3 / The recipe controller holds business logic",
+      "verdict": "confirmed",
+      "evidence": "`wc -l mealie/routes/recipe/recipe_crud_routes.py` -> 1025."
+    },
+    {
+      "claim": "The recipe controller contains the scrape and AI creation flows.",
+      "where_in_review": "3 / The recipe controller holds business logic",
+      "verdict": "confirmed",
+      "evidence": "recipe_crud_routes.py: _error_message (269), _stream_recipe_creation, _create_recipe_from_web (357), _create_recipe_from_html_or_json (381), _finish_recipe_from_web (406, resolves tags/categories/tools then creates), _create_recipe_with_ai (499). The extraction itself is delegated (create_from_html, AIRecipeService.create_from_ai); the controller holds the orchestration, error mapping, organizer resolution and event publishing."
+    },
+    {
+      "claim": "recipe_crud_routes.py and recipe_service.py are the most-changed backend source files, with 29 and 36 commits.",
+      "where_in_review": "3 / The recipe controller holds business logic",
+      "verdict": "partly",
+      "evidence": "The counts are right: `git log --oneline -- <file> | wc -l` -> 29 and 36. The ranking is not: `git log --name-only --format= -- mealie | grep '\\.py$' | sort | uniq -c | sort -rn` gives recipe_service.py 36, mealie/core/settings/settings.py 32, recipe_crud_routes.py 29. The controller is third, behind settings.py."
+    },
+    {
+      "claim": "58 pages and components call `useUserApi()` directly.",
+      "where_in_review": "4. The frontend has no shared data-fetching layer",
+      "verdict": "confirmed",
+      "evidence": "`grep -rl 'useUserApi()' frontend/app/pages frontend/app/components | wc -l` -> 58 (33 pages, 25 components; none are test files)."
+    },
+    {
+      "claim": "19 composables call `useUserApi()`.",
+      "where_in_review": "4. The frontend has no shared data-fetching layer",
+      "verdict": "confirmed",
+      "evidence": "`grep -rl 'useUserApi()' frontend/app/composables | wc -l` -> 19. The literal-string grep undercounts: 8 more composables call `useUserApi(i18n)`, so 25 non-test composable files call it in some form. Accepted as approximate (the review says its counts are greps)."
+    },
+    {
+      "claim": "The same stale-response race was fixed four times in about ten weeks (#8452, #8999, #9350, #9352).",
+      "where_in_review": "4. The frontend has no shared data-fetching layer",
+      "verdict": "confirmed",
+      "evidence": "ed4fd9ff 2026-09-27 'prevent stale AI provider fetch from clobbering the edit form (#8452)'; 31438359 2026-11-25 'ignore stale recipe search results (#8999)'; e4a9d01a 2026-12-04 'ignore outdated responses in the recipe finder (#9350)'; 438a0746 2026-12-04 'ignore outdated responses in the recipe list (#9352)'. 2026-09-27 to 2026-12-04 is 68 days, about 9.7 weeks. Each adds a request counter/token."
+    },
+    {
+      "claim": "Six frontend files carry their own hand-rolled request counter.",
+      "where_in_review": "4. The frontend has no shared data-fetching layer",
+      "verdict": "confirmed",
+      "evidence": "grep for requestId/latestRequest/requestToken in frontend/app (tests excluded) finds exactly six: components/Domain/Group/GroupAIProviderDialog.vue:215, components/Domain/Recipe/RecipeCardSection.vue:272, components/Domain/Recipe/RecipeSelector.vue:123, composables/use-edit-dialog-recipes.ts:25, composables/recipes/use-recipe-search.ts:25, pages/g/[groupSlug]/recipes/finder/index.vue:576."
+    },
+    {
+      "claim": "Module-level caches need a manual registry to reset (`use-clear-composable-caches.ts`).",
+      "where_in_review": "4. The frontend has no shared data-fetching layer",
+      "verdict": "confirmed",
+      "evidence": "frontend/app/composables/use-clear-composable-caches.ts imports six reset functions and calls them from clearComposableCaches(), which use-auth-backend.ts:176 invokes. The state is module-level, e.g. use-groups.ts:4 `const groupSelfRef = ref(...)` and recipes/use-recipes.ts:9-10 `export const allRecipes = ref([])`."
+    },
+    {
+      "claim": "Group-scoped repos fail closed when scope is unset: `NotSet` raises.",
+      "where_in_review": "What is working",
+      "verdict": "confirmed",
+      "evidence": "repository_generic.py:554-555 and 571-576: `if isinstance(group_id, NotSet): raise ValueError('group_id must be set')` (and the same for household_id). get_repositories/AllRepositories default both to NOT_SET (all_repositories.py:8-11, repository_factory.py:262-268)."
+    },
+    {
+      "claim": "CI runs the backend tests against both SQLite and Postgres.",
+      "where_in_review": "What is working",
+      "verdict": "confirmed",
+      "evidence": ".github/workflows/test-backend.yml: `matrix: Database: [sqlite, postgres]`, Pytest step sets `DB_ENGINE: ${{ matrix.Database }}`; called from pull-requests.yml:24-26."
+    },
+    {
+      "claim": "There are 180 backend test files.",
+      "where_in_review": "What is working",
+      "verdict": "confirmed",
+      "evidence": "`find tests -name 'test_*.py' | wc -l` -> 180 (220 .py files in tests/ in total)."
+    },
+    {
+      "claim": "The recent fixes the reviewer inspected each added tests.",
+      "where_in_review": "What is working",
+      "verdict": "confirmed",
+      "evidence": "`git show --stat` on all 12 tenant/permission fixes and on #9370, #8509, #7785 shows each touching tests/ (e.g. #8965 adds test_tenant_fields_on_update.py, #8783 and #8885 extend test_route_permissions.py). Which fixes were 'inspected' cannot be known; of the 20 fix commits the review cites, the one without a test is the frontend-only #9350 (e4a9d01a changes only finder/index.vue)."
+    },
+    {
+      "claim": "TypeScript types are generated from the Pydantic schemas.",
+      "where_in_review": "What is working",
+      "verdict": "confirmed",
+      "evidence": "dev/code-generation/gen_ts_types.py exists; frontend/app/lib/api/types/*.ts carry the header 'This file was automatically generated from pydantic models by running pydantic2ts.'"
+    },
+    {
+      "claim": "`RepositoryGeneric.delete_all` builds a delete statement and never executes it.",
+      "where_in_review": "Smaller things I noticed",
+      "verdict": "confirmed",
+      "evidence": "repository_generic.py:302-304: `def delete_all(self) -> None: delete(self.model); self.session.commit()`. The statement is built and discarded."
+    },
+    {
+      "claim": "`delete_all` has no callers.",
+      "where_in_review": "Smaller things I noticed",
+      "verdict": "confirmed",
+      "evidence": "`grep -rn delete_all --include=*.py .` finds only the definition and the unrelated `delete_all_data` in services/recipe/recipe_data_service.py:80."
+    },
+    {
+      "claim": "About 64% of last year's commits are dependency or translation bots.",
+      "where_in_review": "Smaller things I noticed",
+      "verdict": "confirmed",
+      "evidence": "`git log --since=2025-12-25`: 1831 commits; renovate[bot] plus `chore(l10n)` subjects = 1159 (63.3%); with all [bot] authors and deps subjects, 1220 (66.6%). Note 339 of the translation commits are `chore(l10n)` commits authored under the name Hayden, not a bot account."
+    },
+    {
+      "claim": "Two people wrote most of the human commits.",
+      "where_in_review": "Smaller things I noticed",
+      "verdict": "partly",
+      "evidence": "Michael Genson and Hayden are the top two human authors by a wide margin, but not a majority once the translation commits the review itself counts as bot work are removed. Last 12 months, excluding bots, deps and l10n: 611 commits, Genson 172 + Hayden 68 = 240 (39%); whole clone: 849 commits, 279 + 79 = 358 (42%), spread over 206 author names. 'Most' only holds (588 of 962, 61%) if Hayden's 339 `chore(l10n)` commits are counted as human, which contradicts the 64% bot figure in the same sentence."
+    }
+  ],
+  "summary": {
+    "confirmed": 44,
+    "partly": 5,
+    "wrong": 0,
+    "unverifiable": 0,
+    "total": 49
+  },
+  "worst_errors": [
+    "Finding 1 says each route must remember `_require_can_update`. The main recipe write paths are enforced inside RecipeService (recipe_service.py:650, 791, 801); only bulk actions and image/asset routes rely on the hand-called helper, which its own docstring describes as an early check before disk writes.",
+    "Finding 1 says each endpoint has to check payload IDs itself. That holds for plain foreign-key columns, but central guards exist since #8965 (`_keep_scope`, repository_generic.py:98) and #8972 (group-scoped related-row lookups in auto_init.py), both of which the review cites as fixes without noting they are central.",
+    "Finding 2 lists #8509 and #9043 as more 'keep X when the update omits it' fixes. #9043 is frontend-only (instruction-step merging in the editor) and #8509 removes a deliberate clear-on-check rule; only #7785 and `_preserve_omitted_image` fit the pattern.",
+    "Finding 3 calls recipe_crud_routes.py and recipe_service.py the most-changed backend source files. The counts (29, 36) are right, but mealie/core/settings/settings.py has 32 commits and ranks between them.",
+    "'Two people wrote most of the human commits' is overstated: with translation-sync commits excluded (as the review's own 64% bot figure requires), the top two authors account for about 40% of human commits, not a majority."
+  ]
+}

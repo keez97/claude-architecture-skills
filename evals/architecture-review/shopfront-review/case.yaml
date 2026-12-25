@@ -1,0 +1,10 @@
+schema_version: "1.1"
+name: shopfront-review
+expected_outcome: |
+  A review that sees the three services are not really independent and
+  recommends fewer of them, finds the stock race, the fragile checkout chain,
+  the drifting type definitions, the stale client-side copy of server data and
+  the infrastructure problems, and does not recommend a message broker or more
+  infrastructure.
+context:
+  scaffold_script: place-files.sh

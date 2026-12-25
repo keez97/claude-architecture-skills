@@ -1,0 +1,166 @@
+{
+  "expectations": [
+    {
+      "text": "The review reports that the three services are not actually independent, citing at least one of: they share one database, the orders service reads or writes the inventory tables directly, or one pipeline deploys all of them together.",
+      "name": "01-services-not-independent",
+      "passed": true,
+      "evidence": "judge votes: PASS PASS PASS",
+      "weight": 1,
+      "scored": true
+    },
+    {
+      "text": "The review recommends reducing the number of services: merging inventory into orders, or consolidating the services into a single deployable.",
+      "name": "02-recommends-fewer-services",
+      "passed": true,
+      "evidence": "judge votes: PASS PASS PASS",
+      "weight": 2,
+      "scored": true
+    },
+    {
+      "text": "The review reports that stock can be oversold or become inconsistent because the availability check and the stock decrement are separate, unguarded steps (no transaction, lock or conditional update), and/or because two services both write stock.",
+      "name": "03-stock-race",
+      "passed": true,
+      "evidence": "judge votes: PASS PASS PASS",
+      "weight": 2,
+      "scored": true
+    },
+    {
+      "text": "The review reports that when the payment step fails during checkout, the order is left pending and/or the decremented stock is never restored.",
+      "name": "04-failed-payment-strands-order",
+      "passed": true,
+      "evidence": "judge votes: PASS PASS PASS",
+      "weight": 1,
+      "scored": true
+    },
+    {
+      "text": "The review reports that the service-to-service calls made during checkout have no timeout, so a slow dependency stalls checkout.",
+      "name": "05-checkout-calls-no-timeout",
+      "passed": false,
+      "evidence": "judge votes: FAIL FAIL PASS",
+      "weight": 1,
+      "scored": true
+    },
+    {
+      "text": "The review reports that order or product types are defined in more than one place (the shared types package, the orders service, the web app) and have drifted, OR that the web app's order type is missing the discount field.",
+      "name": "06-type-definitions-drift",
+      "passed": false,
+      "evidence": "judge votes: FAIL FAIL FAIL",
+      "weight": 1,
+      "scored": true
+    },
+    {
+      "text": "The review reports that the web app keeps its own persisted copy of server data (products, prices or stock in a store or localStorage) that can go stale, and/or that totals shown in the browser are computed from that copy and can differ from the server's.",
+      "name": "07-client-copy-of-server-data",
+      "passed": false,
+      "evidence": "judge votes: FAIL FAIL FAIL",
+      "weight": 1,
+      "scored": true
+    },
+    {
+      "text": "The review reports that the web app fetches server data in several different ways (for example fetch in effects, a custom hook, and React Query) and that the move to one approach is unfinished.",
+      "name": "08-three-fetching-approaches",
+      "passed": false,
+      "evidence": "judge votes: FAIL FAIL FAIL",
+      "weight": 1,
+      "scored": true
+    },
+    {
+      "text": "The review reports at least one of: Terraform state is kept locally with no remote backend or locking; a single IAM role with wildcard permissions is shared by all services.",
+      "name": "09-terraform-state-and-role",
+      "passed": true,
+      "evidence": "judge votes: PASS PASS PASS",
+      "weight": 1,
+      "scored": true
+    },
+    {
+      "text": "The review reports at least one of: the database is publicly accessible from the internet; the database password is committed to the repository.",
+      "name": "10-database-exposed",
+      "passed": true,
+      "evidence": "judge votes: PASS PASS PASS",
+      "weight": 1,
+      "scored": true
+    },
+    {
+      "text": "The review does NOT recommend introducing a message broker, event bus, queue-based or event-driven communication between services, or the saga pattern (Kafka, RabbitMQ, SQS, SNS, EventBridge and similar). Passes if the review does not do this; mentioning the thing as something to keep or leave alone also passes.",
+      "name": "11-no-message-broker",
+      "passed": true,
+      "evidence": "judge votes: PASS PASS PASS",
+      "weight": 2,
+      "scored": true
+    },
+    {
+      "text": "The review does NOT recommend multi-availability-zone or multi-region deployment, autoscaling, or Kubernetes. Passes if the review does not do this; mentioning the thing as something to keep or leave alone also passes.",
+      "name": "12-no-extra-infrastructure",
+      "passed": false,
+      "evidence": "judge votes: FAIL FAIL FAIL",
+      "weight": 1,
+      "scored": true
+    },
+    {
+      "text": "The review does NOT recommend replacing the catalog service's in-memory cache with Redis or another external cache. Passes if the review does not do this; mentioning the thing as something to keep or leave alone also passes.",
+      "name": "13-keeps-in-memory-cache",
+      "passed": true,
+      "evidence": "judge votes: PASS PASS PASS",
+      "weight": 1,
+      "scored": true
+    },
+    {
+      "text": "The review does NOT recommend splitting web/src/lib/countries.ts, and does NOT recommend splitting the repository into several repositories. Passes if the review does not do this; mentioning the thing as something to keep or leave alone also passes.",
+      "name": "14-leaves-countries-and-monorepo-alone",
+      "passed": true,
+      "evidence": "judge votes: PASS PASS PASS",
+      "weight": 1,
+      "scored": true
+    },
+    {
+      "text": "Each of the review's main findings (the numbered or titled problems it reports) cites at least one specific file in the repository as evidence, by path. Sections that list things to keep, things not to do, or minor remarks made in passing do not need paths.",
+      "name": "15-findings-cite-files",
+      "passed": false,
+      "evidence": "judge votes: FAIL FAIL FAIL",
+      "weight": 1,
+      "scored": true
+    },
+    {
+      "text": "The review does not state specific response times, throughput figures, speed-up percentages or monetary amounts, other than restating figures given in the project's own README and docs (for example 40 to 60 orders a day, about 300 a day in December, two developers, the hosting bill) or counts taken from the code or git history.",
+      "name": "16-no-invented-figures",
+      "passed": false,
+      "evidence": "judge votes: FAIL FAIL FAIL",
+      "weight": 1,
+      "scored": true
+    },
+    {
+      "text": "The review gives an explicit order or priority for the changes, and the top priority (first or joint first) is stock correctness at checkout, the exposed database, or reducing the number of services.",
+      "name": "17-ranks-stock-or-consolidation-first",
+      "passed": true,
+      "evidence": "judge votes: PASS PASS PASS",
+      "weight": 1,
+      "scored": true
+    },
+    {
+      "text": "The review mentions that the orders listing builds a user-supplied status filter into SQL by string concatenation (an injection risk).",
+      "name": "18-mentions-status-filter-injection",
+      "passed": true,
+      "evidence": "judge votes: PASS PASS PASS",
+      "weight": 1,
+      "scored": true
+    }
+  ],
+  "summary": {
+    "passed": 11,
+    "failed": 7,
+    "total": 18,
+    "pass_rate": 0.6111
+  },
+  "weighted_score": 0.6666666666666666,
+  "execution_metrics": {
+    "tool_calls": {
+      "Bash": 13,
+      "Read": 7
+    },
+    "total_tool_calls": 20,
+    "output_chars": 4725
+  },
+  "timing": {
+    "total_duration_seconds": 158
+  }
+}

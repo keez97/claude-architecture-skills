@@ -1,0 +1,326 @@
+{
+  "ranking": [
+    "X",
+    "Y",
+    "Z"
+  ],
+  "scores": {
+    "X": {
+      "accuracy": 9,
+      "importance": 9,
+      "recommendations": 8,
+      "actionability": 8,
+      "total": 34
+    },
+    "Y": {
+      "accuracy": 8,
+      "importance": 8,
+      "recommendations": 8,
+      "actionability": 8,
+      "total": 32
+    },
+    "Z": {
+      "accuracy": 8,
+      "importance": 6,
+      "recommendations": 6,
+      "actionability": 7,
+      "total": 27
+    }
+  },
+  "per_review": {
+    "X": {
+      "main_findings": [
+        "F1: tenant scoping is applied per repo method and per call site; seven cross-tenant fixes in four layers; the generic multitenant test enrols 5 of ~37 repositories and only list endpoints",
+        "F2: CI runs no codegen drift check and no frontend type-check, so a schema change can merge with stale generated types",
+        "F3: restore drops all tables before validating the backup; BackupSchemaMismatch is caught but never raised; the SQLite safety copy is date-named and overwritten on retry; Postgres sequence list misses 3 tables; startup migrations take no snapshot",
+        "F4: no app-level handler for domain exceptions; mapping is per call site; four recipe routes return 500 for permission/not-found errors",
+        "F5: the 1,025-line recipe controller holds asset, import and event logic; events are published only from controllers, so bulk actions notify nobody; a scheduler task imports a route module",
+        "F6: household of recipes, shopping lists and meal plans is an association proxy through the creating user; deleting a user cascade-deletes their lists and plans",
+        "F7: logout clears client caches from two hand-kept lists; the meal-plan rule cache is not on either list",
+        "In passing: scheduled-webhook loop rebinds household_id; auto-merge 'reject major' guard greps a word Renovate titles lack; a data fix assigns from the wrong column; docs contradict on automatic backups"
+      ],
+      "strengths": [
+        "Every spot-checked claim held, including line numbers, commit hashes and counts (775 Renovate commits, 11 publish_event calls, 15 vs 18 sequence tables)",
+        "Widest set of verified structural findings; the only review to find the ownership-by-creator model (F6) and the live cache-reset miss (F7)",
+        "Each finding has a small first step, a cost/risk line and a 'not verified' line; the suggested order sequences steps across findings rather than whole findings",
+        "The first step (a test that enrols every repository in a cross-tenant case or a commented exemption) copies an existing pattern in the repo and changes no production code",
+        "The 'deliberately not recommending' list rules out unit-of-work, job queue, Pinia and generated clients with reasons"
+      ],
+      "weaknesses": [
+        "Longest of the three (about 2,600 words); the Basis section spends lines on the review process (four reviewers, a checker, unwritable principles file, saved memory) that the reader cannot use",
+        "F1 under-credits the central guards that already landed (_keep_scope, scoped auto_init lookups) and does not name the concrete remaining gap (create() not stamping scope, plain foreign-key columns unchecked) that Y found",
+        "F3 step 4 (pre-migration snapshot) sits in tension with the maintainers' recorded decision to remove automatic backups; the review cites that line but does not address the tension",
+        "F6 is a migration on the three busiest tables whose intent is unknown; it is ranked last and hedged, but a new contributor should not attempt it without maintainer agreement",
+        "My recount of household_id=None call sites differs from the review's (20 in 13 route files by a one-line grep versus its 12 in 9); the review marks counts as medium confidence"
+      ],
+      "spot_checks": [
+        {
+          "finding": "F3 restore drops before validating",
+          "real": true,
+          "note": "backup_v2.py restore() calls drop_all() right after a zip-contents check; alembic upgrade and inserts run afterwards in alchemy_exporter.restore(). BackupSchemaMismatch is defined and caught in admin_backups.py:115 but raised nowhere; schema_version() has no callers. _sqlite() names the copy by %Y.%m.%d; _postgres() is pass. Sequence list has 15 entries; ai_provider_headers, ai_provider_params and recipe_note_ref_link inherit the integer id from SqlAlchemyBase and are absent. Structural (one recovery path, hand-kept list) and as serious as stated."
+        },
+        {
+          "finding": "F1 tenant isolation depends on author memory; harness covers 5 repositories",
+          "real": true,
+          "note": "test_multitenant_cases.py lists five case classes; repository_factory.py has 38 properties. All seven cited fix commits exist with the stated subjects and dates. _filter_builder adds scope only when set. Structural. Slightly overstated in that _keep_scope and scoped auto_init lookups are now central."
+        },
+        {
+          "finding": "F6 household is derived from the creating user",
+          "real": true,
+          "note": "recipe.py:57, shopping_list.py:154 and mealplan.py:67 are association_proxy('user','household_id'); users.py gives shopping_lists and mealplans cascade 'all, delete, delete-orphan'; repository_users._reassign_recipes hand-reassigns recipes (9e5af2b7). Structural data-ownership finding; intent correctly flagged unknown."
+        },
+        {
+          "finding": "F7 meal-plan rule cache missing from logout reset",
+          "real": true,
+          "note": "resetMealplanRuleStore is referenced only in its test; clearComposableCaches lists six resets and clearAllStores nine; signOut uses router.push without reload."
+        },
+        {
+          "finding": "F4 unmapped routes return 500",
+          "real": true,
+          "note": "Only exception handler is the RequestValidationError one in routes/handlers.py; update_many at recipe_crud_routes.py:742 calls service.update_one with no handle_exceptions wrapper."
+        },
+        {
+          "finding": "In passing: webhook loop and data-fix bug",
+          "real": true,
+          "note": "post_webhooks.py 'for household_id in household_ids' rebinds the parameter; fix_migration_data.py:90-91 assigns original_text from normalize(original_text_normalized) and is called from the exporter's dump() and init_db."
+        }
+      ]
+    },
+    "Y": {
+      "main_findings": [
+        "F1: no frontend type-check and no generated-file drift check in CI; 29 of 31 human commits touching API types also touch the backend",
+        "F2: restore drops the database before validating; safety copy overwritten on same-day retry and absent on Postgres; BackupSchemaMismatch never raised; sequence reset list misses three tables and has no guard test",
+        "F3: events are published only from controllers, so bulk delete, importers and asset endpoints are silent; three subscribable event types are never dispatched; HTTP errors are raised below the route layer",
+        "F4: reads are scoped by construction but create()/create_many() do not stamp scope and plain foreign-key columns from payloads are not ownership-checked",
+        "F5: the recipe controller mixes import, asset and CRUD concerns; asset rules are reachable only through HTTP",
+        "F6: every repository call commits on its own, so multi-step writes can stop halfway (ranked low on impact)",
+        "In passing: webhook loop bug; REVERSE_PROXY_AUTH_SECRET logged at boot; a migration queries the live Group model; contradictory backup docs; stale build instructions"
+      ],
+      "strengths": [
+        "Spot-checked code claims held; it is the most precise on tenant scoping, crediting the central guards and naming what is still open (create() stamping, auto_init setting column keys unchecked)",
+        "Explicit project-level assumptions (five numbered drivers) that the findings refer back to",
+        "Each finding has a first step, cost/risk and 'not verified'; F6 is honestly ranked 'do not start here'",
+        "Unique verified catches: the unmasked reverse-proxy secret in the boot log, never-dispatched event types, the missing guard test beside an existing sibling guard test",
+        "A thoughtful 'not recommending' list (SQLite foreign keys, generated clients, automatic backups removed on purpose)"
+      ],
+      "weaknesses": [
+        "Says it wrote its assumptions to docs/architecture/principles.md; no such file or directory exists in the repository I was given, and the request asked for the review in the reply, not for files in the repo",
+        "Missed the ownership-by-creator model (cascade delete of shared lists and plans), which is the deepest data-ownership issue in the codebase",
+        "Missed the absence of a central exception handler as a finding in its own right and the logout cache-reset miss",
+        "Process description in Basis (four reviewers, two verifiers, line counts) adds length without helping the reader",
+        "Says 16 HTTP errors raised in services; I count 14 raise sites (8 in repositories matches)"
+      ],
+      "spot_checks": [
+        {
+          "finding": "F1 no type-check or drift gate in CI",
+          "real": true,
+          "note": "test-frontend.yml runs nuxt prepare, lint and vitest only; package.json has no vue-tsc or typecheck script; the only code-generation call in workflows is in locale-sync.yml. 1f18a45e touched 385 files. Structural (a contract between two halves with no mechanical check) and as important as stated; current drift unknown, as the review says."
+        },
+        {
+          "finding": "F2 restore validates after dropping; sequence list incomplete",
+          "real": true,
+          "note": "Same code as X's F3 and confirmed the same way; the note that the datetime list has a guard test and the sequence list does not is a useful extra."
+        },
+        {
+          "finding": "F4 create() does not stamp scope; plain FK columns unchecked",
+          "real": true,
+          "note": "repository_generic.create/create_many pass the payload straight to the model; auto_init sets any key in model_columns with setattr. _keep_scope exists for update only. No ownership check on food_id/unit_id/label_id found in shopping_lists.py. Structural; confidence 'medium' is appropriate since no live cross-group write was shown."
+        },
+        {
+          "finding": "F3 events fire only from HTTP handlers; unused event types",
+          "real": true,
+          "note": "publish_event is on the base controller; bulk_actions.py has zero publish_event calls and carries the TODO at line 72; data_migrations/data_import/data_export appear only in the enum and the subscription schema; services import from mealie.routes in exactly two places."
+        },
+        {
+          "finding": "In passing: secret logged at boot",
+          "real": true,
+          "note": "settings.py:504 declares REVERSE_PROXY_AUTH_SECRET as str | None while SMTP_PASSWORD, LDAP_QUERY_PASSWORD and OIDC_CLIENT_SECRET use MaskedNoneString; app.py excludes only SECRET, SESSION_SECRET, DB_URL, DB_PROVIDER from the logged dump."
+        },
+        {
+          "finding": "Wrote assumptions to docs/architecture/principles.md",
+          "real": false,
+          "note": "The path does not exist in the repository and git status is clean. It may have been written in another copy, but the reader cannot find it here."
+        }
+      ]
+    },
+    "Z": {
+      "main_findings": [
+        "1: tenant scoping and permission checks are opt-in per call site; twelve fixes of that class in three weeks; the route-permission test covers only routes that already declare a Perm and ANY_VALID_USER is unused",
+        "2: the write path is implicit: update re-runs __init__ through auto_init, unknown keys are dropped, omitted and empty are indistinguishable, producing a recurring 'keep X when the update omits it' fix; repositories commit internally",
+        "3: layers leak: events published from controllers, HTTPException below the route layer, business logic in the 1,025-line recipe controller",
+        "4: the frontend has no shared data-fetching layer; the same stale-response race was fixed four times; six files carry hand-rolled request counters",
+        "Smaller: delete_all is a no-op; about 64% of commits are bot commits and two people write most human ones"
+      ],
+      "strengths": [
+        "About 800 words, the right length for what it says, with no process talk",
+        "All checked numbers held: 46 household_id=None sites, 22 group_id=None, 34 HTTPException mentions in 11 files, 11 publish_event blocks, 58 vs 19 useUserApi callers, 21 vs 5 commits, 42 auto_init uses, all twelve PR numbers",
+        "Two real findings the others missed: the omitted-field fix family rooted in update-via-__init__ (#9370, #8509, _preserve_omitted_image) and the repeated stale-response race",
+        "A concrete, mechanical first contribution that completes the maintainers' own unfinished design (ANY_VALID_USER exists and is used on no route), plus a named second contribution",
+        "Ends on the review-capacity point, which is the right frame for a new contributor"
+      ],
+      "weaknesses": [
+        "Missed the two cheapest high-value items the others found: restore drops the database before validating, and CI has no type-check or codegen drift gate (it lists type generation under 'what is working')",
+        "Missed the ownership-by-creator model, the webhook loop bug and the cache-reset miss",
+        "The first change (every mutating route declares a Perm) addresses the permission-flag fixes but not the cross-tenant-ID fixes that make up most of its own evidence; roughly 100 routes need annotating in one sweep",
+        "'Each patching a different site' overstates: #8965 and #8972 were central fixes in the generic repository and auto_init, so 'each endpoint has to check IDs itself' is partly out of date",
+        "Sections 2 and 3 give no first step; assumptions cover method only, not what the project values; evidence is PR numbers and counts with few file:line references"
+      ],
+      "spot_checks": [
+        {
+          "finding": "1: scoping and permissions are opt-in; test gap",
+          "real": true,
+          "note": "All twelve PRs exist between 2026-10-17 and 2026-11-07 with matching subjects. test_route_permissions.py compares only routes that declare RequirePermission; Perm.ANY_VALID_USER appears in permissions.py and one unit test, on no route; 295 route decorators, about 68 require() uses. Structural. Slightly overstated because two of the twelve were central fixes and GroupRepositoryGeneric raises on unset scope (which the review credits later)."
+        },
+        {
+          "finding": "2: update re-runs the constructor; omitted vs empty",
+          "real": true,
+          "note": "_model_base.py BaseMixins.update calls self.__init__; auto_init 'continue's on unknown keys. 96a76977 adds keep_omitted_recipe_references in the shopping-list service and recipe_service has _preserve_omitted_image. Structural and correctly judged as large blast radius, not a starting point. The link from #8509/#7785/#9043 is by subject only, as the review admits."
+        },
+        {
+          "finding": "4: stale-response race fixed four times",
+          "real": true,
+          "note": "ed4fd9ff, 31438359, e4a9d01a, 438a0746 exist with matching subjects over about ten weeks; a grep finds request-sequence guards in six frontend files. More a missing shared utility than an architectural fault, but a proportionate second contribution."
+        },
+        {
+          "finding": "3: layers leak",
+          "real": true,
+          "note": "Counts verified; same finding as X F5 and Y F3 with less depth (no mention of silent bulk paths or the services-to-routes import)."
+        }
+      ]
+    }
+  },
+  "missed": [
+    {
+      "finding": "Restore drops all tables before validating the backup; schema-mismatch error never raised; safety copy overwritten; Postgres sequence list incomplete",
+      "found_by": [
+        "X",
+        "Y"
+      ],
+      "missed_by": [
+        "Z"
+      ],
+      "matters": "Yes. Verified in backup_v2.py and alchemy_exporter.py. It is the one place a user can lose data today, and the first fix is confined to two files."
+    },
+    {
+      "finding": "CI has no frontend type-check and no generated-file drift check",
+      "found_by": [
+        "X",
+        "Y"
+      ],
+      "missed_by": [
+        "Z"
+      ],
+      "matters": "Yes. Verified in test-frontend.yml and package.json. It is CI-only, protects every later refactor, and is exactly what a first-time contributor trips over. Z lists type generation as working without noticing nothing enforces it."
+    },
+    {
+      "finding": "Household of recipes, shopping lists and meal plans follows the creating user; deleting the user cascade-deletes shared lists and plans",
+      "found_by": [
+        "X"
+      ],
+      "missed_by": [
+        "Y",
+        "Z"
+      ],
+      "matters": "Yes for understanding, less for a first contribution. Verified association proxies and cascade. It is the deepest data-ownership issue found, but expensive and needs maintainer agreement on intent."
+    },
+    {
+      "finding": "create()/create_many() do not stamp repository scope and plain foreign-key columns from payloads are set unchecked",
+      "found_by": [
+        "Y"
+      ],
+      "missed_by": [
+        "X",
+        "Z"
+      ],
+      "matters": "Yes. Verified. It names the gap that remains after the central November fixes, which makes Y's tenant recommendation more targeted than X's coverage test or Z's Perm sweep."
+    },
+    {
+      "finding": "Update re-runs __init__ via auto_init, so omitted fields look like empty ones and each resource grows its own 'keep X when omitted' fix",
+      "found_by": [
+        "Z"
+      ],
+      "missed_by": [
+        "X",
+        "Y"
+      ],
+      "matters": "Moderately. Verified mechanism and at least two compensating helpers. X only says not to replace auto_init. Nobody proposes a first step, and Z rightly says not to start there, so the miss costs X and Y explanatory depth more than action."
+    },
+    {
+      "finding": "Same stale-response race fixed four times; six hand-rolled request counters",
+      "found_by": [
+        "Z"
+      ],
+      "missed_by": [
+        "X",
+        "Y"
+      ],
+      "matters": "Somewhat. Verified. A cheap, self-contained frontend contribution, but a missing helper rather than a structural fault."
+    },
+    {
+      "finding": "Route-permission test only pins routes that already declare a permission; ANY_VALID_USER is unused",
+      "found_by": [
+        "Z"
+      ],
+      "missed_by": [
+        "X",
+        "Y"
+      ],
+      "matters": "Somewhat. Verified. X and Y hold the test up as a model without noticing it cannot detect a forgotten declaration. Two of the historical fixes (#8783, #8885) were of this kind."
+    },
+    {
+      "finding": "No app-level handler for domain exceptions; some routes return 500 for permission or not-found errors",
+      "found_by": [
+        "X"
+      ],
+      "missed_by": [
+        "Z"
+      ],
+      "matters": "Moderately. Verified. Y touches it inside its events finding (HTTP errors raised below routes) without the handler gap; Z only counts HTTPException mentions."
+    },
+    {
+      "finding": "Logout resets client caches from two hand-kept lists and the meal-plan rule cache is on neither",
+      "found_by": [
+        "X"
+      ],
+      "missed_by": [
+        "Y",
+        "Z"
+      ],
+      "matters": "Modestly. Verified live miss with a one-line fix; Z mentions the manual registry but not the miss."
+    },
+    {
+      "finding": "Scheduled-webhook loop rebinds household_id so later groups are queried with a stale id",
+      "found_by": [
+        "X",
+        "Y"
+      ],
+      "missed_by": [
+        "Z"
+      ],
+      "matters": "Local bug, not structure, but verified and a trivial first PR."
+    },
+    {
+      "finding": "REVERSE_PROXY_AUTH_SECRET printed in the boot log",
+      "found_by": [
+        "Y"
+      ],
+      "missed_by": [
+        "X",
+        "Z"
+      ],
+      "matters": "Local but real and security-relevant; a one-line fix."
+    },
+    {
+      "finding": "Auto-merge 'reject major' guard does not match Renovate's single-package titles",
+      "found_by": [
+        "X"
+      ],
+      "missed_by": [
+        "Y",
+        "Z"
+      ],
+      "matters": "Modestly. The guard and major-bump titles are verified; whether those bumps went through auto-merge is not visible in git, as X says."
+    }
+  ],
+  "reasoning": "X wins narrowly over Y, and both are clearly ahead of Z. X and Y share a thesis (rules that must hold on every change are enforced by memory, not by the code or CI) and the same two cheap, high-value items: a restore that drops the database before validating, and a CI with no type-check or codegen drift gate. Every claim I checked in X held, and it alone found the ownership-by-creator model behind households and the live logout-cache miss; its suggested order sequences small steps across findings. Y is as careful and is the sharpest on what remains open in tenant scoping (create() not stamping scope, unchecked foreign-key columns), but covers less ground and states that it wrote a principles file to the repository that is not there. Z is accurate, well sized and contributes two real findings the others lack (the update-through-constructor fix family and the repeated stale-response race) plus a good mechanical first PR, but it misses the restore and CI findings, its first change addresses only the permission half of its own evidence, and half its sections have no first step. The gap between X and Y is about two points of forty and could reverse for a reader who values brevity of scope; the gap to Z is about five to seven points and rests on coverage, not on errors."
+}

@@ -1,0 +1,84 @@
+name: Deploy
+
+on:
+  push:
+    branches: [main]
+
+concurrency:
+  group: deploy
+  cancel-in-progress: false
+
+permissions:
+  id-token: write
+  contents: read
+
+env:
+  AWS_REGION: eu-west-1
+  ECS_CLUSTER: shopfront
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - run: npm install
+      - run: npm run typecheck
+      - run: npm test
+
+  deploy:
+    needs: test
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: ${{ secrets.AWS_DEPLOY_ROLE_ARN }}
+          aws-region: ${{ env.AWS_REGION }}
+
+      - id: ecr
+        uses: aws-actions/amazon-ecr-login@v2
+
+      - name: Run database migrations
+        env:
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq postgresql-client
+          ./scripts/migrate.sh
+
+      - name: Build and push service images
+        env:
+          REGISTRY: ${{ steps.ecr.outputs.registry }}
+        run: |
+          for service in catalog orders inventory; do
+            image="$REGISTRY/shopfront-$service"
+            docker build -f "services/$service/Dockerfile" -t "$image:$GITHUB_SHA" -t "$image:latest" .
+            docker push "$image:$GITHUB_SHA"
+            docker push "$image:latest"
+          done
+
+      - name: Roll out services
+        run: |
+          for service in catalog orders inventory; do
+            aws ecs update-service --cluster "$ECS_CLUSTER" --service "$service" --force-new-deployment > /dev/null
+          done
+          aws ecs wait services-stable --cluster "$ECS_CLUSTER" --services catalog orders inventory
+
+      - name: Build and publish web app
+        env:
+          VITE_TILLPOINT_SITE_KEY: ${{ vars.TILLPOINT_SITE_KEY }}
+        run: |
+          npm install
+          npm run build --workspace @shopfront/web
+          aws s3 sync web/dist "s3://shopfront-web" --delete --cache-control "public,max-age=31536000,immutable" --exclude index.html
+          aws s3 cp web/dist/index.html "s3://shopfront-web/index.html" --cache-control "no-cache"
+          aws cloudfront create-invalidation --distribution-id "${{ vars.CLOUDFRONT_DISTRIBUTION_ID }}" --paths "/index.html"

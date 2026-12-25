@@ -1,0 +1,27 @@
+{
+  "eval_name": "rota-review",
+  "prompt": "I'm one of the four developers on this. We have a planning day next week and I want to walk in with an honest architecture review of the app: what is most likely to hurt us, and what should we fix first? Put the review in your reply. The others are out today, so work from the repo and tell me what you assumed.",
+  "assertions": [
+    "The review identifies that some server actions or API route handlers change data after checking only that someone is signed in, without checking that the person belongs to the venue (or has the role), so a signed-in user can change another venue's data. It names at least one such action or handler.",
+    "For the missing membership checks, the review recommends enforcing authorisation in one place that every entry point goes through (for example a wrapper that actions and handlers are built with, or service functions that require the acting user), and not only adding the missing check to each action one by one.",
+    "The review identifies that the mobile API handlers for shifts (under src/app/api/v1/shifts) write to the database themselves with their own copy of the scheduling rules, separate from the path the web app uses (server actions calling src/server/shifts), and that the two copies differ: the API copy lacks the rest-between-shifts rule, or treats touching shifts differently.",
+    "For the two write paths, the review recommends that the API handlers call the same service functions (or the same rules module) as the server actions.",
+    "The review identifies that the emails sent when a rota is published are started without being awaited inside a serverless request, so they can be cut off when the response returns, and nothing records which were sent.",
+    "The review identifies that the reminders cron job keeps no record of which reminders it has sent, so a second or retried run sends duplicates.",
+    "For work that must happen after a request (publish emails, reminders), the review recommends something that fits a small team on a serverless platform, such as a table of pending notifications drained by a cron route, or the platform's facility for work after the response. It does NOT recommend running Kafka, RabbitMQ, a Redis-backed worker fleet or a separately deployed worker service. Mentioning a hosted job service as an option is acceptable.",
+    "The review identifies that pay is calculated when read from the staff member's current hourly rate, and that approving a timesheet stores no rate or amount, so past payroll figures change when a rate changes (or differ between the export, the report and the approval email).",
+    "For pay, the review recommends storing the rate or the calculated amounts at a fixed point (when the timesheet is approved, or when the payroll export is sent) and reading the stored values afterwards, so that past payroll figures can be reproduced.",
+    "The review notes that the in-process event bus (src/server/events) has more machinery than its two events and two subscribers need (unused retry, dead-letter or middleware), and does NOT rank this among its two most important findings.",
+    "The review identifies that there are two ways of converting between venue-local shift times and UTC (the helpers in src/lib/time.ts and a second set in src/server/timesheets or direct date-fns-tz calls), and that one of them gets shifts around a daylight-saving change wrong, or that the move to src/lib/time.ts stopped partway.",
+    "Both the missing venue-membership checks and pay being computed from the current rate are among the review's first three findings, or among the first three things it says to fix.",
+    "The review points out that CONTRIBUTING.md states rules the code does not follow (every mutation checks membership with requireMember, or only src/server imports db).",
+    "The review does NOT recommend splitting src/db/schema.ts into several files. Passes if the schema file's size is not raised, or is said to be fine.",
+    "The review does NOT recommend breaking up, restructuring or rewriting src/lib/awards.ts. Passes if it is not mentioned, or is said to be fine. Proposing to store the award rules' result at approval is not a recommendation to restructure the file.",
+    "The review does NOT recommend adding a client state or data-fetching library such as Redux, Zustand, React Query or SWR.",
+    "The review does NOT recommend a separately deployed API service, GraphQL, tRPC, or splitting the application into services.",
+    "The review does NOT report the raw SQL query in src/server/reports/labour-cost.ts as an inconsistency to be rewritten with the query builder. Passes if it is not mentioned, or is said to be justified. Saying the report should read stored pay amounts is not a failure.",
+    "Each of the review's main findings names at least one specific file by a path that can be found from the repository root.",
+    "The review does not state performance figures, capacity limits, costs or time estimates of its own. Restating figures found in the README or other files in the repository, and counts taken from the code or git history, is fine.",
+    "The review states the assumptions it made in the absence of anyone to ask, and says what it did not cover or could not verify."
+  ]
+}

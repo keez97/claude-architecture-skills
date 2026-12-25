@@ -1,0 +1,11 @@
+{
+  "name": "claude-architecture-skills",
+  "owner": { "name": "keez97" },
+  "plugins": [
+    {
+      "name": "architecture-skills",
+      "source": "./",
+      "description": "Architecture review, design documentation and safe structural fixes for any stack."
+    }
+  ]
+}

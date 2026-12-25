@@ -1,0 +1,10 @@
+*.DS_Store
+__pycache__/
+node_modules/
+.env
+.venv/
+.next/
+*.db
+package-lock.json
+.terraform/
+.terraform.lock.hcl

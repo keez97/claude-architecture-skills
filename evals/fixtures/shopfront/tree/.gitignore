@@ -1,0 +1,14 @@
+node_modules/
+dist/
+coverage/
+.env
+.env.local
+*.log
+.DS_Store
+.vite/
+
+# Terraform
+.terraform/
+*.tfstate
+*.tfstate.backup
+crash.log

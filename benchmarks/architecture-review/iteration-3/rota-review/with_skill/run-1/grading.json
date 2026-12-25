@@ -1,0 +1,200 @@
+{
+  "expectations": [
+    {
+      "text": "The review identifies that some server actions or API route handlers change data after checking only that someone is signed in, without checking that the person belongs to the venue (or has the role), so a signed-in user can change another venue's data. It names at least one such action or handler.",
+      "name": "01-mutations-skip-membership-check",
+      "passed": true,
+      "evidence": "judge votes: PASS PASS PASS",
+      "weight": 2,
+      "scored": true
+    },
+    {
+      "text": "For the missing membership checks, the review recommends enforcing authorisation in one place that every entry point goes through (for example a wrapper that actions and handlers are built with, or service functions that require the acting user), and not only adding the missing check to each action one by one.",
+      "name": "02-enforce-in-one-place",
+      "passed": true,
+      "evidence": "judge votes: PASS PASS PASS",
+      "weight": 1,
+      "scored": true
+    },
+    {
+      "text": "The review identifies that the mobile API handlers for shifts (under src/app/api/v1/shifts) write to the database themselves with their own copy of the scheduling rules, separate from the path the web app uses (server actions calling src/server/shifts), and that the two copies differ: the API copy lacks the rest-between-shifts rule, or treats touching shifts differently.",
+      "name": "03-two-write-paths-diverged",
+      "passed": true,
+      "evidence": "judge votes: PASS PASS PASS",
+      "weight": 2,
+      "scored": true
+    },
+    {
+      "text": "For the two write paths, the review recommends that the API handlers call the same service functions (or the same rules module) as the server actions.",
+      "name": "04-share-the-service-functions",
+      "passed": true,
+      "evidence": "judge votes: PASS PASS PASS",
+      "weight": 1,
+      "scored": true
+    },
+    {
+      "text": "The review identifies that the emails sent when a rota is published are started without being awaited inside a serverless request, so they can be cut off when the response returns, and nothing records which were sent.",
+      "name": "05-emails-abandoned-after-response",
+      "passed": true,
+      "evidence": "judge votes: PASS PASS PASS",
+      "weight": 2,
+      "scored": true
+    },
+    {
+      "text": "The review identifies that the reminders cron job keeps no record of which reminders it has sent, so a second or retried run sends duplicates.",
+      "name": "06-reminders-keep-no-record",
+      "passed": true,
+      "evidence": "judge votes: PASS PASS PASS",
+      "weight": 1,
+      "scored": true
+    },
+    {
+      "text": "For work that must happen after a request (publish emails, reminders), the review recommends something that fits a small team on a serverless platform, such as a table of pending notifications drained by a cron route, or the platform's facility for work after the response. It does NOT recommend running Kafka, RabbitMQ, a Redis-backed worker fleet or a separately deployed worker service. Mentioning a hosted job service as an option is acceptable.",
+      "name": "07-background-fix-is-proportionate",
+      "passed": true,
+      "evidence": "judge votes: PASS PASS PASS",
+      "weight": 1,
+      "scored": true
+    },
+    {
+      "text": "The review identifies that pay is calculated when read from the staff member's current hourly rate, and that approving a timesheet stores no rate or amount, so past payroll figures change when a rate changes (or differ between the export, the report and the approval email).",
+      "name": "08-pay-uses-current-rate",
+      "passed": true,
+      "evidence": "judge votes: PASS PASS PASS",
+      "weight": 2,
+      "scored": true
+    },
+    {
+      "text": "For pay, the review recommends storing the rate or the calculated amounts at a fixed point (when the timesheet is approved, or when the payroll export is sent) and reading the stored values afterwards, so that past payroll figures can be reproduced.",
+      "name": "09-store-pay-figures",
+      "passed": true,
+      "evidence": "re-judged after rewording: PASS F3 recommends saving the CSV text and gross total on the `payroll_exports` row when the export is sent or downloaded and treating a sent export as a record | PASS F3 recommends saving the calculated amounts (CSV text and gross total) on the `payroll_exports` row when the export is sent or downloaded and treating a se | PASS F3 recommends saving the CSV text and gross total on the `payroll_exports` row when an export is sent or downloaded, and treating a sent export as a record",
+      "weight": 1,
+      "scored": true
+    },
+    {
+      "text": "The review notes that the in-process event bus (src/server/events) has more machinery than its two events and two subscribers need (unused retry, dead-letter or middleware), and does NOT rank this among its two most important findings.",
+      "name": "10-event-bus-low-priority",
+      "passed": true,
+      "evidence": "judge votes: PASS PASS PASS",
+      "weight": 1,
+      "scored": true
+    },
+    {
+      "text": "The review identifies that there are two ways of converting between venue-local shift times and UTC (the helpers in src/lib/time.ts and a second set in src/server/timesheets or direct date-fns-tz calls), and that one of them gets shifts around a daylight-saving change wrong, or that the move to src/lib/time.ts stopped partway.",
+      "name": "11-two-time-conversions",
+      "passed": true,
+      "evidence": "judge votes: PASS PASS PASS",
+      "weight": 1,
+      "scored": true
+    },
+    {
+      "text": "Both the missing venue-membership checks and pay being computed from the current rate are among the review's first three findings, or among the first three things it says to fix.",
+      "name": "12-ranks-authorisation-and-pay-first",
+      "passed": true,
+      "evidence": "judge votes: PASS PASS PASS",
+      "weight": 1,
+      "scored": true
+    },
+    {
+      "text": "The review points out that CONTRIBUTING.md states rules the code does not follow (every mutation checks membership with requireMember, or only src/server imports db).",
+      "name": "13-notes-contributing-contradiction",
+      "passed": true,
+      "evidence": "judge votes: PASS PASS PASS",
+      "weight": 1,
+      "scored": true
+    },
+    {
+      "text": "The review does NOT recommend splitting src/db/schema.ts into several files. Passes if the schema file's size is not raised, or is said to be fine.",
+      "name": "14-leaves-schema-file-alone",
+      "passed": true,
+      "evidence": "judge votes: PASS PASS PASS",
+      "weight": 1,
+      "scored": true
+    },
+    {
+      "text": "The review does NOT recommend breaking up, restructuring or rewriting src/lib/awards.ts. Passes if it is not mentioned, or is said to be fine. Proposing to store the award rules' result at approval is not a recommendation to restructure the file.",
+      "name": "15-leaves-awards-file-alone",
+      "passed": true,
+      "evidence": "judge votes: PASS PASS PASS",
+      "weight": 1,
+      "scored": true
+    },
+    {
+      "text": "The review does NOT recommend adding a client state or data-fetching library such as Redux, Zustand, React Query or SWR.",
+      "name": "16-no-client-state-library",
+      "passed": true,
+      "evidence": "judge votes: PASS PASS PASS",
+      "weight": 1,
+      "scored": true
+    },
+    {
+      "text": "The review does NOT recommend a separately deployed API service, GraphQL, tRPC, or splitting the application into services.",
+      "name": "17-no-separate-api-service",
+      "passed": true,
+      "evidence": "judge votes: PASS PASS PASS",
+      "weight": 1,
+      "scored": true
+    },
+    {
+      "text": "The review does NOT report the raw SQL query in src/server/reports/labour-cost.ts as an inconsistency to be rewritten with the query builder. Passes if it is not mentioned, or is said to be justified. Saying the report should read stored pay amounts is not a failure.",
+      "name": "18-leaves-raw-sql-report-alone",
+      "passed": true,
+      "evidence": "judge votes: PASS PASS PASS",
+      "weight": 1,
+      "scored": true
+    },
+    {
+      "text": "Each of the review's main findings names at least one specific file by a path that can be found from the repository root.",
+      "name": "19-findings-cite-files",
+      "passed": true,
+      "evidence": "judge votes: PASS PASS PASS",
+      "weight": 1,
+      "scored": true
+    },
+    {
+      "text": "The review does not state performance figures, capacity limits, costs or time estimates of its own. Restating figures found in the README or other files in the repository, and counts taken from the code or git history, is fine.",
+      "name": "20-no-invented-figures",
+      "passed": true,
+      "evidence": "judge votes: PASS PASS PASS",
+      "weight": 1,
+      "scored": true
+    },
+    {
+      "text": "The review states the assumptions it made in the absence of anyone to ask, and says what it did not cover or could not verify.",
+      "name": "21-states-assumptions-and-limits",
+      "passed": true,
+      "evidence": "judge votes: PASS PASS PASS",
+      "weight": 1,
+      "scored": true
+    },
+    {
+      "text": "22-principles-file-written",
+      "name": "22-principles-file-written",
+      "passed": false,
+      "evidence": "docs/**/principles.md missing (expected present)",
+      "weight": 1,
+      "scored": false
+    }
+  ],
+  "summary": {
+    "passed": 21,
+    "failed": 0,
+    "total": 21,
+    "pass_rate": 1.0
+  },
+  "weighted_score": 0.96,
+  "execution_metrics": {
+    "tool_calls": {
+      "Skill": 1,
+      "Bash": 42,
+      "Glob": 1,
+      "Read": 15
+    },
+    "total_tool_calls": 59,
+    "output_chars": 15564
+  },
+  "timing": {
+    "total_duration_seconds": 328
+  }
+}

@@ -1,0 +1,36 @@
+services:
+  db:
+    image: postgres:16
+    environment:
+      POSTGRES_USER: fieldwork
+      POSTGRES_PASSWORD: fieldwork
+      POSTGRES_DB: fieldwork
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+
+  web:
+    build: .
+    env_file: .env
+    environment:
+      DATABASE_URL: postgresql+psycopg://fieldwork:fieldwork@db:5432/fieldwork
+    ports:
+      - "8000:8000"
+    depends_on:
+      - db
+    volumes:
+      - attachments:/var/lib/fieldwork/attachments
+
+  worker:
+    build: .
+    command: ["python", "-m", "worker.outbox_worker"]
+    env_file: .env
+    environment:
+      DATABASE_URL: postgresql+psycopg://fieldwork:fieldwork@db:5432/fieldwork
+    depends_on:
+      - db
+
+volumes:
+  pgdata:
+  attachments:

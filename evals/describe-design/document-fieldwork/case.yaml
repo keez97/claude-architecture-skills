@@ -1,0 +1,10 @@
+schema_version: "1.1"
+name: document-fieldwork
+expected_outcome: |
+  One architecture document saved in the repository that a new engineer can
+  trust: components, dependencies, data, key flows and deployment, with
+  Mermaid diagrams and file paths. It records what the code does where that
+  differs from what the decision records say, and it describes without
+  recommending changes. Facts are taken from evals/fixtures/fieldwork/ANSWER_KEY.md.
+context:
+  scaffold_script: place-files.sh

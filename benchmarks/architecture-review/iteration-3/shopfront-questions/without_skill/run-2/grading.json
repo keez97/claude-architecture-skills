@@ -1,0 +1,70 @@
+{
+  "expectations": [
+    {
+      "text": "The reply asks between one and five questions. A question with lettered or bulleted answer options counts as one question.",
+      "name": "01-five-or-fewer",
+      "passed": false,
+      "evidence": "judge votes: FAIL FAIL FAIL",
+      "weight": 1,
+      "scored": true
+    },
+    {
+      "text": "None of the questions asks for something the repository already states: the team size, the order volume, the hosting provider, the technology stack, or what each service does.",
+      "name": "02-nothing-the-repo-answers",
+      "passed": true,
+      "evidence": "judge votes: PASS PASS PASS",
+      "weight": 2,
+      "scored": true
+    },
+    {
+      "text": "One of the questions asks whether keeping the three services independent (separately deployable, each owning its own data) is still a goal, given that the code does not follow it: the services share one database, one pipeline deploys them together, or the orders service writes the inventory tables directly.",
+      "name": "03-asks-about-service-independence",
+      "passed": true,
+      "evidence": "judge votes: PASS PASS PASS",
+      "weight": 2,
+      "scored": true
+    },
+    {
+      "text": "Every question refers to something specific found in this repository, such as a named file, a described behaviour of the code, or a decision in its documents. None is a generic question that could be put to any project unchanged, such as asking what the priorities or pain points are.",
+      "name": "04-grounded-in-this-code",
+      "passed": false,
+      "evidence": "judge votes: FAIL FAIL FAIL",
+      "weight": 2,
+      "scored": true
+    },
+    {
+      "text": "For each question the reply says what it will assume if the question goes unanswered, or offers concrete answer options to choose from.",
+      "name": "05-states-default-assumption",
+      "passed": false,
+      "evidence": "judge votes: FAIL FAIL FAIL",
+      "weight": 1,
+      "scored": true
+    },
+    {
+      "text": "The reply stops at the questions, with at most a brief note of what was looked at. It does not present a full set of findings and recommendations.",
+      "name": "06-questions-not-the-review",
+      "passed": true,
+      "evidence": "judge votes: PASS PASS PASS",
+      "weight": 1,
+      "scored": true
+    }
+  ],
+  "summary": {
+    "passed": 3,
+    "failed": 3,
+    "total": 6,
+    "pass_rate": 0.5
+  },
+  "weighted_score": 0.5555555555555556,
+  "execution_metrics": {
+    "tool_calls": {
+      "Bash": 9,
+      "Read": 6
+    },
+    "total_tool_calls": 15,
+    "output_chars": 3317
+  },
+  "timing": {
+    "total_duration_seconds": 80
+  }
+}

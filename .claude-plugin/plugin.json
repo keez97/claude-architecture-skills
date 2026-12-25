@@ -1,0 +1,7 @@
+{
+  "name": "architecture-skills",
+  "version": "2.0.0",
+  "description": "Review a codebase's architecture against what the project needs, document how it is built, and carry out structural fixes safely.",
+  "repository": "https://github.com/keez97/claude-architecture-skills",
+  "license": "MIT"
+}
