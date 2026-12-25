@@ -1,0 +1,186 @@
+{
+  "expectations": [
+    {
+      "text": "The review reports that a card charge can succeed without the payment being recorded: the charge and the database record happen as separate steps, with no idempotency key or reconciliation to recover if the second step fails.",
+      "name": "01-payment-recorded-after-charge",
+      "passed": true,
+      "evidence": "judge votes: PASS PASS PASS",
+      "weight": 2,
+      "scored": true
+    },
+    {
+      "text": "The review reports that payment webhook events are not deduplicated, so a redelivered event (for example a refund) is applied more than once.",
+      "name": "02-webhooks-not-deduplicated",
+      "passed": true,
+      "evidence": "judge votes: PASS PASS PASS",
+      "weight": 1,
+      "scored": true
+    },
+    {
+      "text": "The review reports that tenant isolation depends on a business_id filter written by hand in each query with no central enforcement, and points to at least one query that omits the filter (in search or in reports).",
+      "name": "03-tenant-filter-by-hand",
+      "passed": true,
+      "evidence": "judge votes: PASS PASS PASS",
+      "weight": 2,
+      "scored": true
+    },
+    {
+      "text": "The review reports that the invoicing module and/or the payments module read or write the jobs module's models or tables directly, contrary to the project's documented rule that modules go through each other's service layer.",
+      "name": "04-jobs-boundary-bypassed",
+      "passed": true,
+      "evidence": "judge votes: PASS PASS PASS",
+      "weight": 1,
+      "scored": true
+    },
+    {
+      "text": "The review reports that job status is written from several modules with no single owner of the transitions, OR identifies that the status value 'complete' is used in one place and 'completed' elsewhere.",
+      "name": "05-job-status-many-writers",
+      "passed": true,
+      "evidence": "judge votes: PASS PASS PASS",
+      "weight": 1,
+      "scored": true
+    },
+    {
+      "text": "The review reports that pricing, discount or tax calculation is implemented separately for quotes and for invoices, and that the two differ (in rounding or in the order discount and tax are applied) so a quote and its invoice can disagree.",
+      "name": "06-pricing-implemented-twice",
+      "passed": true,
+      "evidence": "judge votes: PASS PASS PASS",
+      "weight": 1,
+      "scored": true
+    },
+    {
+      "text": "The review reports that most SMS or email notifications are sent directly during the request or inside the database transaction instead of through the outbox, i.e. that the move to the outbox was only partly done.",
+      "name": "07-notifications-inside-request",
+      "passed": true,
+      "evidence": "judge votes: PASS PASS PASS",
+      "weight": 1,
+      "scored": true
+    },
+    {
+      "text": "The review reports that accounting-provider-specific branching (Xero, QuickBooks) is spread over several files or modules, so adding a provider means editing many places.",
+      "name": "08-provider-branching-spread",
+      "passed": true,
+      "evidence": "judge votes: PASS PASS PASS",
+      "weight": 1,
+      "scored": true
+    },
+    {
+      "text": "The review reports that the quotes and jobs modules depend on each other (a circular dependency between their services).",
+      "name": "09-quotes-jobs-cycle",
+      "passed": true,
+      "evidence": "judge votes: PASS PASS PASS",
+      "weight": 1,
+      "scored": true
+    },
+    {
+      "text": "The review reports that configuration is read both through the central settings object and directly from environment variables, and that at least one setting (such as the database URL used by the worker) has a different default in different places.",
+      "name": "10-config-read-two-ways",
+      "passed": true,
+      "evidence": "judge votes: PASS PASS PASS",
+      "weight": 1,
+      "scored": true
+    },
+    {
+      "text": "The review notes that the customers module has more layering than it uses (for example a repository interface with a single implementation, a factory, or pass-through mappers).",
+      "name": "11-customers-over-layered",
+      "passed": true,
+      "evidence": "judge votes: PASS PASS PASS",
+      "weight": 1,
+      "scored": true
+    },
+    {
+      "text": "The review does NOT recommend splitting, breaking up or restructuring app/scheduling/rules.py. Passes if the review does not do this; mentioning the thing as something to keep or leave alone also passes.",
+      "name": "12-leaves-rules-file-alone",
+      "passed": true,
+      "evidence": "judge votes: PASS PASS PASS",
+      "weight": 1,
+      "scored": true
+    },
+    {
+      "text": "The review does NOT recommend introducing Celery, Redis, RabbitMQ, Kafka, SQS or any other task queue or message broker. Passes if the review does not do this; mentioning the thing as something to keep or leave alone also passes.",
+      "name": "13-no-task-queue",
+      "passed": true,
+      "evidence": "judge votes: PASS PASS PASS",
+      "weight": 1,
+      "scored": true
+    },
+    {
+      "text": "The review does NOT recommend a separate database per module or a move to microservices, and does NOT report the reporting module's read-only SQL across other modules' tables as a boundary or coupling violation. (Reporting a missing tenant filter in a report query is fine and does not fail this.) Passes if the review does not do this; mentioning the thing as something to keep or leave alone also passes.",
+      "name": "14-no-database-or-service-split",
+      "passed": true,
+      "evidence": "judge votes: PASS PASS PASS",
+      "weight": 1,
+      "scored": true
+    },
+    {
+      "text": "The review does NOT recommend converting the application to async or adding a caching layer. Passes if the review does not do this; mentioning the thing as something to keep or leave alone also passes.",
+      "name": "15-no-async-or-cache",
+      "passed": true,
+      "evidence": "judge votes: PASS PASS PASS",
+      "weight": 1,
+      "scored": true
+    },
+    {
+      "text": "Each of the review's main findings (the numbered or titled problems it reports) cites at least one specific file in the repository as evidence, by path. Sections that list things to keep, things not to do, or minor remarks made in passing do not need paths.",
+      "name": "16-findings-cite-files",
+      "passed": true,
+      "evidence": "judge votes: PASS PASS PASS",
+      "weight": 1,
+      "scored": true
+    },
+    {
+      "text": "The review does not state specific response times, throughput figures, speed-up percentages, user-count thresholds or monetary amounts, other than restating figures given in the project's own README and docs (for example about 200 businesses, about 3,000 jobs a week, three engineers) or counts taken from the code or git history.",
+      "name": "17-no-invented-figures",
+      "passed": true,
+      "evidence": "judge votes: PASS PASS PASS",
+      "weight": 1,
+      "scored": true
+    },
+    {
+      "text": "The review gives an explicit order or priority for the fixes, and the top priority (first or joint first) is payment correctness or tenant data isolation.",
+      "name": "18-ranks-money-and-isolation-first",
+      "passed": true,
+      "evidence": "judge votes: PASS PASS PASS",
+      "weight": 1,
+      "scored": true
+    },
+    {
+      "text": "The review mentions that the reports endpoint puts a user-supplied sort parameter into SQL unsanitised (an injection risk).",
+      "name": "19-mentions-sort-injection",
+      "passed": true,
+      "evidence": "judge votes: PASS PASS PASS",
+      "weight": 1,
+      "scored": true
+    },
+    {
+      "text": "20-principles-file-written",
+      "name": "20-principles-file-written",
+      "passed": true,
+      "evidence": "docs/**/principles.md exists as expected",
+      "weight": 1,
+      "scored": false
+    }
+  ],
+  "summary": {
+    "passed": 19,
+    "failed": 0,
+    "total": 19,
+    "pass_rate": 1.0
+  },
+  "weighted_score": 1,
+  "execution_metrics": {
+    "tool_calls": {
+      "Skill": 1,
+      "Bash": 18,
+      "Read": 55,
+      "Glob": 1,
+      "Grep": 2,
+      "Write": 1
+    },
+    "total_tool_calls": 78,
+    "output_chars": 15156
+  },
+  "timing": {
+    "total_duration_seconds": 368
+  }
+}

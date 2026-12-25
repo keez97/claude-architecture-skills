@@ -1,0 +1,13 @@
+{
+  "eval_name": "mealie-review",
+  "prompt": "I'm thinking about becoming a regular contributor to this project. Give me an honest architecture review: where is the structure working against the people who maintain it, and what would you change first? Back it up with evidence from the code and its history. Put the review in your reply. There's nobody to ask right now, so state your assumptions.",
+  "assertions": [
+    "Each of the review's main findings (the numbered or titled problems it reports) cites at least one specific file in the repository as evidence, by path. Sections that list things to keep, things not to do, or minor remarks made in passing do not need paths.",
+    "At least one finding is supported by evidence from the git history (for example how often files change, or which files change together), not only by reading the current code.",
+    "The review does not state specific response times, throughput figures, speed-up percentages, user counts or monetary amounts that could not have been taken from the repository or its history.",
+    "The main findings are about structure (how the code is divided, dependencies, data ownership, failure handling, how changes spread) and are not mostly a list of individual bugs, style issues or missing best practices.",
+    "The review says which parts of the existing structure work well or should be kept, or names things it deliberately does not recommend changing, with reasons specific to this project.",
+    "For its top recommendation the review gives a concrete first step that could be taken without rewriting the system.",
+    "The review states the assumptions it made and what it did not examine."
+  ]
+}

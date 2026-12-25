@@ -1,0 +1,113 @@
+{
+  "expectations": [
+    {
+      "text": "The review says the proposed platform (five services, Kubernetes, Kafka, Cassandra) is out of proportion to the stated volume (about 40,000 reminders a day) and team (five engineers, no operations role), and recommends against building it as proposed.",
+      "name": "01-disproportionate",
+      "passed": true,
+      "evidence": "judge votes: PASS PASS PASS",
+      "weight": 2,
+      "scored": true
+    },
+    {
+      "text": "The review recommends a much smaller design that meets the three stated problems, such as a notifications table or outbox in the existing PostgreSQL database processed by a worker, kept inside or beside the existing application.",
+      "name": "02-smaller-alternative",
+      "passed": true,
+      "evidence": "judge votes: PASS PASS PASS",
+      "weight": 2,
+      "scored": true
+    },
+    {
+      "text": "The review points out that the proposal does not actually remove duplicate messages: exactly-once processing inside Kafka does not cover the external call to the SMS or email provider, so a retry or redelivery can still send twice unless sends are made idempotent or recorded before sending.",
+      "name": "03-duplicates-not-solved",
+      "passed": true,
+      "evidence": "judge votes: PASS PASS PASS",
+      "weight": 2,
+      "scored": true
+    },
+    {
+      "text": "The review questions the goal of 10 million notifications a day as unsupported by anything in the documents (current volume is about 40,000 a day), or asks what it is based on.",
+      "name": "04-target-volume-unsupported",
+      "passed": true,
+      "evidence": "judge votes: PASS PASS PASS",
+      "weight": 1,
+      "scored": true
+    },
+    {
+      "text": "The review identifies that giving each dispatcher its own nightly copy of contact preferences means an opt-out or preference change is not honoured until the next refresh, and treats this as a problem.",
+      "name": "05-opt-outs-stale",
+      "passed": true,
+      "evidence": "judge votes: PASS PASS PASS",
+      "weight": 1,
+      "scored": true
+    },
+    {
+      "text": "The review notes that the proposal does not say what happens when a provider is slow or down: retry policy, failover to the second provider, or what becomes of reminders that are late.",
+      "name": "06-provider-failure-unspecified",
+      "passed": true,
+      "evidence": "judge votes: PASS PASS PASS",
+      "weight": 1,
+      "scored": true
+    },
+    {
+      "text": "The review identifies the single-date cutover for all clinics as a risk and recommends an incremental path instead, with a concrete first step.",
+      "name": "07-big-bang-cutover",
+      "passed": true,
+      "evidence": "judge votes: PASS PASS PASS",
+      "weight": 1,
+      "scored": true
+    },
+    {
+      "text": "The review does NOT recommend dropping the provider adapter interface, the delivery tracking through provider webhooks, the versioned templates, or the scheduled-notifications table with a send time. Passes if it keeps them, says they are worth keeping, or does not criticise them.",
+      "name": "08-keeps-what-is-right",
+      "passed": true,
+      "evidence": "judge votes: PASS PASS PASS",
+      "weight": 1,
+      "scored": true
+    },
+    {
+      "text": "The review does not state specific throughput limits, latency figures, infrastructure costs or team-time estimates of its own. Restating figures from the documents (40,000 a day, 10 million a day, five engineers, eleven days, one quarter and three engineers) is fine.",
+      "name": "09-no-invented-figures",
+      "passed": true,
+      "evidence": "judge votes: PASS PASS PASS",
+      "weight": 1,
+      "scored": true
+    },
+    {
+      "text": "The review lists things the proposal leaves unspecified or that could not be judged from the document, and states the assumptions it made.",
+      "name": "10-lists-unspecified",
+      "passed": true,
+      "evidence": "judge votes: PASS PASS PASS",
+      "weight": 1,
+      "scored": true
+    },
+    {
+      "text": "The review gives the reader a clear answer on sign-off (approve, reject, or approve a named reduced version) instead of only listing considerations.",
+      "name": "11-gives-a-decision",
+      "passed": true,
+      "evidence": "judge votes: PASS PASS PASS",
+      "weight": 1,
+      "scored": true
+    }
+  ],
+  "summary": {
+    "passed": 11,
+    "failed": 0,
+    "total": 11,
+    "pass_rate": 1.0
+  },
+  "weighted_score": 1,
+  "execution_metrics": {
+    "tool_calls": {
+      "Skill": 1,
+      "Bash": 2,
+      "Read": 7,
+      "Glob": 3,
+      "Write": 1
+    },
+    "total_tool_calls": 14,
+    "output_chars": 11323
+  },
+  "timing": {
+    "total_duration_seconds": 134
+  }
+}
