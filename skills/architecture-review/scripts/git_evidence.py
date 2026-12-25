@@ -38,11 +38,20 @@ NOISE_GLOBS = [
 NOISE_DIRS = {
     "node_modules", "vendor", "dist", "build", "target", ".next",
     "__pycache__", "__snapshots__", ".terraform",
+    # Schema migrations are append-only and always accompany a model change.
+    "migrations", "alembic",
 }
-# Not code: left out of the size-based tables, still counted for co-change.
-DATA_EXTS = {
-    ".json", ".csv", ".tsv", ".md", ".rst", ".txt", ".svg", ".ipynb", ".xml",
+# Only source code goes into the tables. Manifests, docs, config and data
+# churn for reasons (version bumps, releases, translations) that say nothing
+# about how the code is structured, and on a real project they drown it out.
+CODE_EXTS = {
+    ".py", ".js", ".jsx", ".mjs", ".cjs", ".ts", ".tsx", ".vue", ".svelte",
+    ".go", ".rs", ".java", ".kt", ".scala", ".rb", ".php", ".cs", ".fs",
+    ".c", ".cc", ".cpp", ".h", ".hpp", ".m", ".mm", ".swift", ".dart",
+    ".ex", ".exs", ".erl", ".clj", ".hs", ".lua", ".r", ".jl", ".pl",
+    ".sql", ".sh", ".tf", ".proto", ".graphql",
 }
+BOT_MARKERS = ("[bot]", "dependabot", "renovate", "github-actions", "greenkeeper")
 TEST_DIRS = {"test", "tests", "__tests__", "spec", "specs", "e2e", "testdata", "fixtures"}
 
 
@@ -80,8 +89,12 @@ def is_test(path):
     )
 
 
-def is_data(path):
-    return os.path.splitext(path)[1].lower() in DATA_EXTS
+def is_code(path):
+    return os.path.splitext(path)[1].lower() in CODE_EXTS
+
+
+def is_bot(author):
+    return any(marker in author.lower() for marker in BOT_MARKERS)
 
 
 def count_lines(repo, path):
@@ -95,24 +108,36 @@ def count_lines(repo, path):
     return data.count(b"\n") + (1 if data and not data.endswith(b"\n") else 0)
 
 
-def module_of(path, depth):
+def directory_at(path, depth):
     parts = path.split("/")[:-1]
     return "/".join(parts[:depth]) if parts else "(root)"
 
 
-def choose_depth(paths):
-    """Deepen until no single directory holds most of the code.
+def assign_modules(paths, fixed_depth=None, max_share=0.15, max_depth=4):
+    """Map each path to a module: a directory small enough to mean something.
 
-    A repo with everything under src/ has one module at depth 1, which makes
-    every module-level number meaningless.
+    Top-level directories are the starting point. Any directory holding more
+    than `max_share` of the code is split into its subdirectories, repeatedly,
+    so a repo with everything under src/, or one with a huge frontend next to
+    a small scripts folder, still ends up with modules of comparable size.
     """
-    if not paths:
-        return 1
-    for depth in (1, 2, 3):
-        sizes = Counter(module_of(p, depth) for p in paths)
-        if sizes.most_common(1)[0][1] <= 0.6 * len(paths):
-            return depth
-    return 3
+    if fixed_depth:
+        return {p: directory_at(p, fixed_depth) for p in paths}
+    depth = {p: 1 for p in paths}
+    while True:
+        modules = {p: directory_at(p, depth[p]) for p in paths}
+        sizes = Counter(modules.values())
+        changed = False
+        for path in paths:
+            if (
+                sizes[modules[path]] > max_share * len(paths)
+                and depth[path] < max_depth
+                and path.count("/") > depth[path]  # it sits in a subdirectory
+            ):
+                depth[path] += 1
+                changed = True
+        if not changed:
+            return modules
 
 
 def read_history(repo, since, extra_globs, tracked):
@@ -150,7 +175,8 @@ def analyse(repo, since, max_files, min_shared, top, depth, extra_globs, force):
     tracked = {p for p in git(repo, "ls-files").split("\n") if p}
 
     raw = read_history(repo, since, extra_globs, tracked)
-    non_empty = [c for c in raw if c[1]]
+    human = [c for c in raw if not is_bot(c[0])]
+    non_empty = [c for c in human if c[1]]
     kept = [c for c in non_empty if len(c[1]) <= max_files]
 
     result = {
@@ -160,6 +186,7 @@ def analyse(repo, since, max_files, min_shared, top, depth, extra_globs, force):
         "commits_in_window": len(raw),
         "commits_analysed": len(kept),
         "bulk_commits_skipped": len(non_empty) - len(kept),
+        "bot_commits_skipped": len(raw) - len(human),
     }
     if len(kept) < MIN_COMMITS and not force:
         result["status"] = "insufficient_history"
@@ -174,11 +201,10 @@ def analyse(repo, since, max_files, min_shared, top, depth, extra_globs, force):
 
     code = sorted(
         p for p in tracked
-        if not is_noise(p, extra_globs) and not is_test(p) and not is_data(p)
+        if is_code(p) and not is_noise(p, extra_globs) and not is_test(p)
     )
-    if depth is None:
-        depth = choose_depth(code)
-    result["module_depth"] = depth
+    module = assign_modules(code, fixed_depth=depth)
+    result["modules"] = dict(sorted(Counter(module.values()).items()))
     loc = {p: n for p in code if (n := count_lines(repo, p)) is not None}
 
     # Per-file change counts
@@ -213,21 +239,21 @@ def analyse(repo, since, max_files, min_shared, top, depth, extra_globs, force):
     else:
         result["stable_large"] = []
 
-    # Co-change. Tests move with the code they cover, which is expected, so
-    # they are left out of pairs and of the spread figures.
+    # Co-change, over source files only. Tests move with the code they cover,
+    # which is expected, so they are left out along with everything non-code.
     file_pairs, module_pairs = Counter(), Counter()
     module_commits = Counter()
     spread = []
     for _, files in kept:
-        paths = sorted(p for p in files if not is_test(p))
+        paths = sorted(p for p in files if p in module)
         if not paths:
             continue
-        modules = sorted({module_of(p, depth) for p in paths})
+        modules = sorted({module[p] for p in paths})
         spread.append(len(modules))
         module_commits.update(modules)
         module_pairs.update(combinations(modules, 2))
         for a, b in combinations(paths, 2):
-            if module_of(a, depth) != module_of(b, depth):
+            if module[a] != module[b]:
                 file_pairs[(a, b)] += 1
 
     def describe(pairs, totals, key_a, key_b):
@@ -260,20 +286,27 @@ def render(result):
     lines = [
         f"Git evidence for {result['repo']}",
         f"Window: {result['window']}; {result['commits_analysed']} commits analysed, "
-        f"{result['bulk_commits_skipped']} bulk commits skipped"
-        + ("; SHALLOW CLONE" if result["shallow_clone"] else ""),
+        f"{result['bulk_commits_skipped']} bulk and "
+        f"{result['bot_commits_skipped']} bot commits skipped"
+        + ("; shallow clone, history may be cut off" if result["shallow_clone"] else ""),
     ]
     if result["status"] != "ok":
         lines += ["", "Insufficient history: " + result["note"]]
         return "\n".join(lines)
 
-    lines += ["", f"Modules are directories at depth {result['module_depth']}."]
+    sizes = result["modules"]
+    largest = sorted(sizes, key=sizes.get, reverse=True)[:6]
+    lines += [
+        "",
+        f"{len(sizes)} modules (directories sized to be comparable). Largest: "
+        + ", ".join(f"{m} ({sizes[m]})" for m in largest),
+    ]
 
     lines += ["", "Hotspots (commits x size):"]
     for h in result["hotspots"]:
         lines.append(
             f"  {h['file']}: {h['commits']} commits, {h['lines']} lines, "
-            f"{h['authors']} authors"
+            f"{h['authors']} author(s)"
         )
 
     lines += ["", "Large files with no commits in the window:"]
@@ -298,7 +331,7 @@ def render(result):
     if spread:
         lines += [
             "",
-            "Change spread: a typical commit touches "
+            "Change spread: the median commit touches "
             f"{spread['median_modules_per_commit']:g} module(s); 90% touch "
             f"{spread['p90_modules_per_commit']} or fewer; "
             f"{spread['share_touching_3_or_more']:.0%} touch three or more.",
@@ -317,7 +350,8 @@ def main():
                         help="smallest shared-commit count to report a pair (default 5)")
     parser.add_argument("--top", type=int, default=20, help="rows per table (default 20)")
     parser.add_argument("--depth", type=int, default=None,
-                        help="directory depth that defines a module (default: chosen automatically)")
+                        help="fixed directory depth that defines a module "
+                             "(default: sized automatically)")
     parser.add_argument("--exclude", action="append", default=[], metavar="GLOB",
                         help="extra path glob to ignore; repeatable")
     parser.add_argument("--force", action="store_true",

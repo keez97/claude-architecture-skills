@@ -112,8 +112,11 @@ class KnownHistory(unittest.TestCase):
         self.assertEqual(self.result["commits_analysed"], 57)
         self.assertEqual(self.result["bulk_commits_skipped"], 1)
 
-    def test_picks_a_depth_below_src(self):
-        self.assertEqual(self.result["module_depth"], 2)
+    def test_splits_src_into_its_subdirectories(self):
+        modules = self.result["modules"]
+        self.assertNotIn("src", modules)
+        self.assertEqual(modules["src/orders"], 1)
+        self.assertEqual(modules["src/gen0"], 10)
 
     def test_hotspots_rank_busy_large_code_first(self):
         files = [h["file"] for h in self.result["hotspots"]]
@@ -173,6 +176,75 @@ class ThinHistory(unittest.TestCase):
             self.assertEqual(analyse(tmp, force=True)["status"], "ok")
 
 
+class Noise(unittest.TestCase):
+    """Things that churn on real projects without saying anything about structure."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.tmp = tempfile.TemporaryDirectory()
+        repo = Repo(cls.tmp.name)
+        repo.write("api/handlers.py", "def handle():\n    pass\n" * 50)
+        repo.write("web/page.ts", "export const page = 1\n" * 50)
+        repo.write("pyproject.toml", "[project]\n")
+        repo.write("docs/install.md", "# Install\n")
+        repo.write("api/migrations/0001_init.py", "x = 1\n" * 400)
+        repo.commit("start", days_ago=300)
+        day = 200
+        for i in range(30):
+            repo.append("pyproject.toml", f"# dep {i}\n")
+            repo.append("docs/install.md", f"version {i}\n")
+            repo.commit(f"release {i}", days_ago=day)
+            day -= 2
+        for i in range(30):
+            repo.append("api/handlers.py", f"# change {i}\n")
+            repo.commit(f"api work {i}", days_ago=day)
+            day -= 2
+        repo.run("config", "user.email", "49699333+dependabot[bot]@users.noreply.github.com")
+        for i in range(20):
+            repo.append("api/handlers.py", f"# bump {i}\n")
+            repo.append("web/page.ts", f"// bump {i}\n")
+            repo.commit(f"bump dependency {i}", days_ago=day)
+            day -= 1
+        cls.result = analyse(cls.tmp.name)
+
+    @classmethod
+    def tearDownClass(cls):
+        cls.tmp.cleanup()
+
+    def test_bot_commits_are_skipped(self):
+        self.assertEqual(self.result["bot_commits_skipped"], 20)
+        self.assertEqual(self.result["module_pairs"], [])
+        self.assertEqual(self.result["file_pairs"], [])
+
+    def test_only_source_code_is_ranked(self):
+        commits = {h["file"]: h["commits"] for h in self.result["hotspots"]}
+        # 30 human changes plus the initial commit; the 20 bot bumps don't count.
+        self.assertEqual(commits, {"api/handlers.py": 31, "web/page.ts": 1})
+
+    def test_migrations_are_not_listed_as_large_untouched_files(self):
+        self.assertEqual(self.result["stable_large"], [])
+
+
+class Modules(unittest.TestCase):
+    def test_large_directories_are_split_and_small_ones_kept(self):
+        paths = (
+            [f"backend/services/s{i}.py" for i in range(30)]
+            + [f"backend/routes/r{i}.py" for i in range(30)]
+            + [f"frontend/app/components/c{i}.vue" for i in range(30)]
+            + [f"scripts/tool{i}.sh" for i in range(5)]
+            + ["backend/main.py"]
+        )
+        modules = git_evidence.assign_modules(paths)
+        self.assertEqual(modules["backend/services/s0.py"], "backend/services")
+        self.assertEqual(modules["backend/main.py"], "backend")
+        self.assertEqual(modules["scripts/tool0.sh"], "scripts")
+        self.assertEqual(modules["frontend/app/components/c0.vue"], "frontend/app/components")
+
+    def test_fixed_depth_overrides_sizing(self):
+        modules = git_evidence.assign_modules(["a/b/c/d.py", "a/x.py"], fixed_depth=2)
+        self.assertEqual(modules, {"a/b/c/d.py": "a/b", "a/x.py": "a"})
+
+
 class Classification(unittest.TestCase):
     def test_test_files(self):
         for path in ["tests/test_a.py", "pkg/a_test.go", "src/a.test.ts",
@@ -185,6 +257,7 @@ class Classification(unittest.TestCase):
         for path in ["yarn.lock", "web/package-lock.json", "node_modules/x/i.js",
                      "api/v1_pb2.py", "static/app.min.js"]:
             self.assertTrue(git_evidence.is_noise(path, []), path)
+        self.assertTrue(git_evidence.is_noise("app/migrations/0002_add.py", []))
         self.assertFalse(git_evidence.is_noise("src/lock.py", []))
         self.assertTrue(git_evidence.is_noise("docs/x.md", ["docs/*"]))
 
