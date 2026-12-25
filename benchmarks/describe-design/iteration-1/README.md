@@ -1,4 +1,4 @@
-# describe-design: first test of the rewritten skill
+# describe-design: first test
 
 One case, two runs with the plugin and two without.
 

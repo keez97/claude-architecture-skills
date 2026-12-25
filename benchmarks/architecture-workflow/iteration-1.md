@@ -1,4 +1,4 @@
-# architecture-workflow: first test of the rewritten skill
+# architecture-workflow: first test
 
 One task, run once with the skill and once without, each by a separate agent
 with a real shell. This is a single comparison, not a benchmark.

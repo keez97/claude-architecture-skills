@@ -28,6 +28,30 @@ On Claude Code 2.1.275 or later this also works in one step:
 To use a single skill without the plugin, copy its folder from `skills/` into
 `~/.claude/skills/`.
 
+## Using them
+
+Ask in plain language; the skills trigger from the request.
+
+```
+Review the architecture of this repo. We're two developers and December is
+our peak; what's most likely to hurt us?
+```
+
+```
+Document this system's architecture for the engineers joining next month.
+```
+
+```
+Fix F1 and F3 from the review.
+```
+
+Each skill has a guide with example prompts, what happens, what you get, and
+what it costs:
+
+- [architecture-review](docs/architecture-review.md)
+- [describe-design](docs/describe-design.md)
+- [architecture-workflow](docs/architecture-workflow.md)
+
 ## How a review works
 
 `architecture-review` judges a system against that project's own needs, not
@@ -75,8 +99,8 @@ pass/fail statements graded by a separate model. Each number is one run.
 | Asking questions before reviewing (6 checks) | 6, 6 | 3, 3 | $1.62 / $1.21 |
 | Mealie: open source, 96,000 lines (blind comparison, out of 40) | 32 to 35 | 27 to 32 | $14.13 / $1.91 |
 
-Runs from before the last revision are included where that revision did not
-change the behaviour being checked; the benchmark notes say which.
+Runs from earlier rounds of testing are included where later revisions did
+not change the behaviour being checked; the benchmark notes say which.
 
 What to take from this:
 
@@ -116,9 +140,10 @@ evals/
                              the script that builds each one with its history
   architecture-review/       eval cases: prompt, scaffold script and checks for each
   describe-design/           eval case for describe-design
-  architecture-workflow/     four small apps from the first version of this repo
+  architecture-workflow/     small sample apps for trying the workflow on
   collect_runs.py            turns eval output into the benchmark layout
 benchmarks/                  recorded results
+docs/                        a guide to each skill
 tests/                       unit tests for the two scripts
 ```
 
@@ -139,20 +164,6 @@ claude plugin eval . --case rota-review --scaffold --allow-tools Bash Write Edit
 
 `evals/fixtures/README.md` explains how the seeded codebases are made and the
 rules a new one has to follow.
-
-## What changed in version 2
-
-Version 1 had seven skills: five reviewers for particular stacks (Python,
-web frontends, AWS, microservices, general design), `describe-design`, and a
-workflow that chained them through fixed phases with health scores. They were
-written for earlier models and spent most of their length on instructions
-the model no longer needs and on stack advice that dates quickly.
-
-Version 2 replaces the five reviewers with one that asks the same questions
-of any stack and takes its standards from the project. `describe-design` now
-describes without recommending. `architecture-workflow` no longer
-orchestrates other skills; it is a short procedure for making structural
-changes safely. The earlier skills are in the git history.
 
 ## License
 

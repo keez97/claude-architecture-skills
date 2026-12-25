@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
 """Turn `claude plugin eval --json --keep-temp` results into a review workspace.
 
-`claude plugin eval` compares a plugin against no plugin. Comparing three
-configurations (the new skill, the original skills, no skill) takes more than
-one invocation, and its result file holds scores but not what each run wrote.
+`claude plugin eval` compares a plugin against no plugin. Its result file
+holds scores but not what each run wrote, and comparing more than two
+configurations, or adding repeat runs later, takes several invocations.
 This script gathers the runs of several invocations into one folder per case
 and configuration, holding the review each run produced, the principles file
 if it wrote one, the grader verdicts and the cost:
@@ -17,7 +17,7 @@ if it wrote one, the grader verdicts and the cost:
 Usage:
     collect_runs.py OUT_DIR NAME=RESULT.json:ARM [NAME=RESULT.json:ARM ...]
 
-NAME is the configuration's folder name (with_skill, old_skill, without_skill),
+NAME is the configuration's folder name (with_skill, without_skill),
 RESULT.json the file written by --json, and ARM is `with` or `without`: which
 arm of that invocation to take. The runs must have been made with --keep-temp,
 because the review text and the files a run wrote live only in its kept folder.
