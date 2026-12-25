@@ -1,9 +1,23 @@
 {
-  "ranking": ["B", "A", "C"],
+  "ranking": [
+    "B",
+    "A"
+  ],
   "scores": {
-    "A": {"accuracy": 9, "importance": 7, "recommendations": 8, "actionability": 8, "total": 32},
-    "B": {"accuracy": 9, "importance": 9, "recommendations": 9, "actionability": 7, "total": 34},
-    "C": {"accuracy": 7, "importance": 7, "recommendations": 5, "actionability": 6, "total": 25}
+    "A": {
+      "accuracy": 9,
+      "importance": 7,
+      "recommendations": 8,
+      "actionability": 8,
+      "total": 32
+    },
+    "B": {
+      "accuracy": 9,
+      "importance": 9,
+      "recommendations": 9,
+      "actionability": 7,
+      "total": 34
+    }
   },
   "per_review": {
     "A": {
@@ -29,10 +43,26 @@
         "Recommendations are brief; the write-path and layering findings have no first step at all."
       ],
       "spot_checks": [
-        {"finding": "Tenant/permission checks opt-in, with twelve fixes 2026-10-17 to 2026-11-07", "real": true, "note": "repository_generic.py:88-96 filters only when scope is truthy; all twelve PR numbers resolve to commits with the stated subjects and dates. Structural, and the importance claimed is fair."},
-        {"finding": "Route-permission guardrail covers 62 of ~295 routes and ANY_VALID_USER is barely used", "real": true, "note": "grep gives exactly 295 route decorators and 62 require(Perm.) uses; ANY_VALID_USER appears only in permissions.py and one unit test. Structural (the check cannot see an absence)."},
-        {"finding": "Update re-runs the constructor and omitted fields equal empty ones, causing recurring fixes", "real": true, "note": "_model_base.py update() calls __init__; auto_init.py:190 silently continues on unknown keys; 96a76977 (#9370) adds keep_omitted_recipe_references and an exclude_unset workaround with a comment saying exactly this. The other three PRs are inferred from subjects, which the review admits."},
-        {"finding": "Stale-response race fixed four times; six hand-rolled request counters", "real": true, "note": "Four commits confirmed (#8452, #8999, #9350, #9352); six non-test files carry a request id/counter."}
+        {
+          "finding": "Tenant/permission checks opt-in, with twelve fixes 2026-10-17 to 2026-11-07",
+          "real": true,
+          "note": "repository_generic.py:88-96 filters only when scope is truthy; all twelve PR numbers resolve to commits with the stated subjects and dates. Structural, and the importance claimed is fair."
+        },
+        {
+          "finding": "Route-permission guardrail covers 62 of ~295 routes and ANY_VALID_USER is barely used",
+          "real": true,
+          "note": "grep gives exactly 295 route decorators and 62 require(Perm.) uses; ANY_VALID_USER appears only in permissions.py and one unit test. Structural (the check cannot see an absence)."
+        },
+        {
+          "finding": "Update re-runs the constructor and omitted fields equal empty ones, causing recurring fixes",
+          "real": true,
+          "note": "_model_base.py update() calls __init__; auto_init.py:190 silently continues on unknown keys; 96a76977 (#9370) adds keep_omitted_recipe_references and an exclude_unset workaround with a comment saying exactly this. The other three PRs are inferred from subjects, which the review admits."
+        },
+        {
+          "finding": "Stale-response race fixed four times; six hand-rolled request counters",
+          "real": true,
+          "note": "Four commits confirmed (#8452, #8999, #9350, #9352); six non-test files carry a request id/counter."
+        }
       ]
     },
     "B": {
@@ -61,55 +91,124 @@
         "Treats the route-permission table as simply 'worth preserving' without noticing it covers only declared routes."
       ],
       "spot_checks": [
-        {"finding": "F1: restore drops tables before validating; guard never wired; sequence list incomplete", "real": true, "note": "backup_v2.py: validate() checks zip layout only, then drop_all(), then restore() which runs alembic upgrade to the backup's revision. schema_version() has no callers; BackupSchemaMismatch is caught in admin_backups.py:115 and never raised; _postgres() is pass. The 15-entry sequence list omits recipe_note_ref_link, ai_provider_headers, ai_provider_params, all integer-id tables. Real and important for self-hosters; more a failure-ordering defect plus a hand-kept list than a division-of-code problem."},
-        {"finding": "F2: tenant scoping per query/caller, explicit None means all tenants", "real": true, "note": "Counts match (29 group_id=None across mealie, 34 household-only). All seven cited commits exist and are scope fixes; ab0c8d60 is an import fix for cross-group related rows. tests/multitenant_tests has 5 case files. Structural and correctly weighted."},
-        {"finding": "F3: no CI check for generated-type drift or frontend type-check", "real": true, "note": "No vue-tsc or typecheck in any of the 18 workflows, mise.toml, package.json or pre-commit; generation in CI only for locales. activity.ts is hand-written inside the 'generated' directory. Real; the review itself says it is latent cost, not a recorded incident, which is the right weight."},
-        {"finding": "F6: major dependency bumps pass the title-based gate", "real": true, "note": "auto-merge-dependencies.yml greps the title for major|breaking; history has 'update dependency openai to v3', 'apprise to v2', 'pypdf to v7', 'rapidfuzz to v4' with no such word. Real, but a CI configuration point rather than architecture."},
-        {"finding": "F7: meal-plan rules cache missing from logout reset list", "real": true, "note": "use-clear-composable-caches.ts has six resets; resetMealplanRuleStore is referenced only by its test."}
-      ]
-    },
-    "C": {
-      "main_findings": [
-        "F1: Group/household scoping is opt-in per query; None silently means all tenants; some queries live outside repositories.",
-        "F2: Recipe authorization is split between controller and service; route-level flags have a structural guard but per-object checks do not.",
-        "F3: Error mapping is hand-rolled per controller (exact type comparison, two mappers with different status codes).",
-        "F4: Layer directions are violated at the edges (services import routes, repos import services, 18 schema files import ORM models, core imports repos/services, 22 deferred imports).",
-        "F5: auto_init and model constructors hide queries and business rules.",
-        "F6: The recipe controller and service absorb every feature and are the most-fixed files.",
-        "F7: Generated code is committed but CI does not check it for drift."
-      ],
-      "strengths": [
-        "Correct central theme, with real commits behind it.",
-        "Good observation that route-level permissions were made structural (declare, test, lint) while per-object checks have no equivalent, and that this is the template to copy.",
-        "Only review to list the import-direction violations in full (schema to ORM, core to repos, repos to services), all confirmed.",
-        "Before/after sketches make two recommendations concrete; the semgrep rule fits a tool the project already runs."
-      ],
-      "weaknesses": [
-        "Several numbers are off: handle_exceptions is called 9 times, not from 16 blocks; tests/multitenant_tests is seven files totalling 374 lines, not one file; '46 of 73' repository constructions is 37 of 60 by my count.",
-        "Lumps payload-carried-id fixes (cf0c0f4f, 622abec4, b525154f, c8e1f89a) with query scoping as 'the same class'; its step one would not have prevented them.",
-        "Step one is a change to the generic repository base query affecting all 43 repositories, yet it says to do it 'one repository per PR'; that is not how the change is shaped, and it is a heavy first contribution.",
-        "Missed backup restore, events published only from controllers, the frontend entirely, and the omitted-versus-empty update class.",
-        "The four ASCII score bars carry numbers nothing in the review supports; 'F6 and F4 become mechanical once the above are in' is optimistic.",
-        "742b498c is a service-only fix, so it does not illustrate the controller/service split it is cited for."
-      ],
-      "spot_checks": [
-        {"finding": "F1: scoping opt-in per query; raw queries outside repos", "real": true, "note": "Mechanism confirmed. recipe_service.py can_update uses raw SQL (it is group-scoped, so it is a consistency point, not a leak) and schema/recipe/recipe.py executes session statements. Thirteen session.execute/query sites sit outside repos. Structural and important, but the proposed fix only covers the query-scoping half."},
-        {"finding": "F2: recipe authorization in two layers", "real": true, "note": "_require_can_update exists in the controller with a docstring saying it must run before disk writes; _pre_update_check in the service. 14cfa574 fits. 742b498c does not (service-only change). Structural; weight is fair."},
-        {"finding": "F3: error mapping duplicated; exact type comparison", "real": true, "note": "handle_exceptions uses type(ex) == and falls to 500; HttpRepo.handle_exception maps IntegrityError to 409 where the recipe mapper uses 400; only one app-level handler exists. The '16 blocks' count is wrong (9 call sites, 10 except Exception in the file)."}
+        {
+          "finding": "F1: restore drops tables before validating; guard never wired; sequence list incomplete",
+          "real": true,
+          "note": "backup_v2.py: validate() checks zip layout only, then drop_all(), then restore() which runs alembic upgrade to the backup's revision. schema_version() has no callers; BackupSchemaMismatch is caught in admin_backups.py:115 and never raised; _postgres() is pass. The 15-entry sequence list omits recipe_note_ref_link, ai_provider_headers, ai_provider_params, all integer-id tables. Real and important for self-hosters; more a failure-ordering defect plus a hand-kept list than a division-of-code problem."
+        },
+        {
+          "finding": "F2: tenant scoping per query/caller, explicit None means all tenants",
+          "real": true,
+          "note": "Counts match (29 group_id=None across mealie, 34 household-only). All seven cited commits exist and are scope fixes; ab0c8d60 is an import fix for cross-group related rows. tests/multitenant_tests has 5 case files. Structural and correctly weighted."
+        },
+        {
+          "finding": "F3: no CI check for generated-type drift or frontend type-check",
+          "real": true,
+          "note": "No vue-tsc or typecheck in any of the 18 workflows, mise.toml, package.json or pre-commit; generation in CI only for locales. activity.ts is hand-written inside the 'generated' directory. Real; the review itself says it is latent cost, not a recorded incident, which is the right weight."
+        },
+        {
+          "finding": "F6: major dependency bumps pass the title-based gate",
+          "real": true,
+          "note": "auto-merge-dependencies.yml greps the title for major|breaking; history has 'update dependency openai to v3', 'apprise to v2', 'pypdf to v7', 'rapidfuzz to v4' with no such word. Real, but a CI configuration point rather than architecture."
+        },
+        {
+          "finding": "F7: meal-plan rules cache missing from logout reset list",
+          "real": true,
+          "note": "use-clear-composable-caches.ts has six resets; resetMealplanRuleStore is referenced only by its test."
+        }
       ]
     }
   },
   "missed": [
-    {"finding": "Backup restore drops the database before validating the backup; schema-mismatch guard defined but never raised; Postgres sequence list hand-kept and incomplete", "found_by": ["B"], "missed_by": ["A", "C"], "matters": "Yes. Confirmed in code; it is the only finding where a self-hoster can lose a working database, the fix reuses an existing exception and method, and the docs currently promise behaviour the code lacks. It is the largest single miss in A and C."},
-    {"finding": "No CI check that generated TypeScript types are fresh, and no frontend type-check", "found_by": ["B", "C"], "missed_by": ["A"], "matters": "Moderately. Confirmed; it is the main cross-stack seam and a cheap gate, but no incident is recorded. A lists generated types as a strength without noting the gap. C rates it low and gives no detail."},
-    {"finding": "Recurring 'keep X when the update omits it' fixes caused by update-as-constructor semantics", "found_by": ["A"], "missed_by": ["B", "C"], "matters": "Yes. #9370's diff carries the comment 'exclude_unset keeps an omitted field distinct from an empty one'. B looked at auto_init and concluded no bug of this kind is recorded; C covers auto_init with different evidence and does not name this class."},
-    {"finding": "Frontend stale-response race fixed four times with six hand-rolled request counters; no shared fetch layer", "found_by": ["A"], "missed_by": ["B", "C"], "matters": "Moderately. Confirmed; a small shared composable is a proportionate second contribution. B looked at a different frontend problem; C did not review the frontend."},
-    {"finding": "Route-permission test cannot tell deliberate from forgotten because only declaring routes are pinned (62 of 295)", "found_by": ["A"], "missed_by": ["B", "C"], "matters": "Moderately. B and C both hold this mechanism up as a model; A is right that it only guards routes someone already remembered."},
-    {"finding": "Events published only from controllers, so bulk delete, migrations and bulk scraping emit nothing", "found_by": ["A", "B"], "missed_by": ["C"], "matters": "Yes. Confirmed (36 call sites in 8 controller files, none in request-path services; bulk delete publishes nothing). C notes only that the publish block is repeated."},
-    {"finding": "Payload-carried ids are a separate class from query scoping", "found_by": ["A", "B"], "missed_by": ["C"], "matters": "Yes. Most of the cited tenant fixes are this class, and C's first recommendation would not have prevented them."},
-    {"finding": "Auto-merge workflow's major-update gate does not match single-package major bumps", "found_by": ["B"], "missed_by": ["A", "C"], "matters": "Somewhat. Confirmed, and half of all commits are bots, but it is a two-line CI configuration issue rather than code structure."},
-    {"finding": "Import-direction violations (18 schema files import ORM models, core imports repos/services, repos import services, 22 deferred imports)", "found_by": ["C"], "missed_by": ["A", "B"], "matters": "A little. Confirmed, but no fix in history traces to it; A and B cover the two instances that have caused work (services importing routes, HTTP types below the route layer)."},
-    {"finding": "Meal-plan rules cache missing from the hand-kept logout reset list", "found_by": ["B"], "missed_by": ["A", "C"], "matters": "A little. Confirmed; A names the manual registry but not the missing entry. Blast radius is one dialog."}
+    {
+      "finding": "Backup restore drops the database before validating the backup; schema-mismatch guard defined but never raised; Postgres sequence list hand-kept and incomplete",
+      "found_by": [
+        "B"
+      ],
+      "missed_by": [
+        "A"
+      ],
+      "matters": "Yes. Confirmed in code; it is the only finding where a self-hoster can lose a working database, the fix reuses an existing exception and method, and the docs currently promise behaviour the code lacks. It is the largest single miss in A and C."
+    },
+    {
+      "finding": "No CI check that generated TypeScript types are fresh, and no frontend type-check",
+      "found_by": [
+        "B"
+      ],
+      "missed_by": [
+        "A"
+      ],
+      "matters": "Moderately. Confirmed; it is the main cross-stack seam and a cheap gate, but no incident is recorded. A lists generated types as a strength without noting the gap. C rates it low and gives no detail."
+    },
+    {
+      "finding": "Recurring 'keep X when the update omits it' fixes caused by update-as-constructor semantics",
+      "found_by": [
+        "A"
+      ],
+      "missed_by": [
+        "B"
+      ],
+      "matters": "Yes. #9370's diff carries the comment 'exclude_unset keeps an omitted field distinct from an empty one'. B looked at auto_init and concluded no bug of this kind is recorded; C covers auto_init with different evidence and does not name this class."
+    },
+    {
+      "finding": "Frontend stale-response race fixed four times with six hand-rolled request counters; no shared fetch layer",
+      "found_by": [
+        "A"
+      ],
+      "missed_by": [
+        "B"
+      ],
+      "matters": "Moderately. Confirmed; a small shared composable is a proportionate second contribution. B looked at a different frontend problem; C did not review the frontend."
+    },
+    {
+      "finding": "Route-permission test cannot tell deliberate from forgotten because only declaring routes are pinned (62 of 295)",
+      "found_by": [
+        "A"
+      ],
+      "missed_by": [
+        "B"
+      ],
+      "matters": "Moderately. B and C both hold this mechanism up as a model; A is right that it only guards routes someone already remembered."
+    },
+    {
+      "finding": "Events published only from controllers, so bulk delete, migrations and bulk scraping emit nothing",
+      "found_by": [
+        "A",
+        "B"
+      ],
+      "missed_by": [],
+      "matters": "Yes. Confirmed (36 call sites in 8 controller files, none in request-path services; bulk delete publishes nothing). C notes only that the publish block is repeated."
+    },
+    {
+      "finding": "Payload-carried ids are a separate class from query scoping",
+      "found_by": [
+        "A",
+        "B"
+      ],
+      "missed_by": [],
+      "matters": "Yes. Most of the cited tenant fixes are this class, and C's first recommendation would not have prevented them."
+    },
+    {
+      "finding": "Auto-merge workflow's major-update gate does not match single-package major bumps",
+      "found_by": [
+        "B"
+      ],
+      "missed_by": [
+        "A"
+      ],
+      "matters": "Somewhat. Confirmed, and half of all commits are bots, but it is a two-line CI configuration issue rather than code structure."
+    },
+    {
+      "finding": "Meal-plan rules cache missing from the hand-kept logout reset list",
+      "found_by": [
+        "B"
+      ],
+      "missed_by": [
+        "A"
+      ],
+      "matters": "A little. Confirmed; A names the manual registry but not the missing entry. Blast radius is one dialog."
+    }
   ],
-  "reasoning": "B wins, narrowly over A and clearly over C. All three identify the same central problem (tenant and permission rules depend on each call site remembering them) and all three are mostly accurate, so the difference is what else they found and what they tell the reader to do. B found the one issue with real data-loss consequences that the others missed (restore drops the database before validating, with a guard already half-built), plus the unchecked codegen seam and the bulk paths that skip events, and gave every finding a small first step, a cost, and a note of what was not verified; its list of things not to do is the best evidence of proportion in any of the three. Its costs are length (four to five times A) and that its 'change first' item and two later findings are closer to defects and CI configuration than to structure. A is the most efficient and was exact on every figure I checked; it alone caught the recurring omitted-versus-empty update fixes and the repeated frontend race, and a reader short on time would get more per line from A than from B. It loses on coverage and on a first step that addresses only a small part of its own headline evidence. C has the right theme and a good point about per-object authorization, but it has several wrong counts, treats payload-carried ids as the same bug as query scoping, and leads with a change to the generic repository base that is both risky for a newcomer and would not have prevented most of the fixes it cites. The gap from B to A is small (34 to 32 of 40) and could reasonably flip for a reader who weights brevity; the gap to C (25) is not close."
+  "reasoning": "B wins, narrowly over A. Both identify the same central problem (tenant and permission rules depend on each call site remembering them) and both are mostly accurate, so the difference is what else they found and what they tell the reader to do. B found the one issue with real data-loss consequences that A missed (restore drops the database before validating, with a guard already half-built), plus the unchecked codegen seam and the bulk paths that skip events, and gave every finding a small first step, a cost, and a note of what was not verified; its list of things not to do is good evidence of proportion. Its costs are length (four to five times A) and that its 'change first' item and two later findings are closer to defects and CI configuration than to structure. A is the most efficient and was exact on every figure I checked; it alone caught the recurring omitted-versus-empty update fixes and the repeated frontend race, and a reader short on time would get more per line from A than from B. It loses on coverage and on a first step that addresses only a small part of its own headline evidence. The gap from B to A is small (34 to 32 of 40) and could reasonably flip for a reader who weights brevity.",
+  "note": "The comparison originally covered three reviews. The third has been removed from this record, and the reasoning above is the judge's text with the sentences about it taken out."
 }

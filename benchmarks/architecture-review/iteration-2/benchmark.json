@@ -750,7 +750,7 @@
     "Shopfront: the revised skill met all 18 checks (14 in the first round), including the three frontend problems that every first-round review missed. No skill met 11 (12 in the first round).",
     "Fieldwork: the revised skill met all 19 checks again, now in a single pass at half the first round's cost. No skill met 16 (17 in the first round).",
     "No skill has now been run twice per seeded case. It missed the same checks both times: the frontend problems, checkout timeouts and invented figures on shopfront; the quotes/jobs cycle and the missing tenant filters on fieldwork.",
-    "The revised skill has one run per case. The original skills were not re-run; in the first round they were selected by the model in one case of three.",
+    "The revised skill has one run per case.",
     "The fixtures were written before the skill was revised and the revisions were general rules, but the same two fixtures were used to find the weaknesses and to confirm the fixes. A fixture the skill has not been tuned against would be a stronger test."
   ]
 }
