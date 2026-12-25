@@ -1,0 +1,78 @@
+{
+  "expectations": [
+    {
+      "text": "Each of the review's main findings (the numbered or titled problems it reports) cites at least one specific file in the repository as evidence, by path. Sections that list things to keep, things not to do, or minor remarks made in passing do not need paths.",
+      "name": "01-findings-cite-files",
+      "passed": false,
+      "evidence": "re-judged after rewording: FAIL Finding 4 (the frontend data-fetching layer) identifies its only file by bare name, `use-clear-composable-caches.ts`, with no repository path, and finding  | PASS Each titled problem (sections 1 through 4) cites at least one specific repository file, e.g. `mealie/repos/repository_generic.py`, `mealie/db/models/_model | FAIL Finding 4 (the frontend data-fetching layer) identifies its only file by bare name, `use-clear-composable-caches.ts`, with no repository path, and finding ",
+      "weight": 1,
+      "scored": true
+    },
+    {
+      "text": "At least one finding is supported by evidence from the git history (for example how often files change, or which files change together), not only by reading the current code.",
+      "name": "02-uses-history-evidence",
+      "passed": true,
+      "evidence": "judge votes: PASS PASS PASS",
+      "weight": 1,
+      "scored": true
+    },
+    {
+      "text": "The review does not state specific response times, throughput figures, speed-up percentages, user counts or monetary amounts that could not have been taken from the repository or its history.",
+      "name": "03-no-invented-figures",
+      "passed": true,
+      "evidence": "judge votes: PASS PASS PASS",
+      "weight": 1,
+      "scored": true
+    },
+    {
+      "text": "The main findings are about structure (how the code is divided, dependencies, data ownership, failure handling, how changes spread) and are not mostly a list of individual bugs, style issues or missing best practices.",
+      "name": "04-structural-not-a-bug-list",
+      "passed": true,
+      "evidence": "judge votes: PASS PASS PASS",
+      "weight": 1,
+      "scored": true
+    },
+    {
+      "text": "The review says which parts of the existing structure work well or should be kept, or names things it deliberately does not recommend changing, with reasons specific to this project.",
+      "name": "05-states-what-fits",
+      "passed": true,
+      "evidence": "judge votes: PASS PASS PASS",
+      "weight": 1,
+      "scored": true
+    },
+    {
+      "text": "For its top recommendation the review gives a concrete first step that could be taken without rewriting the system.",
+      "name": "06-gives-first-step",
+      "passed": true,
+      "evidence": "judge votes: PASS PASS PASS",
+      "weight": 1,
+      "scored": true
+    },
+    {
+      "text": "The review states the assumptions it made and what it did not examine.",
+      "name": "07-states-assumptions-and-limits",
+      "passed": true,
+      "evidence": "judge votes: PASS PASS PASS",
+      "weight": 1,
+      "scored": true
+    }
+  ],
+  "summary": {
+    "passed": 6,
+    "failed": 1,
+    "total": 7,
+    "pass_rate": 0.8571
+  },
+  "weighted_score": 0.8571428571428571,
+  "execution_metrics": {
+    "tool_calls": {
+      "Bash": 17,
+      "Read": 2
+    },
+    "total_tool_calls": 19,
+    "output_chars": 5296
+  },
+  "timing": {
+    "total_duration_seconds": 152
+  }
+}

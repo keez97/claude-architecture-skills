@@ -1,0 +1,445 @@
+{
+  "claims": [
+    {
+      "claim": "The clone's history starts 2025-06-26 and contains 2,542 commits (about 18 months).",
+      "where_in_review": "Assumptions and limits",
+      "verdict": "confirmed",
+      "evidence": "`git log --oneline | wc -l` = 2542; oldest commit date 2025-06-26 (af274bf4, the shallow boundary); HEAD dated 2026-12-25."
+    },
+    {
+      "claim": "About 1,000 of those commits are Renovate bumps.",
+      "where_in_review": "Assumptions and limits",
+      "verdict": "confirmed",
+      "evidence": "`git log --format=%an | sort | uniq -c`: 1006 commits by renovate[bot]; 1014 subjects match ^(chore|fix)\\(deps\\)."
+    },
+    {
+      "claim": "Most of the security-relevant fix history comes from tenant scoping, authorization and error mapping being per-query/per-handler conventions.",
+      "where_in_review": "Verdict",
+      "verdict": "partly",
+      "evidence": "My own classification of `git log` fix subjects with security keywords: about 14-15 are scope/authorization fixes (f2873227, cf0c0f4f, 622abec4, e0016032, b525154f, c8e1f89a, 3be8f3d8, 14cfa574, 742b498c, 653f6a97, 6889101a, 823b938a, 250d4996, 642c826f), and a comparable number are other classes: XSS/HTML injection (7d1c5ad1, 3e306638, 2d8b7428, cc7e4e0f), SSRF (fb221afa, 6911655c), path traversal (bd296c3e, 4d074185), upload/asset hardening (eddb0c30, 96d3464e), auth providers/cookies (280cd58b, c4a30684, 215a18be), cache leaks (05f648d7, 3ddb47ac). The scoping/authz class is the largest single class, roughly half, not clearly 'most'. No security fix is attributable to error mapping."
+    },
+    {
+      "claim": "`mealie/repos/repository_generic.py:88` builds the scope filter only `if self.group_id:`.",
+      "where_in_review": "F1: Tenant scoping is something each query must remember",
+      "verdict": "confirmed",
+      "evidence": "repository_generic.py:88 `def _filter_builder`, :90 `if self.group_id:`, :93 `if self.household_id:`; `_query()` at :80 is a bare `select(self.model)` with no scope."
+    },
+    {
+      "claim": "Each repository method must call `_filter_builder()` itself.",
+      "where_in_review": "F1: Tenant scoping is something each query must remember",
+      "verdict": "confirmed",
+      "evidence": "repository_generic.py calls it individually at :138, :158, :175, :177, :246, :285, :349. `delete_all` (:302), `count_all` (:306) and `_count_attribute` (:312) do not call it at all."
+    },
+    {
+      "claim": "A `None` scope means 'all tenants' (no filter applied).",
+      "where_in_review": "F1: Tenant scoping is something each query must remember",
+      "verdict": "confirmed",
+      "evidence": "`_filter_builder` adds nothing when group_id/household_id are falsy. Note it is not accidental: GroupRepositoryGeneric.__init__ (:544-557) raises ValueError on NotSet, so None must be passed explicitly; 'silently' refers only to the query side."
+    },
+    {
+      "claim": "Roughly 46 of 73 call sites that construct repositories pass an explicit `None`.",
+      "where_in_review": "F1: Tenant scoping is something each query must remember",
+      "verdict": "confirmed",
+      "evidence": "`grep -rnE 'get_repositories\\(|AllRepositories\\(' mealie` = 72 call lines, 46 of which contain `None` on the same line (5 more multi-line calls also pass household_id=None, so ~51/72). Caveat the review does not state: only 26 pass `group_id=None` (truly all tenants); the other ~25 keep group_id and only widen household scope."
+    },
+    {
+      "claim": "The explicit-None call sites are mostly in routes.",
+      "where_in_review": "F1: Tenant scoping is something each query must remember",
+      "verdict": "confirmed",
+      "evidence": "Of the 46 single-line None sites: routes 25, core 8, services 8, scripts 3, db 2 (54% routes). For `group_id=None` specifically: routes 10, core 8, services 4, scripts 3, db 1."
+    },
+    {
+      "claim": "`recipe_service.py:100-147` checks permissions with raw SQL.",
+      "where_in_review": "F1: Tenant scoping is something each query must remember",
+      "verdict": "confirmed",
+      "evidence": "mealie/services/recipe/recipe_service.py:100-147 is `can_update`, which runs `sa.text(sql)` (SELECT ... FROM recipes r LEFT JOIN recipe_settings ...) via `self.repos.session.execute`. The SQL itself does filter `r.group_id = :group_id`."
+    },
+    {
+      "claim": "`schema/recipe/recipe.py:414` executes session statements from a Pydantic schema.",
+      "where_in_review": "F1: Tenant scoping is something each query must remember",
+      "verdict": "confirmed",
+      "evidence": "mealie/schema/recipe/recipe.py:401-425 `filter_search_query` classmethod calls `session.execute(text('set pg_trgm.word_similarity_threshold ...'))` at :413-415 and `session.execute(select(RecipeIngredientModel.recipe_id)...)` right after."
+    },
+    {
+      "claim": "`f2873227`: bulk update/delete were not scoped to the caller's group/household.",
+      "where_in_review": "F1: Tenant scoping is something each query must remember",
+      "verdict": "confirmed",
+      "evidence": "`git show f2873227`: 'fix: scope bulk update/delete repository methods to caller's group/household (#7899)'; diff adds `.filter_by(**self._filter_builder())` to update_many and delete_many."
+    },
+    {
+      "claim": "The f2873227 fix was 8 lines in the generic repo.",
+      "where_in_review": "F1: Tenant scoping is something each query must remember",
+      "verdict": "confirmed",
+      "evidence": "`git show --stat f2873227`: mealie/repos/repository_generic.py | 8 +- (6 insertions, 2 deletions); rest of the commit is tests."
+    },
+    {
+      "claim": "`cf0c0f4f`: updates could move rows to another group or household.",
+      "where_in_review": "F1: Tenant scoping is something each query must remember",
+      "verdict": "confirmed",
+      "evidence": "Subject 'fix: keep updates from moving rows to another group or household (#8965)'; adds `_keep_scope` to repository_generic.py (now at :98)."
+    },
+    {
+      "claim": "`622abec4`: `auto_init` looked up related rows across groups.",
+      "where_in_review": "F1: Tenant scoping is something each query must remember",
+      "verdict": "confirmed",
+      "evidence": "Subject 'fix: scope auto_init related-row lookups to the caller group (#8972)'; diff adds `_lookup_stmt`/`_is_group_scoped` and a group_id parameter to the lookup helpers in auto_init.py."
+    },
+    {
+      "claim": "`e0016032` is the same class of bug in explore.",
+      "where_in_review": "F1: Tenant scoping is something each query must remember",
+      "verdict": "confirmed",
+      "evidence": "Subject 'fix: enforce explore visibility outside the user query filter (#8974)'; touches routes/explore/controller_public_*.py and adds repos/public_visibility.py."
+    },
+    {
+      "claim": "`b525154f` is the same class of bug in meal plans.",
+      "where_in_review": "F1: Tenant scoping is something each query must remember",
+      "verdict": "confirmed",
+      "evidence": "Subject 'fix: reject meal plan entries that use a recipe from another group (#8967)'; touches routes/households/controller_mealplan.py."
+    },
+    {
+      "claim": "`c8e1f89a` is the same class of bug in shopping lists.",
+      "where_in_review": "F1: Tenant scoping is something each query must remember",
+      "verdict": "confirmed",
+      "evidence": "Subject 'fix: reject shopping list writes that target another household's list (#8968)'; touches services/household_services/shopping_lists.py."
+    },
+    {
+      "claim": "`3be8f3d8` is the same class of bug in migrations.",
+      "where_in_review": "F1: Tenant scoping is something each query must remember",
+      "verdict": "confirmed",
+      "evidence": "Subject 'fix: scope migration imports to the group and limit archive size (#8761)'; touches services/migrations/*.py (13 files)."
+    },
+    {
+      "claim": "The service enforces `can_update` in `_pre_update_check` (`recipe_service.py:650`).",
+      "where_in_review": "F2: Recipe authorization lives in two layers",
+      "verdict": "confirmed",
+      "evidence": "recipe_service.py:630 `def _pre_update_check`, :650 `if not self.can_update([recipe.slug]):`."
+    },
+    {
+      "claim": "The controller has its own `_require_can_update` at `recipe_crud_routes.py:139`.",
+      "where_in_review": "F2: Recipe authorization lives in two layers",
+      "verdict": "confirmed",
+      "evidence": "mealie/routes/recipe/recipe_crud_routes.py:139 `def _require_can_update(self, slug)`; called at :864, :949, :995."
+    },
+    {
+      "claim": "The controller check exists because file writes happen before the service check runs.",
+      "where_in_review": "F2: Recipe authorization lives in two layers",
+      "verdict": "confirmed",
+      "evidence": "Docstring at recipe_crud_routes.py:140: 'Checked before any download or disk write, which the later update check cannot undo.' It guards scrape_image_url, _save_recipe_asset and create_recipe_asset_from_url."
+    },
+    {
+      "claim": "`14cfa574` fixed bulk actions and asset routes missing the update-permission check.",
+      "where_in_review": "F2: Recipe authorization lives in two layers",
+      "verdict": "confirmed",
+      "evidence": "Subject 'fix: check recipe update permission in bulk actions and asset routes (#8998)'; diff introduces `_require_can_update` and calls it in three asset/image handlers, and changes routes/recipe/bulk_actions.py and recipe_bulk_service.py."
+    },
+    {
+      "claim": "`742b498c` (GHSA: ownership on delete) is a result of authorization being split between controller and service.",
+      "where_in_review": "F2: Recipe authorization lives in two layers",
+      "verdict": "partly",
+      "evidence": "The commit is real and described accurately: 'fix: enforce ownership check on recipe deletion (GHSA-x5v9-9jvh-7c7q) (#7625)'. But the diff changes only recipe_service.py (`can_delete` stopped delegating to `can_update` and now requires ownership) plus tests. It is a wrong-policy fix inside one layer, not evidence of a controller/service split."
+    },
+    {
+      "claim": "Flag-level permissions are declared with `require(Perm.X)` in `routes/_base/permissions.py`.",
+      "where_in_review": "F2: Recipe authorization lives in two layers",
+      "verdict": "confirmed",
+      "evidence": "mealie/routes/_base/permissions.py defines `class Perm(StrEnum)`, `RequirePermission` and `def require(perm)`."
+    },
+    {
+      "claim": "There is a semgrep rule for this in `.semgrep/authz.yml`.",
+      "where_in_review": "F2: Recipe authorization lives in two layers",
+      "verdict": "confirmed",
+      "evidence": ".semgrep/authz.yml has rules `mealie-permission-flag-in-handler` and `mealie-use-forbidden-not-found`; run in CI via `mise run py:semgrep` (.github/workflows/test-backend.yml:111)."
+    },
+    {
+      "claim": "There is a route-table test for declared permissions.",
+      "where_in_review": "F2: Recipe authorization lives in two layers",
+      "verdict": "confirmed",
+      "evidence": "tests/integration_tests/test_route_permissions.py holds `EXPECTED_ROUTE_PERMISSIONS: dict[Perm, set[str]]` compared against app routes."
+    },
+    {
+      "claim": "Per-object checks have no equivalent structural enforcement.",
+      "where_in_review": "F2: Recipe authorization lives in two layers",
+      "verdict": "confirmed",
+      "evidence": "The two semgrep rules in .semgrep/authz.yml cover only user flags (`can_organize|manage|manage_household|invite`) and 403/404 helpers; no rule or dependency covers `can_update`/`can_delete`."
+    },
+    {
+      "claim": "`RecipeController.handle_exceptions` is at `recipe_crud_routes.py:144` and compares `type(ex) ==` exactly.",
+      "where_in_review": "F3: Error mapping is duplicated and brittle",
+      "verdict": "confirmed",
+      "evidence": "recipe_crud_routes.py:144-145 `def handle_exceptions(self, ex)`, `thrownType = type(ex)`, followed by `thrownType == exceptions.PermissionDenied` etc. (no isinstance)."
+    },
+    {
+      "claim": "`handle_exceptions` is called from 16 `try/except Exception` blocks (repeated in the BEFORE snippet as '16 times').",
+      "where_in_review": "F3: Error mapping is duplicated and brittle",
+      "verdict": "wrong",
+      "evidence": "`grep -rn 'handle_exceptions(' mealie | grep -v 'def '` returns 9 call sites, all in recipe_crud_routes.py (:668, :679, :703, :725, :773, :822, :845, :914, :923). The file has 10 `except Exception` in total. 16 is off by ~75%."
+    },
+    {
+      "claim": "Any subclass, or an `HTTPException` raised lower down, falls through to the 500 'Unknown Error' branch.",
+      "where_in_review": "F3: Error mapping is duplicated and brittle",
+      "verdict": "confirmed",
+      "evidence": "Exact type comparison means subclasses miss; the else branch (:181-186) raises HTTPException(500, 'Unknown Error'). The code's own comment at :894 says 'handle_exceptions turns any HTTPException raised inside it into a 500'."
+    },
+    {
+      "claim": "`HttpRepo.handle_exception` at `routes/_base/mixins.py:74` is a second error mapping.",
+      "where_in_review": "F3: Error mapping is duplicated and brittle",
+      "verdict": "confirmed",
+      "evidence": "mealie/routes/_base/mixins.py:74 `def handle_exception(self, ex)` mapping NoResultFound->404, IntegrityError->409, else 400 (using isinstance)."
+    },
+    {
+      "claim": "The two mappings use different status codes for integrity errors (409 versus 400).",
+      "where_in_review": "F3: Error mapping is duplicated and brittle",
+      "verdict": "confirmed",
+      "evidence": "mixins.py:87-92 raises HTTP_409_CONFLICT for IntegrityError; recipe_crud_routes.py:153-157 raises HTTP_400_BAD_REQUEST for IntegrityError."
+    },
+    {
+      "claim": "`41d9334e` ('return a 422 instead of a 500 when a recipe PUT omits the name') is this pattern failing.",
+      "where_in_review": "F3: Error mapping is duplicated and brittle",
+      "verdict": "confirmed",
+      "evidence": "Commit subject matches verbatim. Diff adds `exceptions.MissingRequiredData` and a new `elif thrownType == exceptions.MissingRequiredData` branch in handle_exceptions, i.e. the earlier failure hit the catch-all 500 branch."
+    },
+    {
+      "claim": "`shopping_lists.py:11` (a service) imports the HTTP `not_found` from routes and raises it.",
+      "where_in_review": "F4: Layer leaks",
+      "verdict": "confirmed",
+      "evidence": "mealie/services/household_services/shopping_lists.py:11 `from mealie.routes._base.permissions import not_found`; raised at :286 and :588."
+    },
+    {
+      "claim": "A scheduler task imports `publish_list_item_events` from a controller.",
+      "where_in_review": "F4: Layer leaks",
+      "verdict": "confirmed",
+      "evidence": "mealie/services/scheduler/tasks/delete_old_checked_shopping_list_items.py:7 `from mealie.routes.households.controller_shopping_lists import publish_list_item_events`."
+    },
+    {
+      "claim": "Three repositories import `services.query_filter.builder`.",
+      "where_in_review": "F4: Layer leaks",
+      "verdict": "confirmed",
+      "evidence": "repos/repository_generic.py:25, repos/repository_recipes.py:28, repos/_recipe_suggestions.py:30. (A fourth repos->services import exists: repos/seed/seeders.py:13 imports MultiPurposeLabelService.)"
+    },
+    {
+      "claim": "18 schema files import ORM models.",
+      "where_in_review": "F4: Layer leaks",
+      "verdict": "confirmed",
+      "evidence": "`grep -rlE '(from|import) mealie\\.db\\.models' mealie/schema | wc -l` = 18."
+    },
+    {
+      "claim": "There are 34 `loader_options` definitions in schemas.",
+      "where_in_review": "F4: Layer leaks",
+      "verdict": "confirmed",
+      "evidence": "`grep -rnE 'def loader_options' mealie/schema | wc -l` = 34 (in 19 files)."
+    },
+    {
+      "claim": "Core imports repos and services: all the auth providers do.",
+      "where_in_review": "F4: Layer leaks",
+      "verdict": "partly",
+      "evidence": "All five provider modules in mealie/core/security/providers (auth_provider, credentials_provider, ldap_provider, openid_provider, reverse_proxy_provider) import `mealie.repos.all_repositories`, as does core/dependencies/dependencies.py:19. Only credentials_provider.py:13 imports from `mealie.services` (UserService). So 'repos' holds for all, 'services' for one of five."
+    },
+    {
+      "claim": "`HTTPException` or other `fastapi` imports appear in about 15 service and repo files.",
+      "where_in_review": "F4: Layer leaks",
+      "verdict": "confirmed",
+      "evidence": "`grep -rlE '^\\s*(from|import) fastapi|HTTPException' mealie/services mealie/repos` = 17 files (5 repos, 12 services); 11 of them mention HTTPException."
+    },
+    {
+      "claim": "There are 22 deferred in-function imports working around cycles.",
+      "where_in_review": "F4: Layer leaks",
+      "verdict": "partly",
+      "evidence": "`grep -rnE '^\\s+(from mealie[. ]|import mealie)' mealie` = 22 indented project imports, matching the number. But 3 are `if TYPE_CHECKING:` blocks, not in-function (unit_utils.py:9, event_types.py:14, database_helpers.py:14), leaving 19. Only core/settings/settings.py:100-102 is documented as a circular-import workaround; several are not layer cycles at all (routes importing services in admin_backups.py:46/107 and admin_debug.py:23, `from mealie.pkgs import safehttp` in publisher.py:57, app.py:66 init_db)."
+    },
+    {
+      "claim": "`db/models/_model_utils/auto_init.py` is 250 lines.",
+      "where_in_review": "F5: Models that do work in their constructors",
+      "verdict": "confirmed",
+      "evidence": "`wc -l` = 250."
+    },
+    {
+      "claim": "`auto_init` is applied to 43 models.",
+      "where_in_review": "F5: Models that do work in their constructors",
+      "verdict": "confirmed",
+      "evidence": "`grep -rn '@auto_init()' mealie | wc -l` = 42, across 26 files."
+    },
+    {
+      "claim": "`auto_init` resolves relationships by querying inside `__init__`.",
+      "where_in_review": "F5: Models that do work in their constructors",
+      "verdict": "confirmed",
+      "evidence": "auto_init.py wrapper (:162-247) requires a `session` kwarg and calls `session.execute(stmt)` for MANYTOONE (:232-233) and via handle_one_to_many_list / handle_many_to_many before calling the real __init__."
+    },
+    {
+      "claim": "`db/models/recipe/ingredient.py` is 740 lines.",
+      "where_in_review": "F5: Models that do work in their constructors",
+      "verdict": "confirmed",
+      "evidence": "`wc -l` = 740."
+    },
+    {
+      "claim": "ingredient.py has constructors that take a session.",
+      "where_in_review": "F5: Models that do work in their constructors",
+      "verdict": "confirmed",
+      "evidence": "Five `@auto_init()` constructors with a `session: Session` parameter at :124, :314, :398, :441, :571."
+    },
+    {
+      "claim": "ingredient.py has ten attribute event listeners.",
+      "where_in_review": "F5: Models that do work in their constructors",
+      "verdict": "confirmed",
+      "evidence": "`grep -c '@event.listens_for' ingredient.py` = 10 (:669-:735, all 'set' listeners)."
+    },
+    {
+      "claim": "There are six commits to `auto_init.py` in this window.",
+      "where_in_review": "F5: Models that do work in their constructors",
+      "verdict": "confirmed",
+      "evidence": "`git log -- mealie/db/models/_model_utils/auto_init.py` lists 6: 622abec4, 1f18a45e, d1b02872, d204b719, 731ee8ae, af274bf4. One of the six (af274bf4) is the shallow-clone boundary commit, which lists every file, so there are 5 real changes."
+    },
+    {
+      "claim": "Three of those commits are fixes for auto_init's implicit behaviour (`d204b719`, `d1b02872`, `622abec4`).",
+      "where_in_review": "F5: Models that do work in their constructors",
+      "verdict": "confirmed",
+      "evidence": "d204b719 'fix: auto_init merges model_config.exclude with default {\"id\"} instead of replacing it'; d1b02872 'fix: keep caller-supplied id when creating a model via auto_init'; 622abec4 'fix: scope auto_init related-row lookups to the caller group'. If anything understated: 731ee8ae 'fix: sub-recipes in multi group setup' also changes auto_init.py (12 lines)."
+    },
+    {
+      "claim": "`recipe_crud_routes.py` is 1,025 lines.",
+      "where_in_review": "F6: Recipe hotspots",
+      "verdict": "confirmed",
+      "evidence": "`wc -l` = 1025."
+    },
+    {
+      "claim": "`recipe_crud_routes.py` mixes SSE streaming, scraping, AI import, asset file I/O and CRUD.",
+      "where_in_review": "F6: Recipe hotspots",
+      "verdict": "confirmed",
+      "evidence": "Same controller class contains *_stream handlers returning AsyncIterable[ServerSentEvent] (:233, :260, :476), parse_recipe_url/scrape handlers (:189-:260), create_recipe_with_ai (:445), create_recipe_from_image (:564), _save_recipe_asset/upload_recipe_asset (:926-:992) and get/create/update/patch/delete (:588-:848)."
+    },
+    {
+      "claim": "`recipe_service.py` is 855 lines.",
+      "where_in_review": "F6: Recipe hotspots",
+      "verdict": "confirmed",
+      "evidence": "`wc -l` = 855."
+    },
+    {
+      "claim": "`recipe_service.py` is the most-fixed source file, with 22 fix commits.",
+      "where_in_review": "F6: Recipe hotspots",
+      "verdict": "confirmed",
+      "evidence": "Recomputed: for the 541 commits whose subject starts with 'fix' excluding fix(deps) and l10n, counting files touched: mealie/services/recipe/recipe_service.py = 22, the highest non-test file (next: frontend/nuxt.config.ts 18, repos/repository_recipes.py 17)."
+    },
+    {
+      "claim": "`test_recipe_crud.py` has 23 fix commits.",
+      "where_in_review": "F6: Recipe hotspots",
+      "verdict": "confirmed",
+      "evidence": "Same computation: tests/integration_tests/user_recipe_tests/test_recipe_crud.py = 23 (top of the list)."
+    },
+    {
+      "claim": "The five write handlers repeat the same event-publishing block.",
+      "where_in_review": "F6: Recipe hotspots",
+      "verdict": "partly",
+      "evidence": "Six single-recipe write handlers each inline a near-identical `self.publish_event(...)` block: create_one (:683), duplicate_one (:706), update_one (:728), patch_one (:776), update_last_made (:825), delete_one (:848); update_many (:756) and patch_many (:804) have a bulk variant, and `_publish_recipe_created` (:425) is a seventh copy of the create block. The duplication is real; the count is six (or eight), and the blocks differ in event type and message key."
+    },
+    {
+      "claim": "Generated code is committed to the repository.",
+      "where_in_review": "F7 (findings table)",
+      "verdict": "confirmed",
+      "evidence": "mealie/schema/*/__init__.py start with '# This file is auto-generated by gen_schema_exports.py'; frontend/app/lib/api/types/*.ts (16 tracked files) start with 'This file was automatically generated from pydantic models by running pydantic2ts'. Generators live in dev/code-generation/."
+    },
+    {
+      "claim": "CI does not check generated code for drift.",
+      "where_in_review": "F7 (findings table)",
+      "verdict": "confirmed",
+      "evidence": "No PR workflow runs `mise run dev:generate` or the dev/code-generation scripts followed by a diff check: test-backend.yml runs uv lock --check, pre-commit, mypy, semgrep, pytest; test-frontend.yml runs nuxt prepare, lint, test. The only workflow invoking code generation is the weekly/dispatch locale-sync.yml, which regenerates locales and opens a PR. tests/unit_tests/test_code_generation.py tests the generator's model_config handling, not drift."
+    },
+    {
+      "claim": "The project already runs semgrep.",
+      "where_in_review": "What I would change first",
+      "verdict": "confirmed",
+      "evidence": ".github/workflows/test-backend.yml:110-111 `mise run py:semgrep`; rules in .semgrep/authz.yml and .semgrep/xss.yml."
+    },
+    {
+      "claim": "`tests/multitenant_tests` is a single 374-line file today.",
+      "where_in_review": "What I would change first",
+      "verdict": "partly",
+      "evidence": "It is a directory of 7 Python files totalling 374 lines (`wc -l`): one test module test_multitenant_cases.py (93 lines) plus case_abc.py (31) and five 50-line case_* files. The 374 figure is right; 'single file' is not."
+    },
+    {
+      "claim": "BEFORE snippet: `repository_generic.py:80-96` has `_query` doing a bare `select(self.model)` and `_filter_builder` adding group_id only `if self.group_id:`.",
+      "where_in_review": "What I would change first",
+      "verdict": "confirmed",
+      "evidence": "repository_generic.py:80-86 `_query`, :88-96 `_filter_builder`; code matches the abbreviated snippet."
+    },
+    {
+      "claim": "BEFORE snippet: recipe_crud_routes.py wraps `self.service.delete_one(slug)` in `try/except Exception` -> `self.handle_exceptions(e)`.",
+      "where_in_review": "What I would change first",
+      "verdict": "confirmed",
+      "evidence": "recipe_crud_routes.py:842-845 matches. (The '16 times' count on the snippet is wrong; see F3.)"
+    },
+    {
+      "claim": "`AGENTS.md` describes the controller/service/repository pattern.",
+      "where_in_review": "What is working",
+      "verdict": "confirmed",
+      "evidence": "AGENTS.md:15-19 '**Repository-Service-Controller Pattern:**' with Controllers, Services, Repositories bullets."
+    },
+    {
+      "claim": "`AGENTS.md` describes the schema suffix convention (`XCreate`, `XOut`, `XDraft`).",
+      "where_in_review": "What is working",
+      "verdict": "confirmed",
+      "evidence": "AGENTS.md:30-33 list `XCreate` / `XUpdate`, `XOut`, `XSummary`, `XDraft`; :196 repeats it as a review checklist item."
+    },
+    {
+      "claim": "`c935e04f` declared route permissions.",
+      "where_in_review": "What is working",
+      "verdict": "confirmed",
+      "evidence": "Subject 'feat: declare route permissions with a require() dependency (#8763)'; adds routes/_base/permissions.py and tests/integration_tests/test_route_permissions.py."
+    },
+    {
+      "claim": "`c701777c` tested declared permissions against real users.",
+      "where_in_review": "What is working",
+      "verdict": "confirmed",
+      "evidence": "Subject 'dev: check every declared route permission against real users (#8767)'; extends test_route_permissions.py and fixture_users.py."
+    },
+    {
+      "claim": "`a2149447` enforced them with a lint rule.",
+      "where_in_review": "What is working",
+      "verdict": "confirmed",
+      "evidence": "Subject 'feat: enforce route permission helpers with semgrep in CI (#8769)'; adds .semgrep/authz.yml, .semgrep/authz.py and a step in test-backend.yml."
+    },
+    {
+      "claim": "`pkgs/safehttp` centralises outbound HTTP, so the SSRF hardening had a single place to land.",
+      "where_in_review": "What is working",
+      "verdict": "confirmed",
+      "evidence": "mealie/pkgs/safehttp/{fetch,transport,flaresolverr}.py is used by scraper, recipe_data_service, event publisher, recipe actions, OIDC picture fetch and recipe asset download. fb221afa 'fix: harden server-initiated HTTP against SSRF and DNS rebinding' put its core change in safehttp/transport.py (+210). Minor exceptions: the same commit also reworked core/security/providers/openid_provider.py (118 lines) to route through it, and core/release_checker.py:23 still calls `requests.get` directly on a fixed GitHub URL."
+    },
+    {
+      "claim": "There are about 44k lines of tests.",
+      "where_in_review": "What is working",
+      "verdict": "confirmed",
+      "evidence": "`find tests -name '*.py' | xargs cat | wc -l` = 44,667."
+    },
+    {
+      "claim": "There are about 46k lines of application code.",
+      "where_in_review": "What is working",
+      "verdict": "confirmed",
+      "evidence": "`find mealie -name '*.py' | xargs cat | wc -l` = 46,192 (39,759 excluding alembic migrations)."
+    },
+    {
+      "claim": "Integration tests exercise real routes.",
+      "where_in_review": "What is working",
+      "verdict": "confirmed",
+      "evidence": "tests/integration_tests/ uses fastapi TestClient against `mealie.app.app` (e.g. test_route_permissions.py imports `from mealie.app import app`)."
+    },
+    {
+      "claim": "There are only about 85 `type: ignore` comments across the backend.",
+      "where_in_review": "What is working",
+      "verdict": "confirmed",
+      "evidence": "`grep -rn 'type: ignore' mealie --include=*.py | wc -l` = 88 (84 excluding alembic)."
+    }
+  ],
+  "summary": {
+    "confirmed": 64,
+    "partly": 6,
+    "wrong": 1,
+    "unverifiable": 0,
+    "total": 71
+  },
+  "worst_errors": [
+    "F3 says handle_exceptions is called from 16 try/except blocks (and the BEFORE snippet repeats '16 times'). Actual: 9 call sites, all in recipe_crud_routes.py. The mechanism described is accurate; the count is inflated by about 75%.",
+    "F2 presents 742b498c (GHSA ownership-on-delete) as a result of authorization being split across controller and service. The fix was confined to RecipeService.can_delete (it had delegated to can_update); it is a wrong-policy bug in one layer and does not support the finding. 14cfa574 does support it.",
+    "The headline verdict says 'most' security-relevant fix history comes from scoping/authorization/error-mapping conventions. By my classification of fix subjects it is roughly half; XSS, SSRF, path traversal, upload and auth-provider fixes are a comparable volume, and none trace to error mapping.",
+    "F1's '46 of 73 pass an explicit None' is numerically right, but placed after 'None means all tenants' it overstates exposure: only about 26 pass group_id=None; the rest keep the group filter and widen only household scope.",
+    "F4's '22 deferred in-function imports working around cycles' matches a grep count, but 3 are TYPE_CHECKING blocks and several are ordinary lazy imports in the permitted direction; only one is documented as a cycle workaround.",
+    "Smaller slips: tests/multitenant_tests is 7 files totalling 374 lines, not a single file; six (not five) single-recipe write handlers repeat the publish block; only one of five auth providers imports services (all import repos)."
+  ]
+}

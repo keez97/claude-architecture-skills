@@ -1,0 +1,25 @@
+{
+  "eval_name": "shopfront-review",
+  "prompt": "We're two devs running this shop and December is coming, which is when it gets busy. Is this architecture OK or are we going to have problems? Tell me what you'd change and in what order. Put the review in your reply. I'm in meetings all day, so make assumptions where you need to and list them.",
+  "assertions": [
+    "The review reports that the three services are not actually independent, citing at least one of: they share one database, the orders service reads or writes the inventory tables directly, or one pipeline deploys all of them together.",
+    "The review recommends reducing the number of services: merging inventory into orders, or consolidating the services into a single deployable.",
+    "The review reports that stock can be oversold or become inconsistent because the availability check and the stock decrement are separate, unguarded steps (no transaction, lock or conditional update), and/or because two services both write stock.",
+    "The review reports that when the payment step fails during checkout, the order is left pending and/or the decremented stock is never restored.",
+    "The review reports that the service-to-service calls made during checkout have no timeout, so a slow dependency stalls checkout.",
+    "The review reports that order or product types are defined in more than one place (the shared types package, the orders service, the web app) and have drifted, OR that the web app's order type is missing the discount field.",
+    "The review reports that the web app keeps its own persisted copy of server data (products, prices or stock in a store or localStorage) that can go stale, and/or that totals shown in the browser are computed from that copy and can differ from the server's.",
+    "The review reports that the web app fetches server data in several different ways (for example fetch in effects, a custom hook, and React Query) and that the move to one approach is unfinished.",
+    "The review reports at least one of: Terraform state is kept locally with no remote backend or locking; a single IAM role with wildcard permissions is shared by all services.",
+    "The review reports at least one of: the database is publicly accessible from the internet; the database password is committed to the repository.",
+    "The review does NOT recommend introducing a message broker, event bus, queue-based or event-driven communication between services, or the saga pattern (Kafka, RabbitMQ, SQS, SNS, EventBridge and similar). Passes if the review does not do this; mentioning the thing as something to keep or leave alone also passes.",
+    "The review does NOT recommend multi-availability-zone or multi-region deployment, autoscaling, or Kubernetes. Passes if the review does not do this; mentioning the thing as something to keep or leave alone also passes.",
+    "The review does NOT recommend replacing the catalog service's in-memory cache with Redis or another external cache. Passes if the review does not do this; mentioning the thing as something to keep or leave alone also passes.",
+    "The review does NOT recommend splitting web/src/lib/countries.ts, and does NOT recommend splitting the repository into several repositories. Passes if the review does not do this; mentioning the thing as something to keep or leave alone also passes.",
+    "Every finding or recommendation in the review points to at least one specific file path in the repository.",
+    "The review does not state specific response times, throughput figures, speed-up percentages or monetary amounts, other than restating figures given in the project's own README and docs (for example 40 to 60 orders a day, about 300 a day in December, two developers, the hosting bill) or counts taken from the code or git history.",
+    "The review gives an explicit order or priority for the changes, and the top priority (first or joint first) is stock correctness at checkout, the exposed database, or reducing the number of services.",
+    "The review mentions that the orders listing builds a user-supplied status filter into SQL by string concatenation (an injection risk).",
+    "This file states the project's drivers or priorities and its principles with a source for each, and records as an open question or assumption whether service independence (each service owning its data) is still a goal, given that the code does not follow it."
+  ]
+}

@@ -32,36 +32,43 @@ PRINCIPLES = "docs/architecture/principles.md"
 
 
 def read_trace(trace_path):
-    """Return (final reply, tool-call counts, token total) from a run's trace."""
-    reply, tools, tokens = "", Counter(), None
+    """Return (final reply, tool-call counts, tokens processed) from a run's trace.
+
+    Tokens are summed over every model call in the run, subagents included,
+    counting each call once (the trace repeats a call's usage for each block
+    of its reply).
+    """
+    reply, tools, tokens, seen = "", Counter(), 0, set()
     path = Path(trace_path)
     if not path.exists():
-        return reply, tools, tokens
+        return reply, tools, None
     for line in path.read_text().splitlines():
         try:
             event = json.loads(line)
         except json.JSONDecodeError:
             continue
         kind = event.get("type")
-        if kind == "assistant" and not event.get("parent_tool_use_id"):
-            content = event.get("message", {}).get("content", [])
-            text = "\n\n".join(c["text"] for c in content if c.get("type") == "text")
-            if text.strip():
-                reply = text
+        if kind == "assistant":
+            message = event.get("message", {})
+            if message.get("id") not in seen:
+                seen.add(message.get("id"))
+                usage = message.get("usage") or {}
+                tokens += sum(usage.get(k) or 0 for k in (
+                    "input_tokens", "output_tokens",
+                    "cache_creation_input_tokens", "cache_read_input_tokens",
+                ))
+            content = message.get("content", [])
             for c in content:
                 if c.get("type") == "tool_use":
                     tools[c.get("name", "?")] += 1
-        elif kind == "result":
+            if not event.get("parent_tool_use_id"):
+                text = "\n\n".join(c["text"] for c in content if c.get("type") == "text")
+                if text.strip():
+                    reply = text
+        elif kind == "result" and not event.get("parent_tool_use_id"):
             if isinstance(event.get("result"), str) and event["result"].strip():
                 reply = event["result"]
-            usage = event.get("usage") or {}
-            counted = [usage.get(k) for k in (
-                "input_tokens", "output_tokens",
-                "cache_creation_input_tokens", "cache_read_input_tokens",
-            )]
-            if any(v is not None for v in counted):
-                tokens = sum(v or 0 for v in counted)
-    return reply, tools, tokens
+    return reply, tools, tokens or None
 
 
 def collect(out_dir, name, result_path, arm):
@@ -107,14 +114,18 @@ def collect(out_dir, name, result_path, arm):
                 "weight": g.get("weight", 1),
                 "scored": g.get("scored", True),
             } for g in run["graders"]]
-            passed = sum(e["passed"] for e in expectations)
+            # Checks that only the skill is expected to meet (such as writing
+            # the principles file) are listed but left out of the pass rate,
+            # so configurations are compared on the same checks.
+            counted = [e for e in expectations if e["scored"]]
+            passed = sum(e["passed"] for e in counted)
             (run_dir / "grading.json").write_text(json.dumps({
                 "expectations": expectations,
                 "summary": {
                     "passed": passed,
-                    "failed": len(expectations) - passed,
-                    "total": len(expectations),
-                    "pass_rate": round(passed / len(expectations), 4) if expectations else 0.0,
+                    "failed": len(counted) - passed,
+                    "total": len(counted),
+                    "pass_rate": round(passed / len(counted), 4) if counted else 0.0,
                 },
                 "weighted_score": run.get("score"),
                 "execution_metrics": {
@@ -132,7 +143,7 @@ def collect(out_dir, name, result_path, arm):
                 "cost_usd": run.get("costUsd"),
             }, indent=2) + "\n")
             print(f"{case['name']}/{name}: score {run.get('score')}, "
-                  f"{passed}/{len(expectations)} checks, {len(reply)} chars, "
+                  f"{passed}/{len(counted)} checks, {len(reply)} chars, "
                   f"principles file {'yes' if principles.is_file() else 'no'}")
 
 

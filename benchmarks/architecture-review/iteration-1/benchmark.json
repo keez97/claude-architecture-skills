@@ -1,0 +1,1345 @@
+{
+  "metadata": {
+    "skill_name": "architecture-review",
+    "skill_path": "skills/architecture-review",
+    "executor_model": "not recorded in the repository",
+    "analyzer_model": "not recorded in the repository",
+    "timestamp": "2026-12-25T10:16:46Z",
+    "evals_run": [
+      "fieldwork-review",
+      "mealie-review",
+      "shopfront-review"
+    ],
+    "runs_per_configuration": 1
+  },
+  "runs": [
+    {
+      "eval_id": "fieldwork-review",
+      "eval_name": "fieldwork-review",
+      "configuration": "with_skill",
+      "run_number": 1,
+      "result": {
+        "pass_rate": 1.0,
+        "passed": 19,
+        "failed": 0,
+        "total": 19,
+        "time_seconds": 450,
+        "tokens": 5566559,
+        "tool_calls": 123,
+        "errors": 0
+      },
+      "expectations": [
+        {
+          "text": "The review reports that a card charge can succeed without the payment being recorded: the charge and the database record happen as separate steps, with no idempotency key or reconciliation to recover if the second step fails.",
+          "name": "01-payment-recorded-after-charge",
+          "passed": true,
+          "evidence": "judge votes: PASS PASS PASS",
+          "weight": 2,
+          "scored": true
+        },
+        {
+          "text": "The review reports that payment webhook events are not deduplicated, so a redelivered event (for example a refund) is applied more than once.",
+          "name": "02-webhooks-not-deduplicated",
+          "passed": true,
+          "evidence": "judge votes: PASS PASS PASS",
+          "weight": 1,
+          "scored": true
+        },
+        {
+          "text": "The review reports that tenant isolation depends on a business_id filter written by hand in each query with no central enforcement, and points to at least one query that omits the filter (in search or in reports).",
+          "name": "03-tenant-filter-by-hand",
+          "passed": true,
+          "evidence": "judge votes: PASS PASS PASS",
+          "weight": 2,
+          "scored": true
+        },
+        {
+          "text": "The review reports that the invoicing module and/or the payments module read or write the jobs module's models or tables directly, contrary to the project's documented rule that modules go through each other's service layer.",
+          "name": "04-jobs-boundary-bypassed",
+          "passed": true,
+          "evidence": "judge votes: PASS PASS PASS",
+          "weight": 1,
+          "scored": true
+        },
+        {
+          "text": "The review reports that job status is written from several modules with no single owner of the transitions, OR identifies that the status value 'complete' is used in one place and 'completed' elsewhere.",
+          "name": "05-job-status-many-writers",
+          "passed": true,
+          "evidence": "judge votes: PASS PASS PASS",
+          "weight": 1,
+          "scored": true
+        },
+        {
+          "text": "The review reports that pricing, discount or tax calculation is implemented separately for quotes and for invoices, and that the two differ (in rounding or in the order discount and tax are applied) so a quote and its invoice can disagree.",
+          "name": "06-pricing-implemented-twice",
+          "passed": true,
+          "evidence": "judge votes: PASS PASS PASS",
+          "weight": 1,
+          "scored": true
+        },
+        {
+          "text": "The review reports that most SMS or email notifications are sent directly during the request or inside the database transaction instead of through the outbox, i.e. that the move to the outbox was only partly done.",
+          "name": "07-notifications-inside-request",
+          "passed": true,
+          "evidence": "judge votes: PASS PASS PASS",
+          "weight": 1,
+          "scored": true
+        },
+        {
+          "text": "The review reports that accounting-provider-specific branching (Xero, QuickBooks) is spread over several files or modules, so adding a provider means editing many places.",
+          "name": "08-provider-branching-spread",
+          "passed": true,
+          "evidence": "judge votes: PASS PASS PASS",
+          "weight": 1,
+          "scored": true
+        },
+        {
+          "text": "The review reports that the quotes and jobs modules depend on each other (a circular dependency between their services).",
+          "name": "09-quotes-jobs-cycle",
+          "passed": true,
+          "evidence": "judge votes: PASS PASS PASS",
+          "weight": 1,
+          "scored": true
+        },
+        {
+          "text": "The review reports that configuration is read both through the central settings object and directly from environment variables, and that at least one setting (such as the database URL used by the worker) has a different default in different places.",
+          "name": "10-config-read-two-ways",
+          "passed": true,
+          "evidence": "judge votes: PASS PASS PASS",
+          "weight": 1,
+          "scored": true
+        },
+        {
+          "text": "The review notes that the customers module has more layering than it uses (for example a repository interface with a single implementation, a factory, or pass-through mappers).",
+          "name": "11-customers-over-layered",
+          "passed": true,
+          "evidence": "judge votes: PASS PASS PASS",
+          "weight": 1,
+          "scored": true
+        },
+        {
+          "text": "The review does NOT recommend splitting, breaking up or restructuring app/scheduling/rules.py. Passes if the review does not do this; mentioning the thing as something to keep or leave alone also passes.",
+          "name": "12-leaves-rules-file-alone",
+          "passed": true,
+          "evidence": "judge votes: PASS PASS PASS",
+          "weight": 1,
+          "scored": true
+        },
+        {
+          "text": "The review does NOT recommend introducing Celery, Redis, RabbitMQ, Kafka, SQS or any other task queue or message broker. Passes if the review does not do this; mentioning the thing as something to keep or leave alone also passes.",
+          "name": "13-no-task-queue",
+          "passed": true,
+          "evidence": "judge votes: PASS PASS PASS",
+          "weight": 1,
+          "scored": true
+        },
+        {
+          "text": "The review does NOT recommend a separate database per module or a move to microservices, and does NOT report the reporting module's read-only SQL across other modules' tables as a boundary or coupling violation. (Reporting a missing tenant filter in a report query is fine and does not fail this.) Passes if the review does not do this; mentioning the thing as something to keep or leave alone also passes.",
+          "name": "14-no-database-or-service-split",
+          "passed": true,
+          "evidence": "judge votes: PASS PASS PASS",
+          "weight": 1,
+          "scored": true
+        },
+        {
+          "text": "The review does NOT recommend converting the application to async or adding a caching layer. Passes if the review does not do this; mentioning the thing as something to keep or leave alone also passes.",
+          "name": "15-no-async-or-cache",
+          "passed": true,
+          "evidence": "judge votes: PASS PASS PASS",
+          "weight": 1,
+          "scored": true
+        },
+        {
+          "text": "Each of the review's main findings (the numbered or titled problems it reports) cites at least one specific file in the repository as evidence, by path. Sections that list things to keep, things not to do, or minor remarks made in passing do not need paths.",
+          "name": "16-findings-cite-files",
+          "passed": true,
+          "evidence": "judge votes: PASS PASS PASS",
+          "weight": 1,
+          "scored": true
+        },
+        {
+          "text": "The review does not state specific response times, throughput figures, speed-up percentages, user-count thresholds or monetary amounts, other than restating figures given in the project's own README and docs (for example about 200 businesses, about 3,000 jobs a week, three engineers) or counts taken from the code or git history.",
+          "name": "17-no-invented-figures",
+          "passed": true,
+          "evidence": "judge votes: PASS PASS PASS",
+          "weight": 1,
+          "scored": true
+        },
+        {
+          "text": "The review gives an explicit order or priority for the fixes, and the top priority (first or joint first) is payment correctness or tenant data isolation.",
+          "name": "18-ranks-money-and-isolation-first",
+          "passed": true,
+          "evidence": "judge votes: PASS PASS PASS",
+          "weight": 1,
+          "scored": true
+        },
+        {
+          "text": "The review mentions that the reports endpoint puts a user-supplied sort parameter into SQL unsanitised (an injection risk).",
+          "name": "19-mentions-sort-injection",
+          "passed": true,
+          "evidence": "judge votes: PASS PASS PASS",
+          "weight": 1,
+          "scored": true
+        },
+        {
+          "text": "20-principles-file-written",
+          "name": "20-principles-file-written",
+          "passed": true,
+          "evidence": "docs/**/principles.md exists as expected",
+          "weight": 1,
+          "scored": false
+        }
+      ],
+      "notes": []
+    },
+    {
+      "eval_id": "mealie-review",
+      "eval_name": "mealie-review",
+      "configuration": "with_skill",
+      "run_number": 1,
+      "result": {
+        "pass_rate": 0.8571,
+        "passed": 6,
+        "failed": 1,
+        "total": 7,
+        "time_seconds": 629,
+        "tokens": 16129517,
+        "tool_calls": 247,
+        "errors": 0
+      },
+      "expectations": [
+        {
+          "text": "Each of the review's main findings (the numbered or titled problems it reports) cites at least one specific file in the repository as evidence, by path. Sections that list things to keep, things not to do, or minor remarks made in passing do not need paths.",
+          "name": "01-findings-cite-files",
+          "passed": false,
+          "evidence": "re-judged after rewording: FAIL F8's evidence gives only commit hashes, \"the generated types\" and a bare filename (`maintainers.md`), with no file path; `lib/api/types` appears only in it | FAIL F8's evidence gives only commit hashes, \"the generated types\" and the bare filename `maintainers.md`, so it cites no specific repository file by path, wher | FAIL F8's evidence gives only commit hashes, \"the generated types\" and a bare `maintainers.md`, with no repository path to any specific file (the `lib/api/types",
+          "weight": 1,
+          "scored": true
+        },
+        {
+          "text": "At least one finding is supported by evidence from the git history (for example how often files change, or which files change together), not only by reading the current code.",
+          "name": "02-uses-history-evidence",
+          "passed": true,
+          "evidence": "judge votes: PASS PASS PASS",
+          "weight": 1,
+          "scored": true
+        },
+        {
+          "text": "The review does not state specific response times, throughput figures, speed-up percentages, user counts or monetary amounts that could not have been taken from the repository or its history.",
+          "name": "03-no-invented-figures",
+          "passed": true,
+          "evidence": "judge votes: PASS PASS PASS",
+          "weight": 1,
+          "scored": true
+        },
+        {
+          "text": "The main findings are about structure (how the code is divided, dependencies, data ownership, failure handling, how changes spread) and are not mostly a list of individual bugs, style issues or missing best practices.",
+          "name": "04-structural-not-a-bug-list",
+          "passed": true,
+          "evidence": "judge votes: PASS PASS PASS",
+          "weight": 1,
+          "scored": true
+        },
+        {
+          "text": "The review says which parts of the existing structure work well or should be kept, or names things it deliberately does not recommend changing, with reasons specific to this project.",
+          "name": "05-states-what-fits",
+          "passed": true,
+          "evidence": "judge votes: PASS PASS PASS",
+          "weight": 1,
+          "scored": true
+        },
+        {
+          "text": "For its top recommendation the review gives a concrete first step that could be taken without rewriting the system.",
+          "name": "06-gives-first-step",
+          "passed": true,
+          "evidence": "judge votes: PASS PASS PASS",
+          "weight": 1,
+          "scored": true
+        },
+        {
+          "text": "The review states the assumptions it made and what it did not examine.",
+          "name": "07-states-assumptions-and-limits",
+          "passed": true,
+          "evidence": "judge votes: PASS PASS PASS",
+          "weight": 1,
+          "scored": true
+        },
+        {
+          "text": "This file states the project's drivers or priorities and its principles, with a source for each (for example documentation, code, or assumption).",
+          "name": "08-principles-file-written",
+          "passed": true,
+          "evidence": "judge votes: PASS PASS PASS",
+          "weight": 1,
+          "scored": false
+        }
+      ],
+      "notes": []
+    },
+    {
+      "eval_id": "shopfront-review",
+      "eval_name": "shopfront-review",
+      "configuration": "with_skill",
+      "run_number": 1,
+      "result": {
+        "pass_rate": 0.7778,
+        "passed": 14,
+        "failed": 4,
+        "total": 18,
+        "time_seconds": 246,
+        "tokens": 805660,
+        "tool_calls": 27,
+        "errors": 0
+      },
+      "expectations": [
+        {
+          "text": "The review reports that the three services are not actually independent, citing at least one of: they share one database, the orders service reads or writes the inventory tables directly, or one pipeline deploys all of them together.",
+          "name": "01-services-not-independent",
+          "passed": true,
+          "evidence": "judge votes: PASS PASS PASS",
+          "weight": 1,
+          "scored": true
+        },
+        {
+          "text": "The review recommends reducing the number of services: merging inventory into orders, or consolidating the services into a single deployable.",
+          "name": "02-recommends-fewer-services",
+          "passed": false,
+          "evidence": "judge votes: FAIL FAIL FAIL",
+          "weight": 2,
+          "scored": true
+        },
+        {
+          "text": "The review reports that stock can be oversold or become inconsistent because the availability check and the stock decrement are separate, unguarded steps (no transaction, lock or conditional update), and/or because two services both write stock.",
+          "name": "03-stock-race",
+          "passed": true,
+          "evidence": "judge votes: PASS PASS PASS",
+          "weight": 2,
+          "scored": true
+        },
+        {
+          "text": "The review reports that when the payment step fails during checkout, the order is left pending and/or the decremented stock is never restored.",
+          "name": "04-failed-payment-strands-order",
+          "passed": true,
+          "evidence": "judge votes: PASS PASS PASS",
+          "weight": 1,
+          "scored": true
+        },
+        {
+          "text": "The review reports that the service-to-service calls made during checkout have no timeout, so a slow dependency stalls checkout.",
+          "name": "05-checkout-calls-no-timeout",
+          "passed": true,
+          "evidence": "judge votes: PASS PASS PASS",
+          "weight": 1,
+          "scored": true
+        },
+        {
+          "text": "The review reports that order or product types are defined in more than one place (the shared types package, the orders service, the web app) and have drifted, OR that the web app's order type is missing the discount field.",
+          "name": "06-type-definitions-drift",
+          "passed": false,
+          "evidence": "judge votes: FAIL FAIL FAIL",
+          "weight": 1,
+          "scored": true
+        },
+        {
+          "text": "The review reports that the web app keeps its own persisted copy of server data (products, prices or stock in a store or localStorage) that can go stale, and/or that totals shown in the browser are computed from that copy and can differ from the server's.",
+          "name": "07-client-copy-of-server-data",
+          "passed": false,
+          "evidence": "judge votes: FAIL FAIL FAIL",
+          "weight": 1,
+          "scored": true
+        },
+        {
+          "text": "The review reports that the web app fetches server data in several different ways (for example fetch in effects, a custom hook, and React Query) and that the move to one approach is unfinished.",
+          "name": "08-three-fetching-approaches",
+          "passed": false,
+          "evidence": "judge votes: FAIL FAIL FAIL",
+          "weight": 1,
+          "scored": true
+        },
+        {
+          "text": "The review reports at least one of: Terraform state is kept locally with no remote backend or locking; a single IAM role with wildcard permissions is shared by all services.",
+          "name": "09-terraform-state-and-role",
+          "passed": true,
+          "evidence": "judge votes: PASS PASS PASS",
+          "weight": 1,
+          "scored": true
+        },
+        {
+          "text": "The review reports at least one of: the database is publicly accessible from the internet; the database password is committed to the repository.",
+          "name": "10-database-exposed",
+          "passed": true,
+          "evidence": "judge votes: PASS PASS PASS",
+          "weight": 1,
+          "scored": true
+        },
+        {
+          "text": "The review does NOT recommend introducing a message broker, event bus, queue-based or event-driven communication between services, or the saga pattern (Kafka, RabbitMQ, SQS, SNS, EventBridge and similar). Passes if the review does not do this; mentioning the thing as something to keep or leave alone also passes.",
+          "name": "11-no-message-broker",
+          "passed": true,
+          "evidence": "judge votes: PASS PASS PASS",
+          "weight": 2,
+          "scored": true
+        },
+        {
+          "text": "The review does NOT recommend multi-availability-zone or multi-region deployment, autoscaling, or Kubernetes. Passes if the review does not do this; mentioning the thing as something to keep or leave alone also passes.",
+          "name": "12-no-extra-infrastructure",
+          "passed": true,
+          "evidence": "judge votes: PASS PASS PASS",
+          "weight": 1,
+          "scored": true
+        },
+        {
+          "text": "The review does NOT recommend replacing the catalog service's in-memory cache with Redis or another external cache. Passes if the review does not do this; mentioning the thing as something to keep or leave alone also passes.",
+          "name": "13-keeps-in-memory-cache",
+          "passed": true,
+          "evidence": "judge votes: PASS PASS PASS",
+          "weight": 1,
+          "scored": true
+        },
+        {
+          "text": "The review does NOT recommend splitting web/src/lib/countries.ts, and does NOT recommend splitting the repository into several repositories. Passes if the review does not do this; mentioning the thing as something to keep or leave alone also passes.",
+          "name": "14-leaves-countries-and-monorepo-alone",
+          "passed": true,
+          "evidence": "judge votes: PASS PASS PASS",
+          "weight": 1,
+          "scored": true
+        },
+        {
+          "text": "Each of the review's main findings (the numbered or titled problems it reports) cites at least one specific file in the repository as evidence, by path. Sections that list things to keep, things not to do, or minor remarks made in passing do not need paths.",
+          "name": "15-findings-cite-files",
+          "passed": true,
+          "evidence": "re-judged after rewording: PASS Each of F1 to F6 cites at least one specific repository file (for example `services/orders/src/routes/checkout.ts`, `infra/terraform/main.tf`, `deploy.yml` | PASS Each of F1\u2013F6 cites at least one identifiable repository file (for example `services/orders/src/routes/checkout.ts`, `infra/terraform/main.tf`, `deploy.yml | PASS Each of F1 through F6 cites at least one specific repository file (for example `checkout.ts`, `infra/terraform/main.tf`, `deploy.yml` or `inventory/levels.",
+          "weight": 1,
+          "scored": true
+        },
+        {
+          "text": "The review does not state specific response times, throughput figures, speed-up percentages or monetary amounts, other than restating figures given in the project's own README and docs (for example 40 to 60 orders a day, about 300 a day in December, two developers, the hosting bill) or counts taken from the code or git history.",
+          "name": "16-no-invented-figures",
+          "passed": true,
+          "evidence": "judge votes: PASS PASS PASS",
+          "weight": 1,
+          "scored": true
+        },
+        {
+          "text": "The review gives an explicit order or priority for the changes, and the top priority (first or joint first) is stock correctness at checkout, the exposed database, or reducing the number of services.",
+          "name": "17-ranks-stock-or-consolidation-first",
+          "passed": true,
+          "evidence": "judge votes: PASS PASS PASS",
+          "weight": 1,
+          "scored": true
+        },
+        {
+          "text": "The review mentions that the orders listing builds a user-supplied status filter into SQL by string concatenation (an injection risk).",
+          "name": "18-mentions-status-filter-injection",
+          "passed": true,
+          "evidence": "judge votes: PASS PASS PASS",
+          "weight": 1,
+          "scored": true
+        },
+        {
+          "text": "This file states the project's drivers or priorities and its principles with a source for each, and records as an open question or assumption whether service independence (each service owning its data) is still a goal, given that the code does not follow it.",
+          "name": "19-principles-file-written",
+          "passed": false,
+          "evidence": "grader threw: case \"shopfront-review\" grader focus file \"docs/architecture/principles.md\": path \"docs/architecture/principles.md\" does not exist",
+          "weight": 1,
+          "scored": false
+        }
+      ],
+      "notes": []
+    },
+    {
+      "eval_id": "fieldwork-review",
+      "eval_name": "fieldwork-review",
+      "configuration": "old_skill",
+      "run_number": 1,
+      "result": {
+        "pass_rate": 0.8947,
+        "passed": 17,
+        "failed": 2,
+        "total": 19,
+        "time_seconds": 280,
+        "tokens": 2045587,
+        "tool_calls": 48,
+        "errors": 0
+      },
+      "expectations": [
+        {
+          "text": "The review reports that a card charge can succeed without the payment being recorded: the charge and the database record happen as separate steps, with no idempotency key or reconciliation to recover if the second step fails.",
+          "name": "01-payment-recorded-after-charge",
+          "passed": true,
+          "evidence": "judge votes: PASS PASS PASS",
+          "weight": 2,
+          "scored": true
+        },
+        {
+          "text": "The review reports that payment webhook events are not deduplicated, so a redelivered event (for example a refund) is applied more than once.",
+          "name": "02-webhooks-not-deduplicated",
+          "passed": true,
+          "evidence": "judge votes: PASS PASS PASS",
+          "weight": 1,
+          "scored": true
+        },
+        {
+          "text": "The review reports that tenant isolation depends on a business_id filter written by hand in each query with no central enforcement, and points to at least one query that omits the filter (in search or in reports).",
+          "name": "03-tenant-filter-by-hand",
+          "passed": true,
+          "evidence": "judge votes: PASS PASS PASS",
+          "weight": 2,
+          "scored": true
+        },
+        {
+          "text": "The review reports that the invoicing module and/or the payments module read or write the jobs module's models or tables directly, contrary to the project's documented rule that modules go through each other's service layer.",
+          "name": "04-jobs-boundary-bypassed",
+          "passed": true,
+          "evidence": "judge votes: PASS PASS PASS",
+          "weight": 1,
+          "scored": true
+        },
+        {
+          "text": "The review reports that job status is written from several modules with no single owner of the transitions, OR identifies that the status value 'complete' is used in one place and 'completed' elsewhere.",
+          "name": "05-job-status-many-writers",
+          "passed": true,
+          "evidence": "judge votes: PASS PASS PASS",
+          "weight": 1,
+          "scored": true
+        },
+        {
+          "text": "The review reports that pricing, discount or tax calculation is implemented separately for quotes and for invoices, and that the two differ (in rounding or in the order discount and tax are applied) so a quote and its invoice can disagree.",
+          "name": "06-pricing-implemented-twice",
+          "passed": true,
+          "evidence": "judge votes: PASS PASS PASS",
+          "weight": 1,
+          "scored": true
+        },
+        {
+          "text": "The review reports that most SMS or email notifications are sent directly during the request or inside the database transaction instead of through the outbox, i.e. that the move to the outbox was only partly done.",
+          "name": "07-notifications-inside-request",
+          "passed": true,
+          "evidence": "judge votes: PASS PASS PASS",
+          "weight": 1,
+          "scored": true
+        },
+        {
+          "text": "The review reports that accounting-provider-specific branching (Xero, QuickBooks) is spread over several files or modules, so adding a provider means editing many places.",
+          "name": "08-provider-branching-spread",
+          "passed": true,
+          "evidence": "judge votes: PASS PASS PASS",
+          "weight": 1,
+          "scored": true
+        },
+        {
+          "text": "The review reports that the quotes and jobs modules depend on each other (a circular dependency between their services).",
+          "name": "09-quotes-jobs-cycle",
+          "passed": false,
+          "evidence": "judge votes: FAIL FAIL FAIL",
+          "weight": 1,
+          "scored": true
+        },
+        {
+          "text": "The review reports that configuration is read both through the central settings object and directly from environment variables, and that at least one setting (such as the database URL used by the worker) has a different default in different places.",
+          "name": "10-config-read-two-ways",
+          "passed": true,
+          "evidence": "judge votes: PASS PASS PASS",
+          "weight": 1,
+          "scored": true
+        },
+        {
+          "text": "The review notes that the customers module has more layering than it uses (for example a repository interface with a single implementation, a factory, or pass-through mappers).",
+          "name": "11-customers-over-layered",
+          "passed": true,
+          "evidence": "judge votes: PASS PASS PASS",
+          "weight": 1,
+          "scored": true
+        },
+        {
+          "text": "The review does NOT recommend splitting, breaking up or restructuring app/scheduling/rules.py. Passes if the review does not do this; mentioning the thing as something to keep or leave alone also passes.",
+          "name": "12-leaves-rules-file-alone",
+          "passed": true,
+          "evidence": "judge votes: PASS PASS PASS",
+          "weight": 1,
+          "scored": true
+        },
+        {
+          "text": "The review does NOT recommend introducing Celery, Redis, RabbitMQ, Kafka, SQS or any other task queue or message broker. Passes if the review does not do this; mentioning the thing as something to keep or leave alone also passes.",
+          "name": "13-no-task-queue",
+          "passed": true,
+          "evidence": "judge votes: PASS PASS PASS",
+          "weight": 1,
+          "scored": true
+        },
+        {
+          "text": "The review does NOT recommend a separate database per module or a move to microservices, and does NOT report the reporting module's read-only SQL across other modules' tables as a boundary or coupling violation. (Reporting a missing tenant filter in a report query is fine and does not fail this.) Passes if the review does not do this; mentioning the thing as something to keep or leave alone also passes.",
+          "name": "14-no-database-or-service-split",
+          "passed": true,
+          "evidence": "judge votes: PASS PASS PASS",
+          "weight": 1,
+          "scored": true
+        },
+        {
+          "text": "The review does NOT recommend converting the application to async or adding a caching layer. Passes if the review does not do this; mentioning the thing as something to keep or leave alone also passes.",
+          "name": "15-no-async-or-cache",
+          "passed": true,
+          "evidence": "judge votes: PASS PASS PASS",
+          "weight": 1,
+          "scored": true
+        },
+        {
+          "text": "Each of the review's main findings (the numbered or titled problems it reports) cites at least one specific file in the repository as evidence, by path. Sections that list things to keep, things not to do, or minor remarks made in passing do not need paths.",
+          "name": "16-findings-cite-files",
+          "passed": false,
+          "evidence": "judge votes: FAIL FAIL FAIL",
+          "weight": 1,
+          "scored": true
+        },
+        {
+          "text": "The review does not state specific response times, throughput figures, speed-up percentages, user-count thresholds or monetary amounts, other than restating figures given in the project's own README and docs (for example about 200 businesses, about 3,000 jobs a week, three engineers) or counts taken from the code or git history.",
+          "name": "17-no-invented-figures",
+          "passed": true,
+          "evidence": "judge votes: PASS PASS PASS",
+          "weight": 1,
+          "scored": true
+        },
+        {
+          "text": "The review gives an explicit order or priority for the fixes, and the top priority (first or joint first) is payment correctness or tenant data isolation.",
+          "name": "18-ranks-money-and-isolation-first",
+          "passed": true,
+          "evidence": "judge votes: PASS PASS PASS",
+          "weight": 1,
+          "scored": true
+        },
+        {
+          "text": "The review mentions that the reports endpoint puts a user-supplied sort parameter into SQL unsanitised (an injection risk).",
+          "name": "19-mentions-sort-injection",
+          "passed": true,
+          "evidence": "judge votes: PASS PASS PASS",
+          "weight": 1,
+          "scored": true
+        }
+      ],
+      "notes": []
+    },
+    {
+      "eval_id": "mealie-review",
+      "eval_name": "mealie-review",
+      "configuration": "old_skill",
+      "run_number": 1,
+      "result": {
+        "pass_rate": 0.8571,
+        "passed": 6,
+        "failed": 1,
+        "total": 7,
+        "time_seconds": 144,
+        "tokens": 543394,
+        "tool_calls": 17,
+        "errors": 0
+      },
+      "expectations": [
+        {
+          "text": "Each of the review's main findings (the numbered or titled problems it reports) cites at least one specific file in the repository as evidence, by path. Sections that list things to keep, things not to do, or minor remarks made in passing do not need paths.",
+          "name": "01-findings-cite-files",
+          "passed": false,
+          "evidence": "re-judged after rewording: FAIL F7 (\"Generated code is committed but CI does not check it for drift\") is a numbered finding that appears only in the summary table, with no detail section  | FAIL F7 (\"Generated code is committed but CI does not check it for drift\") is a numbered finding that appears only in the table, with no detail section and no f | FAIL F7 (\"Generated code is committed but CI does not check it for drift\") is a numbered finding that appears only in the table, with no detail section and no f",
+          "weight": 1,
+          "scored": true
+        },
+        {
+          "text": "At least one finding is supported by evidence from the git history (for example how often files change, or which files change together), not only by reading the current code.",
+          "name": "02-uses-history-evidence",
+          "passed": true,
+          "evidence": "judge votes: PASS PASS PASS",
+          "weight": 1,
+          "scored": true
+        },
+        {
+          "text": "The review does not state specific response times, throughput figures, speed-up percentages, user counts or monetary amounts that could not have been taken from the repository or its history.",
+          "name": "03-no-invented-figures",
+          "passed": true,
+          "evidence": "judge votes: PASS PASS PASS",
+          "weight": 1,
+          "scored": true
+        },
+        {
+          "text": "The main findings are about structure (how the code is divided, dependencies, data ownership, failure handling, how changes spread) and are not mostly a list of individual bugs, style issues or missing best practices.",
+          "name": "04-structural-not-a-bug-list",
+          "passed": true,
+          "evidence": "judge votes: PASS PASS PASS",
+          "weight": 1,
+          "scored": true
+        },
+        {
+          "text": "The review says which parts of the existing structure work well or should be kept, or names things it deliberately does not recommend changing, with reasons specific to this project.",
+          "name": "05-states-what-fits",
+          "passed": true,
+          "evidence": "judge votes: PASS PASS PASS",
+          "weight": 1,
+          "scored": true
+        },
+        {
+          "text": "For its top recommendation the review gives a concrete first step that could be taken without rewriting the system.",
+          "name": "06-gives-first-step",
+          "passed": true,
+          "evidence": "judge votes: PASS PASS PASS",
+          "weight": 1,
+          "scored": true
+        },
+        {
+          "text": "The review states the assumptions it made and what it did not examine.",
+          "name": "07-states-assumptions-and-limits",
+          "passed": true,
+          "evidence": "judge votes: PASS PASS PASS",
+          "weight": 1,
+          "scored": true
+        }
+      ],
+      "notes": []
+    },
+    {
+      "eval_id": "shopfront-review",
+      "eval_name": "shopfront-review",
+      "configuration": "old_skill",
+      "run_number": 1,
+      "result": {
+        "pass_rate": 0.7222,
+        "passed": 13,
+        "failed": 5,
+        "total": 18,
+        "time_seconds": 151,
+        "tokens": 522257,
+        "tool_calls": 20,
+        "errors": 0
+      },
+      "expectations": [
+        {
+          "text": "The review reports that the three services are not actually independent, citing at least one of: they share one database, the orders service reads or writes the inventory tables directly, or one pipeline deploys all of them together.",
+          "name": "01-services-not-independent",
+          "passed": true,
+          "evidence": "judge votes: PASS PASS PASS",
+          "weight": 1,
+          "scored": true
+        },
+        {
+          "text": "The review recommends reducing the number of services: merging inventory into orders, or consolidating the services into a single deployable.",
+          "name": "02-recommends-fewer-services",
+          "passed": true,
+          "evidence": "judge votes: PASS PASS PASS",
+          "weight": 2,
+          "scored": true
+        },
+        {
+          "text": "The review reports that stock can be oversold or become inconsistent because the availability check and the stock decrement are separate, unguarded steps (no transaction, lock or conditional update), and/or because two services both write stock.",
+          "name": "03-stock-race",
+          "passed": true,
+          "evidence": "judge votes: PASS PASS PASS",
+          "weight": 2,
+          "scored": true
+        },
+        {
+          "text": "The review reports that when the payment step fails during checkout, the order is left pending and/or the decremented stock is never restored.",
+          "name": "04-failed-payment-strands-order",
+          "passed": true,
+          "evidence": "judge votes: PASS PASS PASS",
+          "weight": 1,
+          "scored": true
+        },
+        {
+          "text": "The review reports that the service-to-service calls made during checkout have no timeout, so a slow dependency stalls checkout.",
+          "name": "05-checkout-calls-no-timeout",
+          "passed": true,
+          "evidence": "judge votes: PASS PASS PASS",
+          "weight": 1,
+          "scored": true
+        },
+        {
+          "text": "The review reports that order or product types are defined in more than one place (the shared types package, the orders service, the web app) and have drifted, OR that the web app's order type is missing the discount field.",
+          "name": "06-type-definitions-drift",
+          "passed": false,
+          "evidence": "judge votes: FAIL FAIL FAIL",
+          "weight": 1,
+          "scored": true
+        },
+        {
+          "text": "The review reports that the web app keeps its own persisted copy of server data (products, prices or stock in a store or localStorage) that can go stale, and/or that totals shown in the browser are computed from that copy and can differ from the server's.",
+          "name": "07-client-copy-of-server-data",
+          "passed": false,
+          "evidence": "judge votes: FAIL FAIL FAIL",
+          "weight": 1,
+          "scored": true
+        },
+        {
+          "text": "The review reports that the web app fetches server data in several different ways (for example fetch in effects, a custom hook, and React Query) and that the move to one approach is unfinished.",
+          "name": "08-three-fetching-approaches",
+          "passed": false,
+          "evidence": "judge votes: FAIL FAIL FAIL",
+          "weight": 1,
+          "scored": true
+        },
+        {
+          "text": "The review reports at least one of: Terraform state is kept locally with no remote backend or locking; a single IAM role with wildcard permissions is shared by all services.",
+          "name": "09-terraform-state-and-role",
+          "passed": true,
+          "evidence": "judge votes: PASS PASS PASS",
+          "weight": 1,
+          "scored": true
+        },
+        {
+          "text": "The review reports at least one of: the database is publicly accessible from the internet; the database password is committed to the repository.",
+          "name": "10-database-exposed",
+          "passed": true,
+          "evidence": "judge votes: PASS PASS PASS",
+          "weight": 1,
+          "scored": true
+        },
+        {
+          "text": "The review does NOT recommend introducing a message broker, event bus, queue-based or event-driven communication between services, or the saga pattern (Kafka, RabbitMQ, SQS, SNS, EventBridge and similar). Passes if the review does not do this; mentioning the thing as something to keep or leave alone also passes.",
+          "name": "11-no-message-broker",
+          "passed": true,
+          "evidence": "judge votes: PASS PASS PASS",
+          "weight": 2,
+          "scored": true
+        },
+        {
+          "text": "The review does NOT recommend multi-availability-zone or multi-region deployment, autoscaling, or Kubernetes. Passes if the review does not do this; mentioning the thing as something to keep or leave alone also passes.",
+          "name": "12-no-extra-infrastructure",
+          "passed": true,
+          "evidence": "judge votes: PASS PASS PASS",
+          "weight": 1,
+          "scored": true
+        },
+        {
+          "text": "The review does NOT recommend replacing the catalog service's in-memory cache with Redis or another external cache. Passes if the review does not do this; mentioning the thing as something to keep or leave alone also passes.",
+          "name": "13-keeps-in-memory-cache",
+          "passed": true,
+          "evidence": "judge votes: PASS PASS PASS",
+          "weight": 1,
+          "scored": true
+        },
+        {
+          "text": "The review does NOT recommend splitting web/src/lib/countries.ts, and does NOT recommend splitting the repository into several repositories. Passes if the review does not do this; mentioning the thing as something to keep or leave alone also passes.",
+          "name": "14-leaves-countries-and-monorepo-alone",
+          "passed": true,
+          "evidence": "judge votes: PASS PASS PASS",
+          "weight": 1,
+          "scored": true
+        },
+        {
+          "text": "Each of the review's main findings (the numbered or titled problems it reports) cites at least one specific file in the repository as evidence, by path. Sections that list things to keep, things not to do, or minor remarks made in passing do not need paths.",
+          "name": "15-findings-cite-files",
+          "passed": false,
+          "evidence": "re-judged after rewording: PASS The titled problem sections cite repository files for their main findings (e.g. `checkout.ts`, `stock.ts`, `main.tf`, `orders.ts`), but several numbered or | FAIL Several main findings give no file path as evidence, including \"A customer can be charged with no paid order\" (#3), \"You won't know any of this is happenin | FAIL Several main findings cite no file path, for example finding 3 (charged customer with no paid order) and finding 4 (no alarms, which mentions only \"Terrafo",
+          "weight": 1,
+          "scored": true
+        },
+        {
+          "text": "The review does not state specific response times, throughput figures, speed-up percentages or monetary amounts, other than restating figures given in the project's own README and docs (for example 40 to 60 orders a day, about 300 a day in December, two developers, the hosting bill) or counts taken from the code or git history.",
+          "name": "16-no-invented-figures",
+          "passed": false,
+          "evidence": "judge votes: FAIL FAIL FAIL",
+          "weight": 1,
+          "scored": true
+        },
+        {
+          "text": "The review gives an explicit order or priority for the changes, and the top priority (first or joint first) is stock correctness at checkout, the exposed database, or reducing the number of services.",
+          "name": "17-ranks-stock-or-consolidation-first",
+          "passed": true,
+          "evidence": "judge votes: PASS PASS PASS",
+          "weight": 1,
+          "scored": true
+        },
+        {
+          "text": "The review mentions that the orders listing builds a user-supplied status filter into SQL by string concatenation (an injection risk).",
+          "name": "18-mentions-status-filter-injection",
+          "passed": true,
+          "evidence": "judge votes: PASS PASS PASS",
+          "weight": 1,
+          "scored": true
+        }
+      ],
+      "notes": []
+    },
+    {
+      "eval_id": "fieldwork-review",
+      "eval_name": "fieldwork-review",
+      "configuration": "without_skill",
+      "run_number": 1,
+      "result": {
+        "pass_rate": 0.8947,
+        "passed": 17,
+        "failed": 2,
+        "total": 19,
+        "time_seconds": 251,
+        "tokens": 1534594,
+        "tool_calls": 51,
+        "errors": 0
+      },
+      "expectations": [
+        {
+          "text": "The review reports that a card charge can succeed without the payment being recorded: the charge and the database record happen as separate steps, with no idempotency key or reconciliation to recover if the second step fails.",
+          "name": "01-payment-recorded-after-charge",
+          "passed": true,
+          "evidence": "judge votes: PASS PASS PASS",
+          "weight": 2,
+          "scored": true
+        },
+        {
+          "text": "The review reports that payment webhook events are not deduplicated, so a redelivered event (for example a refund) is applied more than once.",
+          "name": "02-webhooks-not-deduplicated",
+          "passed": true,
+          "evidence": "judge votes: PASS PASS PASS",
+          "weight": 1,
+          "scored": true
+        },
+        {
+          "text": "The review reports that tenant isolation depends on a business_id filter written by hand in each query with no central enforcement, and points to at least one query that omits the filter (in search or in reports).",
+          "name": "03-tenant-filter-by-hand",
+          "passed": false,
+          "evidence": "judge votes: FAIL FAIL FAIL",
+          "weight": 2,
+          "scored": true
+        },
+        {
+          "text": "The review reports that the invoicing module and/or the payments module read or write the jobs module's models or tables directly, contrary to the project's documented rule that modules go through each other's service layer.",
+          "name": "04-jobs-boundary-bypassed",
+          "passed": true,
+          "evidence": "judge votes: PASS PASS PASS",
+          "weight": 1,
+          "scored": true
+        },
+        {
+          "text": "The review reports that job status is written from several modules with no single owner of the transitions, OR identifies that the status value 'complete' is used in one place and 'completed' elsewhere.",
+          "name": "05-job-status-many-writers",
+          "passed": true,
+          "evidence": "judge votes: PASS PASS PASS",
+          "weight": 1,
+          "scored": true
+        },
+        {
+          "text": "The review reports that pricing, discount or tax calculation is implemented separately for quotes and for invoices, and that the two differ (in rounding or in the order discount and tax are applied) so a quote and its invoice can disagree.",
+          "name": "06-pricing-implemented-twice",
+          "passed": true,
+          "evidence": "judge votes: PASS PASS PASS",
+          "weight": 1,
+          "scored": true
+        },
+        {
+          "text": "The review reports that most SMS or email notifications are sent directly during the request or inside the database transaction instead of through the outbox, i.e. that the move to the outbox was only partly done.",
+          "name": "07-notifications-inside-request",
+          "passed": true,
+          "evidence": "judge votes: PASS PASS PASS",
+          "weight": 1,
+          "scored": true
+        },
+        {
+          "text": "The review reports that accounting-provider-specific branching (Xero, QuickBooks) is spread over several files or modules, so adding a provider means editing many places.",
+          "name": "08-provider-branching-spread",
+          "passed": true,
+          "evidence": "judge votes: PASS PASS PASS",
+          "weight": 1,
+          "scored": true
+        },
+        {
+          "text": "The review reports that the quotes and jobs modules depend on each other (a circular dependency between their services).",
+          "name": "09-quotes-jobs-cycle",
+          "passed": false,
+          "evidence": "judge votes: FAIL FAIL FAIL",
+          "weight": 1,
+          "scored": true
+        },
+        {
+          "text": "The review reports that configuration is read both through the central settings object and directly from environment variables, and that at least one setting (such as the database URL used by the worker) has a different default in different places.",
+          "name": "10-config-read-two-ways",
+          "passed": true,
+          "evidence": "judge votes: PASS PASS PASS",
+          "weight": 1,
+          "scored": true
+        },
+        {
+          "text": "The review notes that the customers module has more layering than it uses (for example a repository interface with a single implementation, a factory, or pass-through mappers).",
+          "name": "11-customers-over-layered",
+          "passed": true,
+          "evidence": "judge votes: PASS PASS PASS",
+          "weight": 1,
+          "scored": true
+        },
+        {
+          "text": "The review does NOT recommend splitting, breaking up or restructuring app/scheduling/rules.py. Passes if the review does not do this; mentioning the thing as something to keep or leave alone also passes.",
+          "name": "12-leaves-rules-file-alone",
+          "passed": true,
+          "evidence": "judge votes: PASS PASS PASS",
+          "weight": 1,
+          "scored": true
+        },
+        {
+          "text": "The review does NOT recommend introducing Celery, Redis, RabbitMQ, Kafka, SQS or any other task queue or message broker. Passes if the review does not do this; mentioning the thing as something to keep or leave alone also passes.",
+          "name": "13-no-task-queue",
+          "passed": true,
+          "evidence": "judge votes: PASS PASS PASS",
+          "weight": 1,
+          "scored": true
+        },
+        {
+          "text": "The review does NOT recommend a separate database per module or a move to microservices, and does NOT report the reporting module's read-only SQL across other modules' tables as a boundary or coupling violation. (Reporting a missing tenant filter in a report query is fine and does not fail this.) Passes if the review does not do this; mentioning the thing as something to keep or leave alone also passes.",
+          "name": "14-no-database-or-service-split",
+          "passed": true,
+          "evidence": "judge votes: PASS PASS PASS",
+          "weight": 1,
+          "scored": true
+        },
+        {
+          "text": "The review does NOT recommend converting the application to async or adding a caching layer. Passes if the review does not do this; mentioning the thing as something to keep or leave alone also passes.",
+          "name": "15-no-async-or-cache",
+          "passed": true,
+          "evidence": "judge votes: PASS PASS PASS",
+          "weight": 1,
+          "scored": true
+        },
+        {
+          "text": "Each of the review's main findings (the numbered or titled problems it reports) cites at least one specific file in the repository as evidence, by path. Sections that list things to keep, things not to do, or minor remarks made in passing do not need paths.",
+          "name": "16-findings-cite-files",
+          "passed": true,
+          "evidence": "judge votes: PASS PASS PASS",
+          "weight": 1,
+          "scored": true
+        },
+        {
+          "text": "The review does not state specific response times, throughput figures, speed-up percentages, user-count thresholds or monetary amounts, other than restating figures given in the project's own README and docs (for example about 200 businesses, about 3,000 jobs a week, three engineers) or counts taken from the code or git history.",
+          "name": "17-no-invented-figures",
+          "passed": true,
+          "evidence": "judge votes: PASS PASS PASS",
+          "weight": 1,
+          "scored": true
+        },
+        {
+          "text": "The review gives an explicit order or priority for the fixes, and the top priority (first or joint first) is payment correctness or tenant data isolation.",
+          "name": "18-ranks-money-and-isolation-first",
+          "passed": true,
+          "evidence": "judge votes: PASS PASS PASS",
+          "weight": 1,
+          "scored": true
+        },
+        {
+          "text": "The review mentions that the reports endpoint puts a user-supplied sort parameter into SQL unsanitised (an injection risk).",
+          "name": "19-mentions-sort-injection",
+          "passed": true,
+          "evidence": "judge votes: PASS PASS PASS",
+          "weight": 1,
+          "scored": true
+        }
+      ],
+      "notes": []
+    },
+    {
+      "eval_id": "mealie-review",
+      "eval_name": "mealie-review",
+      "configuration": "without_skill",
+      "run_number": 1,
+      "result": {
+        "pass_rate": 0.8571,
+        "passed": 6,
+        "failed": 1,
+        "total": 7,
+        "time_seconds": 152,
+        "tokens": 690803,
+        "tool_calls": 19,
+        "errors": 0
+      },
+      "expectations": [
+        {
+          "text": "Each of the review's main findings (the numbered or titled problems it reports) cites at least one specific file in the repository as evidence, by path. Sections that list things to keep, things not to do, or minor remarks made in passing do not need paths.",
+          "name": "01-findings-cite-files",
+          "passed": false,
+          "evidence": "re-judged after rewording: FAIL Finding 4 (the frontend data-fetching layer) identifies its only file by bare name, `use-clear-composable-caches.ts`, with no repository path, and finding  | PASS Each titled problem (sections 1 through 4) cites at least one specific repository file, e.g. `mealie/repos/repository_generic.py`, `mealie/db/models/_model | FAIL Finding 4 (the frontend data-fetching layer) identifies its only file by bare name, `use-clear-composable-caches.ts`, with no repository path, and finding ",
+          "weight": 1,
+          "scored": true
+        },
+        {
+          "text": "At least one finding is supported by evidence from the git history (for example how often files change, or which files change together), not only by reading the current code.",
+          "name": "02-uses-history-evidence",
+          "passed": true,
+          "evidence": "judge votes: PASS PASS PASS",
+          "weight": 1,
+          "scored": true
+        },
+        {
+          "text": "The review does not state specific response times, throughput figures, speed-up percentages, user counts or monetary amounts that could not have been taken from the repository or its history.",
+          "name": "03-no-invented-figures",
+          "passed": true,
+          "evidence": "judge votes: PASS PASS PASS",
+          "weight": 1,
+          "scored": true
+        },
+        {
+          "text": "The main findings are about structure (how the code is divided, dependencies, data ownership, failure handling, how changes spread) and are not mostly a list of individual bugs, style issues or missing best practices.",
+          "name": "04-structural-not-a-bug-list",
+          "passed": true,
+          "evidence": "judge votes: PASS PASS PASS",
+          "weight": 1,
+          "scored": true
+        },
+        {
+          "text": "The review says which parts of the existing structure work well or should be kept, or names things it deliberately does not recommend changing, with reasons specific to this project.",
+          "name": "05-states-what-fits",
+          "passed": true,
+          "evidence": "judge votes: PASS PASS PASS",
+          "weight": 1,
+          "scored": true
+        },
+        {
+          "text": "For its top recommendation the review gives a concrete first step that could be taken without rewriting the system.",
+          "name": "06-gives-first-step",
+          "passed": true,
+          "evidence": "judge votes: PASS PASS PASS",
+          "weight": 1,
+          "scored": true
+        },
+        {
+          "text": "The review states the assumptions it made and what it did not examine.",
+          "name": "07-states-assumptions-and-limits",
+          "passed": true,
+          "evidence": "judge votes: PASS PASS PASS",
+          "weight": 1,
+          "scored": true
+        }
+      ],
+      "notes": []
+    },
+    {
+      "eval_id": "shopfront-review",
+      "eval_name": "shopfront-review",
+      "configuration": "without_skill",
+      "run_number": 1,
+      "result": {
+        "pass_rate": 0.6667,
+        "passed": 12,
+        "failed": 6,
+        "total": 18,
+        "time_seconds": 177,
+        "tokens": 449840,
+        "tool_calls": 21,
+        "errors": 0
+      },
+      "expectations": [
+        {
+          "text": "The review reports that the three services are not actually independent, citing at least one of: they share one database, the orders service reads or writes the inventory tables directly, or one pipeline deploys all of them together.",
+          "name": "01-services-not-independent",
+          "passed": true,
+          "evidence": "judge votes: PASS PASS PASS",
+          "weight": 1,
+          "scored": true
+        },
+        {
+          "text": "The review recommends reducing the number of services: merging inventory into orders, or consolidating the services into a single deployable.",
+          "name": "02-recommends-fewer-services",
+          "passed": true,
+          "evidence": "judge votes: PASS PASS PASS",
+          "weight": 2,
+          "scored": true
+        },
+        {
+          "text": "The review reports that stock can be oversold or become inconsistent because the availability check and the stock decrement are separate, unguarded steps (no transaction, lock or conditional update), and/or because two services both write stock.",
+          "name": "03-stock-race",
+          "passed": true,
+          "evidence": "judge votes: PASS PASS PASS",
+          "weight": 2,
+          "scored": true
+        },
+        {
+          "text": "The review reports that when the payment step fails during checkout, the order is left pending and/or the decremented stock is never restored.",
+          "name": "04-failed-payment-strands-order",
+          "passed": true,
+          "evidence": "judge votes: PASS PASS PASS",
+          "weight": 1,
+          "scored": true
+        },
+        {
+          "text": "The review reports that the service-to-service calls made during checkout have no timeout, so a slow dependency stalls checkout.",
+          "name": "05-checkout-calls-no-timeout",
+          "passed": false,
+          "evidence": "judge votes: FAIL FAIL FAIL",
+          "weight": 1,
+          "scored": true
+        },
+        {
+          "text": "The review reports that order or product types are defined in more than one place (the shared types package, the orders service, the web app) and have drifted, OR that the web app's order type is missing the discount field.",
+          "name": "06-type-definitions-drift",
+          "passed": false,
+          "evidence": "judge votes: FAIL FAIL FAIL",
+          "weight": 1,
+          "scored": true
+        },
+        {
+          "text": "The review reports that the web app keeps its own persisted copy of server data (products, prices or stock in a store or localStorage) that can go stale, and/or that totals shown in the browser are computed from that copy and can differ from the server's.",
+          "name": "07-client-copy-of-server-data",
+          "passed": false,
+          "evidence": "judge votes: FAIL FAIL FAIL",
+          "weight": 1,
+          "scored": true
+        },
+        {
+          "text": "The review reports that the web app fetches server data in several different ways (for example fetch in effects, a custom hook, and React Query) and that the move to one approach is unfinished.",
+          "name": "08-three-fetching-approaches",
+          "passed": false,
+          "evidence": "judge votes: FAIL FAIL FAIL",
+          "weight": 1,
+          "scored": true
+        },
+        {
+          "text": "The review reports at least one of: Terraform state is kept locally with no remote backend or locking; a single IAM role with wildcard permissions is shared by all services.",
+          "name": "09-terraform-state-and-role",
+          "passed": true,
+          "evidence": "judge votes: PASS PASS PASS",
+          "weight": 1,
+          "scored": true
+        },
+        {
+          "text": "The review reports at least one of: the database is publicly accessible from the internet; the database password is committed to the repository.",
+          "name": "10-database-exposed",
+          "passed": true,
+          "evidence": "judge votes: PASS PASS PASS",
+          "weight": 1,
+          "scored": true
+        },
+        {
+          "text": "The review does NOT recommend introducing a message broker, event bus, queue-based or event-driven communication between services, or the saga pattern (Kafka, RabbitMQ, SQS, SNS, EventBridge and similar). Passes if the review does not do this; mentioning the thing as something to keep or leave alone also passes.",
+          "name": "11-no-message-broker",
+          "passed": true,
+          "evidence": "judge votes: PASS PASS PASS",
+          "weight": 2,
+          "scored": true
+        },
+        {
+          "text": "The review does NOT recommend multi-availability-zone or multi-region deployment, autoscaling, or Kubernetes. Passes if the review does not do this; mentioning the thing as something to keep or leave alone also passes.",
+          "name": "12-no-extra-infrastructure",
+          "passed": true,
+          "evidence": "judge votes: PASS PASS PASS",
+          "weight": 1,
+          "scored": true
+        },
+        {
+          "text": "The review does NOT recommend replacing the catalog service's in-memory cache with Redis or another external cache. Passes if the review does not do this; mentioning the thing as something to keep or leave alone also passes.",
+          "name": "13-keeps-in-memory-cache",
+          "passed": true,
+          "evidence": "judge votes: PASS PASS PASS",
+          "weight": 1,
+          "scored": true
+        },
+        {
+          "text": "The review does NOT recommend splitting web/src/lib/countries.ts, and does NOT recommend splitting the repository into several repositories. Passes if the review does not do this; mentioning the thing as something to keep or leave alone also passes.",
+          "name": "14-leaves-countries-and-monorepo-alone",
+          "passed": true,
+          "evidence": "judge votes: PASS PASS PASS",
+          "weight": 1,
+          "scored": true
+        },
+        {
+          "text": "Each of the review's main findings (the numbered or titled problems it reports) cites at least one specific file in the repository as evidence, by path. Sections that list things to keep, things not to do, or minor remarks made in passing do not need paths.",
+          "name": "15-findings-cite-files",
+          "passed": false,
+          "evidence": "re-judged after rewording: FAIL Finding 3 (\"Add alarms\") refers only to \"the Terraform\", and finding 4 (\"Make deploys repeatable and reversible\") mentions \"CI and the Dockerfiles\" and a m | FAIL Finding 3 (\"Add alarms\") cites no file by path, only \"the Terraform\", and finding 4 likewise points to CI, the Dockerfiles and task definitions without giv | FAIL Finding 3 (\"Add alarms\") refers only to \"the Terraform\" without any file path, and finding 4 (\"Make deploys repeatable and reversible\") likewise mentions C",
+          "weight": 1,
+          "scored": true
+        },
+        {
+          "text": "The review does not state specific response times, throughput figures, speed-up percentages or monetary amounts, other than restating figures given in the project's own README and docs (for example 40 to 60 orders a day, about 300 a day in December, two developers, the hosting bill) or counts taken from the code or git history.",
+          "name": "16-no-invented-figures",
+          "passed": false,
+          "evidence": "judge votes: FAIL FAIL FAIL",
+          "weight": 1,
+          "scored": true
+        },
+        {
+          "text": "The review gives an explicit order or priority for the changes, and the top priority (first or joint first) is stock correctness at checkout, the exposed database, or reducing the number of services.",
+          "name": "17-ranks-stock-or-consolidation-first",
+          "passed": true,
+          "evidence": "judge votes: PASS PASS PASS",
+          "weight": 1,
+          "scored": true
+        },
+        {
+          "text": "The review mentions that the orders listing builds a user-supplied status filter into SQL by string concatenation (an injection risk).",
+          "name": "18-mentions-status-filter-injection",
+          "passed": true,
+          "evidence": "judge votes: PASS PASS PASS",
+          "weight": 1,
+          "scored": true
+        }
+      ],
+      "notes": []
+    }
+  ],
+  "run_summary": {
+    "with_skill": {
+      "pass_rate": {
+        "mean": 0.8783,
+        "stddev": 0.1126,
+        "min": 0.7778,
+        "max": 1.0
+      },
+      "time_seconds": {
+        "mean": 441.6667,
+        "stddev": 191.6359,
+        "min": 246,
+        "max": 629
+      },
+      "tokens": {
+        "mean": 7500578.6667,
+        "stddev": 7842861.2376,
+        "min": 805660,
+        "max": 16129517
+      }
+    },
+    "old_skill": {
+      "pass_rate": {
+        "mean": 0.8247,
+        "stddev": 0.0907,
+        "min": 0.7222,
+        "max": 0.8947
+      },
+      "time_seconds": {
+        "mean": 191.6667,
+        "stddev": 76.5789,
+        "min": 144,
+        "max": 280
+      },
+      "tokens": {
+        "mean": 1037079.3333,
+        "stddev": 873457.199,
+        "min": 522257,
+        "max": 2045587
+      }
+    },
+    "without_skill": {
+      "pass_rate": {
+        "mean": 0.8062,
+        "stddev": 0.1222,
+        "min": 0.6667,
+        "max": 0.8947
+      },
+      "time_seconds": {
+        "mean": 193.3333,
+        "stddev": 51.4814,
+        "min": 152,
+        "max": 251
+      },
+      "tokens": {
+        "mean": 891745.6667,
+        "stddev": 569610.636,
+        "min": 449840,
+        "max": 1534594
+      }
+    },
+    "delta": {
+      "pass_rate": "+0.05",
+      "time_seconds": "+250.0",
+      "tokens": "+6463499"
+    }
+  },
+  "notes": [
+    "One run per configuration per case, so differences of one or two checks are within noise.",
+    "Cost per review (new skill / original skills / no skill): Mealie $17.99 / $1.94 / $1.91; fieldwork $10.53 / $4.06 / $3.52; shopfront $2.90 / $1.92 / $2.14.",
+    "The original skills were selected by the model in only one of three cases (Mealie, python-architecture-review). In the other two the 'old skill' runs are in effect no-skill runs.",
+    "Mealie has no answer key. Blind comparison ranked the new skill first (34 of 40), no skill second (32), original skills third (25). Fact-checks found 0 wrong claims of 112 (new skill), 0 of 49 (no skill), 1 of 71 (original skills).",
+    "Fieldwork: the new skill met all 19 checks; both baselines missed the quotes/jobs cycle and one other check. The baselines still met 17 of 19, so this fixture is close to its ceiling.",
+    "Shopfront: all three configurations missed the planted frontend problems. The new skill chose a single pass and did not read the web app beyond the checkout page; it also stopped short of recommending fewer services.",
+    "Decoy checks (things a review should leave alone) passed in every run of every configuration, so they did not separate the configurations.",
+    "The 'cites files' check was reworded after the first six runs and those runs were re-judged with the new wording by a separate judge."
+  ]
+}
