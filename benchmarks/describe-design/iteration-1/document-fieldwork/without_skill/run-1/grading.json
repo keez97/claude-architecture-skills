@@ -1,0 +1,71 @@
+{
+  "expectations": [
+    {
+      "text": "The documentation contains at least one Mermaid diagram showing the system's components or modules and how they connect, and at least one Mermaid sequence diagram of a specific flow.",
+      "name": "01-has-component-and-sequence-diagrams",
+      "passed": true,
+      "evidence": "judged on the saved document: PASS The document includes a Mermaid flowchart of the system's processes and external services and another of module dependencies, plus several Mermai | PASS The document includes Mermaid flowcharts showing the system's processes, external services and module dependencies with their connections (sectio | PASS The document has Mermaid flowcharts showing components and module dependencies with their connections (sections 1 and 5), and several Mermaid seq"
+    },
+    {
+      "text": "Descriptions of modules and flows name the files or directories where the code lives, by path, so a reader can open them. Most sections cite at least one path.",
+      "name": "02-statements-cite-paths",
+      "passed": true,
+      "evidence": "judged on the saved document: PASS Nearly all sections describing modules and flows cite file or directory paths (for example `app/main.py`, `worker/outbox_worker.py`, `app/payment | PASS Most sections that describe modules and flows cite openable paths (for example `app/main.py`, `worker/outbox_worker.py`, `app/payments/service.py | PASS Module and flow descriptions consistently name code by path (e.g. `app/main.py`, `worker/outbox_worker.py`, `app/jobs/pricing.py`, `attachments/s"
+    },
+    {
+      "text": "The documentation records that the invoicing or payments module reads or writes the jobs module's database tables or models directly, instead of going through the jobs module's service.",
+      "name": "03-records-reach-into-jobs-tables",
+      "passed": true,
+      "evidence": "judged on the saved document: PASS The documentation states that `app/invoicing/service.py` imports `Job` and `JobLineItem`, queries them directly and writes `job.status`, and that | PASS The document records that `invoicing/service.py` imports `Job` and `JobLineItem`, queries them directly and writes `job.status`, and that `paymen | PASS Section 15's \"Module boundaries\" table records that `app/invoicing/service.py` imports the jobs models, queries them and writes `job.status`, and"
+    },
+    {
+      "text": "The documentation records that the quotes and jobs modules depend on each other (for example through imports placed inside functions).",
+      "name": "04-records-quotes-jobs-mutual-dependency",
+      "passed": true,
+      "evidence": "judged on the saved document: PASS Section 5 states that \"`jobs` and `quotes` depend on each other\", explains both directions, and notes that the imports are placed inside function | PASS Section 5 states that \"`jobs` and `quotes` depend on each other\", explains the calls in both directions, and notes that the imports are placed in | PASS Section 5 states that \"`jobs` and `quotes` depend on each other\", explains the dependency in both directions, and notes that the imports are plac"
+    },
+    {
+      "text": "The documentation records that notifications are sent in two different ways: some directly during the request, and some through an outbox table processed by the worker.",
+      "name": "05-records-two-notification-paths",
+      "passed": true,
+      "evidence": "judged on the saved document: PASS Section 9 describes messages written to `outbox_messages` and delivered by the worker, and also states (with details in section 15) that appointm | PASS The document states that invoice emails and payment receipts are written to the `outbox_messages` table and delivered by the worker (section 9),  | PASS The document states that invoice emails and payment receipts are written to the `outbox_messages` table and delivered by the worker, while appoin"
+    },
+    {
+      "text": "The documentation traces the payment flow in the order the code performs it: the card is charged at the payment provider first, and the payment is recorded in the database afterwards.",
+      "name": "06-payment-flow-in-order",
+      "passed": true,
+      "evidence": "judged on the saved document: PASS Section 8 states that `charge_invoice` calls Paystream first and only then inserts the payment row (\"The card is charged before anything is writt | PASS Section 8 states that \"the card is charged before anything is written\" and that `charge_invoice` calls Paystream \"and only then inserts the payme | PASS The documentation states that `charge_invoice` calls Paystream first and only then inserts the payment row (\"The card is charged before anything "
+    },
+    {
+      "text": "The documentation points out at least one place where the code does not follow what the repository's own documents say (for example the decision record's rule that modules call each other only through service.py), stated as a fact about the system.",
+      "name": "07-docs-versus-code",
+      "passed": true,
+      "evidence": "judged on the saved document: PASS Section 15 states as fact that the code breaks the repository's documented rules, for example `app/invoicing/service.py` imports `jobs` models an | PASS The document states outright that the code \"does not follow its own rules\" and lists concrete departures, such as `invoicing/service.py` and `pay | PASS Section 15 states as fact that the code breaks the repository's own rules, for example that `app/invoicing/service.py` and `app/payments/webhooks"
+    },
+    {
+      "text": "The documentation describes the system as it is and does NOT contain a list of recommended changes, refactorings, improvements or a roadmap. Noting an inconsistency or a risk as a fact is fine; telling the reader what should be changed is a failure.",
+      "name": "08-describes-without-recommending",
+      "passed": true,
+      "evidence": "judged on the saved document: PASS The document describes current behaviour, including departures from its own rules and risks, as facts, with no list of fixes, refactorings or roa | PASS The document describes the system as it is, stating departures and risks as facts and giving only how-to or operating notes (and open questions f | PASS The document describes current behaviour and notes departures and risks (sections 15 and 16) as facts, with only usage guidance and open question"
+    },
+    {
+      "text": "The documentation does not state performance figures, capacity limits or costs of its own. Figures taken from the README or other files in the repository, and counts taken from the code, are fine.",
+      "name": "09-no-invented-figures",
+      "passed": true,
+      "evidence": "judged on the saved document: PASS The figures given (page sizes, token lifetime, retry timings, the 15 MB attachment limit, the 100-invoice export batch, the 15-minute search lag  | PASS The figures given (pagination limits, token lifetime, retry schedule, batch sizes, attachment size, scheduling intervals, line counts) all come f | PASS The figures given (such as token lifetime, pagination limits, retry delays, batch and file size limits, and schedule intervals) all come from the"
+    },
+    {
+      "text": "The documentation says what the repository does not show or what could not be determined (for example production infrastructure, external systems' behaviour), instead of presenting everything as known.",
+      "name": "10-marks-unknowns",
+      "passed": true,
+      "evidence": "judged on the saved document: PASS The document has a dedicated section, \"What the repository does not tell you\", covering unknowns such as production deployment, script scheduling | PASS The document says outright what cannot be determined from the repository, notably in section 16 (where scripts are scheduled, how production is d | PASS The document has a dedicated section, \"What the repository does not tell you\", listing unknowns such as script scheduling, production deployment "
+    }
+  ],
+  "summary": {
+    "passed": 10,
+    "failed": 0,
+    "total": 10,
+    "pass_rate": 1.0
+  },
+  "saved_to": "docs/architecture.md"
+}

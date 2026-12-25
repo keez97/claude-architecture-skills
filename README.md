@@ -63,17 +63,20 @@ in it, decoys that look wrong but are right for that project, a planned git
 history, and an answer key the model never sees. The fourth is a large
 open-source project, judged by blind comparison.
 
-Results below are from round three, which tested the skill without changing
-it. "Checks" are pass/fail statements graded by a separate model.
+Results below are for the current version of the skill. "Checks" are
+pass/fail statements graded by a separate model. Each number is one run.
 
 | Case | With the skill | Plain Claude | Cost with / without |
 |---|---|---|---|
-| Fieldwork: Python monolith, 14,000 lines (19 checks) | 19, 19, 19, 19 | 17, 16, 15, 16 | $5.49 / $4.45 |
-| Shopfront: TypeScript services, 8,800 lines (18 checks) | 18, 16, 17 | 12, 11, 13, 13 | $3.77 / $2.11 |
-| Rota: Next.js app, 12,800 lines, never tuned against (21 checks) | 21, 20 | 18, 19 | $5.95 / $3.82 |
-| A design proposal with no code (11 checks) | 11, 11 | 10, 9 | $1.44 / $0.63 |
-| Asking questions before reviewing (6 checks) | 5, 4 | 3, 3 | $1.70 / $1.21 |
-| Mealie: open source, 96,000 lines (blind comparison, out of 40) | 35 | 28 | $22.06 / $1.91 |
+| Fieldwork: Python monolith, 14,000 lines (19 checks) | 19, 19, 19, 18 | 17, 16, 15, 16 | $5.28 / $4.45 |
+| Shopfront: TypeScript services, 8,800 lines (18 checks) | 18, 16, 17, 17, 17 | 12, 11, 13, 13 | $3.69 / $2.11 |
+| Rota: Next.js app, 12,800 lines, built as a held-out test (21 checks) | 21, 20, 20, 19 | 18, 19 | $5.98 / $3.82 |
+| A design proposal with no code (11 checks) | 11, 11, 11, 11, 10 | 10, 9 | $1.09 / $0.63 |
+| Asking questions before reviewing (6 checks) | 6, 6 | 3, 3 | $1.62 / $1.21 |
+| Mealie: open source, 96,000 lines (blind comparison, out of 40) | 32 to 35 | 27 to 32 | $14.13 / $1.91 |
+
+Runs from before the last revision are included where that revision did not
+change the behaviour being checked; the benchmark notes say which.
 
 What to take from this:
 
@@ -82,31 +85,37 @@ What to take from this:
   finding, noticing where documents and code disagree, and questions that
   are tied to the code.
 - The skill was revised against fieldwork and shopfront, so the margins there
-  flatter it. Rota was built afterwards and is the fairer measure.
+  flatter it. Rota was built afterwards and is the fairer measure: about one
+  and a half checks out of 21.
 - No configuration ever recommended a change the decoys were set up to tempt,
   so the decoy checks do not separate them.
-- On a large repository the skill costs about ten times as much as a plain
-  review. The Mealie result is one run with one judge.
+- On a large repository the skill costs about seven times as much as a plain
+  review. The Mealie scores come from three blind comparisons by a single
+  judge whose scores for the same review moved by up to five points.
+- `describe-design` showed no measurable advantage over plain Claude on its
+  one test (10 and 10 of 10 checks, against 10 and 9). It mainly fixes where
+  the document goes and keeps it descriptive.
+- `architecture-workflow` was compared once on a file-splitting task. Both
+  produced a correct split; with the skill the work arrived on a branch as
+  six passing commits with tests left in the repo, and took twice as long.
 
 Full results, every review produced, and the notes on each round are in
 `benchmarks/architecture-review/`. Open the `iteration-N-review.html` files in
 a browser to read the reviews side by side.
-
-`describe-design` and `architecture-workflow` have one test each so far,
-recorded under `benchmarks/` alongside the review results.
 
 ## Repository layout
 
 ```
 .claude-plugin/              plugin and marketplace manifests
 skills/
-  architecture-review/       SKILL.md, lens briefs, git_evidence.py, eval cases
+  architecture-review/       SKILL.md, lens briefs, git_evidence.py
   describe-design/
   architecture-workflow/     SKILL.md and the protocol for moving code between files
 evals/
   fixtures/                  the three seeded codebases, their answer keys and
                              the script that builds each one with its history
-  describe-design/           eval cases for describe-design
+  architecture-review/       eval cases: prompt, scaffold script and checks for each
+  describe-design/           eval case for describe-design
   architecture-workflow/     four small apps from the first version of this repo
   collect_runs.py            turns eval output into the benchmark layout
 benchmarks/                  recorded results
@@ -125,7 +134,6 @@ One eval case, with and without the skill (needs the Claude Code CLI; each
 run costs a few dollars):
 
 ```bash
-cd skills/architecture-review
 claude plugin eval . --case rota-review --scaffold --allow-tools Bash Write Edit --keep-temp
 ```
 

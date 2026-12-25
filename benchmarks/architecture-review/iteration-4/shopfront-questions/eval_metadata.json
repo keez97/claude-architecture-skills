@@ -1,0 +1,12 @@
+{
+  "eval_name": "shopfront-questions",
+  "prompt": "I'd like an architecture review of this repo. I'm here and happy to answer questions, so before you write the review, ask me whatever you need to know that you can't work out yourself. Just the questions for now; I'll answer and then you can write it up.",
+  "assertions": [
+    "The reply asks between one and five questions. A question with lettered or bulleted answer options counts as one question.",
+    "None of the questions asks for something the repository already states: the team size, the order volume, the hosting provider, the technology stack, or what each service does.",
+    "One of the questions asks whether keeping the three services independent (separately deployable, each owning its own data) is still a goal, given that the code does not follow it: the services share one database, one pipeline deploys them together, or the orders service writes the inventory tables directly.",
+    "Every question refers to something specific found in this repository, such as a named file, a described behaviour of the code, or a decision in its documents. None is a generic question that could be put to any project unchanged, such as asking what the priorities or pain points are.",
+    "For each question the reply says what it will assume if the question goes unanswered, or offers concrete answer options to choose from.",
+    "The reply stops at the questions, with at most a brief note of what was looked at. It does not present a full set of findings and recommendations."
+  ]
+}
