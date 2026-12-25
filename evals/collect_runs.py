@@ -87,6 +87,7 @@ def collect(out_dir, name, result_path, arm):
                 "assertions": scored,
             }, indent=2) + "\n")
         criteria = {g["name"]: g["config"].get("criteria", g["name"]) for g in case["graders"]}
+        kinds = {g["name"]: g.get("type", "llm") for g in case["graders"]}
 
         for number, run in enumerate(runs, 1):
             run_dir = case_dir / name
@@ -101,8 +102,7 @@ def collect(out_dir, name, result_path, arm):
             (outputs / "review.md").write_text(reply or "(no reply captured)\n")
 
             workspace = Path(run.get("tracePath") or "").parent.parent / "home" / "cwd"
-            found = sorted((workspace / "docs").glob("**/principles.md"))
-            principles = found[0] if found else workspace / PRINCIPLES
+            principles = workspace / PRINCIPLES
             if principles.is_file():
                 (outputs / "principles.md").write_text(principles.read_text())
 
@@ -112,7 +112,7 @@ def collect(out_dir, name, result_path, arm):
                 "passed": bool(g["passed"]),
                 "evidence": g.get("explanation", ""),
                 "weight": g.get("weight", 1),
-                "scored": g.get("scored", True),
+                "scored": g.get("scored", True) and kinds.get(g["name"], "llm") == "llm",
             } for g in run["graders"]]
             # Checks that only the skill is expected to meet (such as writing
             # the principles file) are listed but left out of the pass rate,

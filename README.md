@@ -1,176 +1,151 @@
 # Claude Architecture Skills
 
-A collection of 7 Claude Code skills for software architecture review, design, and improvement. Chain them into a complete workflow or use individually to analyze code, document systems, and refactor architectures.
+Three Claude Code skills for working on the architecture of a codebase,
+shipped as one plugin.
 
-## What This Is
+| Skill | Use it to | Writes |
+|---|---|---|
+| `architecture-review` | Find out whether a codebase or a proposed design is structured well for what the project needs | A report in the conversation; `docs/architecture/principles.md` |
+| `describe-design` | Document how an existing system is built, with diagrams | `docs/architecture/ARCHITECTURE.md` |
+| `architecture-workflow` | Fix review findings one at a time, each proven by tests and committed on its own | Commits on a work branch |
 
-These skills give Claude deep expertise in software architecture across multiple domains: Python backends, web apps, cloud infrastructure, and distributed systems. Each skill produces detailed analysis with concrete findings, migration sequences, and decision frameworks. The `architecture-workflow` skill chains all others into a 4-phase pipeline (Discover → Diagnose → Fix → Document) that pauses for user review before applying changes.
+They work on any stack. Each can be used alone; `architecture-workflow` runs
+a review first when there isn't one.
 
-## Skills Overview
-
-| Skill | What It Does | Benchmark Delta |
-|-------|--------------|-----------------|
-| **architecture-workflow** | 4-phase orchestrator: discover design, diagnose issues, fix with TDD, document with diagrams | +48.5% |
-| **python-architecture-review** | FastAPI, SQLAlchemy, async patterns, project structure analysis for Python backends | +50% |
-| **software-architecture** | Language-agnostic design: Clean Architecture, SOLID, ADRs, system decomposition | +40% |
-| **microservices-architect** | Distributed systems: service boundaries, saga patterns, monolith vs microservices decisions | +20% |
-| **cloud-infrastructure** | AWS infrastructure: Terraform/CDK, cost optimization, security with concrete trade-offs | +65% |
-| **modern-web-app-architecture** | Frontend: rendering strategy, state management, bundle efficiency, Core Web Vitals | +15% |
-| **describe-design** | Reverse-engineer codebases into architecture docs with C4/sequence/ER/deployment diagrams | +15% |
-
-## Architecture Workflow Pipeline
-
-The `architecture-workflow` skill orchestrates a 4-phase pipeline with intelligent skill selection:
+## Install
 
 ```
-Phase 1: Discover
-  └─> describe-design
-      (reverse-engineer codebase into docs)
-
-Phase 2: Diagnose
-  └─> Dynamic skill selection based on codebase type:
-      ├─ Python backend? → python-architecture-review
-      ├─ Frontend (React/Next.js)? → modern-web-app-architecture
-      ├─ AWS/Terraform/CDK? → cloud-infrastructure
-      ├─ Microservices/distributed? → microservices-architect
-      └─ General/other? → software-architecture
-
-Phase 3: Fix (USER REVIEW CHECKPOINT)
-  └─> tdd-ai integration
-      (implement fixes with test-driven development)
-
-Phase 4: Document
-  └─> describe-design
-      (generate architecture docs for refactored system)
+/plugin marketplace add keez97/claude-architecture-skills
+/plugin install architecture-skills@claude-architecture-skills
 ```
 
-After Phase 2, the workflow pauses and generates a checkpoint document. You review findings and approve fixes before Phase 3 executes. This prevents unexpected changes and keeps you in control.
+On Claude Code 2.1.275 or later this also works in one step:
 
-## Installation
+```
+/plugin install architecture-skills --marketplace keez97/claude-architecture-skills
+```
 
-All skills are provided as `.skill` files in the `skills/` directory. In Claude Code:
+To use a single skill without the plugin, copy its folder from `skills/` into
+`~/.claude/skills/`.
 
-1. Navigate to **Settings** > **Skills**
-2. Click **Install from file**
-3. Select any `.skill` file from `skills/`
-4. The skill is now available in your workspace
+## How a review works
 
-Alternatively, extract any `.skill` file (it's a zip archive) to inspect the source `SKILL.md` before installing.
+`architecture-review` judges a system against that project's own needs, not
+against generic best practice.
 
-## Evaluation Test Cases
+1. **Scope and depth.** It measures the codebase. Up to about 15,000 lines it
+   reads everything itself; above that it runs four reviewers in parallel.
+2. **Map.** Components, dependencies, data stores and who writes to them,
+   critical flows, and the change history from `git log`: hotspots, files
+   that keep changing together, large files nobody touches.
+3. **Principles.** It works out what matters for this project from three
+   sources: what people have written down (Claude memory, `CLAUDE.md`,
+   decision records), what the code and history show, and a few questions to
+   you. Questions are asked only when the repo can't answer them and the
+   answer would change a finding. The result is saved to
+   `docs/architecture/principles.md` so the next review, and your teammates,
+   start from it.
+4. **Evaluate** through four lenses: boundaries and dependencies, data and
+   state, failure and operations, fit and evolution.
+5. **Verify.** Every candidate finding gets a second look whose job is to
+   refute it. Rejected findings are dropped.
+6. **Report.** Three to seven ranked findings, each with file evidence, why
+   it matters for this project, a recommendation with a first step, and what
+   was not verified. Also: what not to change, and what is worth preserving.
 
-Four realistic test apps benchmark the `architecture-workflow` skill. **All four build/boot end-to-end** — run `bash evals/architecture-workflow/verify-evals.sh` to reproduce. The script provisions a Python venv, installs each app's deps, boots the Python apps via `TestClient` / `flask.test_client`, builds the Next.js frontend, and typechecks the TypeScript app.
+It gives no scores, no time estimates and no figures it did not measure.
 
-### 1. Messy Flask E-commerce (`evals/architecture-workflow/messy_flask_app/`)
-A monolithic Flask app with intentional issues: MD5 passwords, SQL injection, hardcoded secrets (Stripe/SendGrid), N+1 queries, race conditions, no real auth. SQLite-backed — `pip install -r requirements.txt && python app.py` runs locally. Tests the `python-architecture-review` lens.
+## Evaluation
 
-### 2. Messy FastAPI Service (`evals/architecture-workflow/messy_fastapi_app/`)
-A growing FastAPI backend with hardcoded JWT secret, broken auth (returns user 1 always), N+1 patterns, no input validation, raw-string SQL. SQLite by default; set `DATABASE_URL=postgresql://...` to test on Postgres. Tests the `python-architecture-review` lens on FastAPI + SQLAlchemy.
+The review skill is tested on four codebases and two smaller cases. Three of
+the codebases are built for the purpose: each has structural problems planted
+in it, decoys that look wrong but are right for that project, a planned git
+history, and an answer key the model never sees. The fourth is a large
+open-source project, judged by blind comparison.
 
-### 3. Full-Stack Taskboard (`evals/architecture-workflow/fullstack_app/`)
-FastAPI backend + Next.js (pages router) frontend + Terraform AWS infra. Backend has N+1 dashboard aggregation, weak auth, hardcoded JWT secret. Frontend has prop drilling, no caching, inline styles, side-effect chart.js registration, full lodash/moment imports for one helper each. Terraform has hardcoded RDS password, RDS in public subnet, open security groups, single-AZ deployment, no remote state. Tests multi-lens selection: `python-architecture-review` + `modern-web-app-architecture` + `cloud-infrastructure` simultaneously. Backend boots via SQLite; frontend builds via `next build`. Terraform layer is review-only (run `terraform validate` separately if you have the CLI installed).
+Results below are from round three, which tested the skill without changing
+it. "Checks" are pass/fail statements graded by a separate model.
 
-### 4. Monolithic TypeScript Dashboard (`evals/architecture-workflow/monolithic_ts_app/`)
-React + TypeScript + Vite investment dashboard with a single 480-line `api.ts` mixing market data, portfolio management, and user settings. Cross-domain type dependencies (`MarketData` referenced in `PortfolioHolding`), shared `baseFetch` helper, portfolio functions calling market functions. The intended architectural finding is **"refactor with care"** — naive line-range or domain-boundary splitting breaks compilation. Typechecks cleanly under `tsc --noEmit`.
+| Case | With the skill | Plain Claude | Cost with / without |
+|---|---|---|---|
+| Fieldwork: Python monolith, 14,000 lines (19 checks) | 19, 19, 19, 19 | 17, 16, 15, 16 | $5.49 / $4.45 |
+| Shopfront: TypeScript services, 8,800 lines (18 checks) | 18, 16, 17 | 12, 11, 13, 13 | $3.77 / $2.11 |
+| Rota: Next.js app, 12,800 lines, never tuned against (21 checks) | 21, 20 | 18, 19 | $5.95 / $3.82 |
+| A design proposal with no code (11 checks) | 11, 11 | 10, 9 | $1.44 / $0.63 |
+| Asking questions before reviewing (6 checks) | 5, 4 | 3, 3 | $1.70 / $1.21 |
+| Mealie: open source, 96,000 lines (blind comparison, out of 40) | 35 | 28 | $22.06 / $1.91 |
 
-## Internal Benchmark Results
+What to take from this:
 
-> **Caveat upfront.** These are **internal A/B benchmarks**, not third-party evaluation. The author wrote both the skills and the assertions they're graded against. Numbers are useful as a development signal — they show that running with the skill produces structured, assertion-passing output more reliably than the unskilled baseline — but they should not be read as independent validation. Methodology, raw JSON, and the test apps themselves are all in this repo so you can audit or re-run.
+- Plain Claude already finds most planted problems. The skill's consistent
+  gains are findings in the parts a quick read skips, file paths on every
+  finding, noticing where documents and code disagree, and questions that
+  are tied to the code.
+- The skill was revised against fieldwork and shopfront, so the margins there
+  flatter it. Rota was built afterwards and is the fairer measure.
+- No configuration ever recommended a change the decoys were set up to tempt,
+  so the decoy checks do not separate them.
+- On a large repository the skill costs about ten times as much as a plain
+  review. The Mealie result is one run with one judge.
 
-Each skill was tested with the same prompt set in two configurations: **with skill loaded** vs **without skill** (baseline Claude Code). Outputs were graded against a fixed set of binary assertions (15–18 per eval) covering issue identification, recommendation soundness, concrete actionability, and architecture-pattern correctness.
+Full results, every review produced, and the notes on each round are in
+`benchmarks/architecture-review/`. Open the `iteration-N-review.html` files in
+a browser to read the reviews side by side.
 
-### A/B Comparison Summary
+`describe-design` and `architecture-workflow` have one test each so far,
+recorded under `benchmarks/` alongside the review results.
 
-| Skill | With Skill | Baseline (No Skill) | Delta |
-|-------|-----------|---------------------|-------|
-| architecture-workflow | 97.8% | 49.3% | **+48.5%** |
-| python-architecture-review | 97.0% | 47.0% | **+50.0%** |
-| cloud-infrastructure | 100% | 35.0% | **+65.0%** |
-| software-architecture | 85.0% | 45.0% | **+40.0%** |
-| microservices-architect | 90.0% | 70.0% | **+20.0%** |
-| modern-web-app-architecture | 100% | 85.0% | **+15.0%** |
-| describe-design | 95.0% | 80.0% | **+15.0%** |
+## Repository layout
 
-**Methodology.** 4 realistic test apps with seeded issues (messy Flask e-commerce, messy FastAPI service, full-stack FastAPI+Next.js+Terraform, monolithic React/TS dashboard). 5 prompts per skill. Binary assertions written before runs. With/without runs use identical prompts and models, only the skill is loaded or not. Mean and standard deviation reported across multiple runs in raw JSON. Two iterations of `architecture-workflow` were run to track skill-revision impact.
+```
+.claude-plugin/              plugin and marketplace manifests
+skills/
+  architecture-review/       SKILL.md, lens briefs, git_evidence.py, eval cases
+  describe-design/
+  architecture-workflow/     SKILL.md and the protocol for moving code between files
+evals/
+  fixtures/                  the three seeded codebases, their answer keys and
+                             the script that builds each one with its history
+  describe-design/           eval cases for describe-design
+  architecture-workflow/     four small apps from the first version of this repo
+  collect_runs.py            turns eval output into the benchmark layout
+benchmarks/                  recorded results
+tests/                       unit tests for the two scripts
+```
 
-**What the numbers do and don't tell you.** They tell you these skills shift Claude's output toward a structured, assertion-passing format more often than the baseline on these specific test apps. They do **not** tell you the skills outperform a human architect, generalize to all codebases, or that the assertions themselves are the right things to measure. Treat them as "the author tested this and shipped the receipts," not as a peer-reviewed benchmark.
+## Running the tests and evals
 
-### Raw Results
-
-Detailed benchmark JSON available in `benchmarks/`:
-- `benchmarks/architecture-workflow/` — iteration 1 and 2 results with per-eval breakdowns
-- `benchmarks/{skill-name}/benchmark.json` — per-skill assertion details and pass rates
-
-## Dashboards
-
-Interactive HTML dashboards in `dashboards/` visualize benchmark results and allow filtering by skill, project type, and assertion category. Open locally:
+Unit tests:
 
 ```bash
-open dashboards/architecture-skills-eval-dashboard.html
+python3 -m unittest discover tests
 ```
 
-Available dashboards:
-- `architecture-skills-eval-dashboard.html` — consolidated view across all 6 specialist skills
-- `architecture-workflow-eval-viewer-v2.html` — architecture-workflow pipeline results with iteration comparison
-- `python-architecture-review-eval-viewer-v3.html` — python-architecture-review detailed assertion breakdown
+One eval case, with and without the skill (needs the Claude Code CLI; each
+run costs a few dollars):
 
-## Docs
+```bash
+cd skills/architecture-review
+claude plugin eval . --case rota-review --scaffold --allow-tools Bash Write Edit --keep-temp
+```
 
-Detailed documentation per skill in `docs/`:
-- `docs/architecture-workflow.md` — full pipeline walkthrough, checkpoint format, user review guidance
-- `docs/python-architecture-review.md` — how it analyzes Python projects, patterns checked, health score calculation
-- `docs/software-architecture.md` — Clean Architecture principles, SOLID analysis, ADR generation
-- `docs/microservices-architect.md` — service boundary definition, saga patterns, deployment topologies
-- `docs/cloud-infrastructure.md` — AWS review checklist, Terraform/CDK analysis, cost calculation methodology
-- `docs/modern-web-app-architecture.md` — rendering strategies (SSR/SSG/ISR), bundle analysis, state management patterns
-- `docs/describe-design.md` — diagram generation, reverse-engineering process, supported diagram types
+`evals/fixtures/README.md` explains how the seeded codebases are made and the
+rules a new one has to follow.
 
-## Safety: Structural Refactoring Protection
+## What changed in version 2
 
-These skills recommend architectural improvements, and some recommendations involve
-structural changes — splitting large files, extracting modules, reorganizing
-directories. These are **the most dangerous refactoring operations** because they
-touch import chains across the entire codebase and can silently corrupt code.
+Version 1 had seven skills: five reviewers for particular stacks (Python,
+web frontends, AWS, microservices, general design), `describe-design`, and a
+workflow that chained them through fixed phases with health scores. They were
+written for earlier models and spent most of their length on instructions
+the model no longer needs and on stack advice that dates quickly.
 
-### What's Protected
-
-The `architecture-workflow` skill includes mandatory safety protocols:
-
-- **Compilation gates** after every fix — the project must build before proceeding
-- **Git checkpoints** after every verified fix — clean rollback points
-- **File-split protocol** (`skills/architecture-workflow/references/file-split-protocol.md`) — a step-by-step protocol for safely splitting large files
-- **Risk classification** in Phase 2 — every structural recommendation is flagged with a risk level
-- **Integration gate** at the end of Phase 3 — full build + test verification before documenting
-
-All review skills (python-architecture-review, modern-web-app-architecture,
-software-architecture, describe-design) include risk assessment guidance for
-structural recommendations.
-
-### The Core Rule
-
-**A working monolith is always better than a broken set of small files.**
-
-Never split a file by line ranges. Never delete the original until all split files
-compile. Never skip the compilation check. See the file-split protocol for details.
-
-## Quick Start
-
-1. Install `architecture-workflow` skill
-2. Open your codebase in Claude Code
-3. Invoke the skill with: `/architecture-workflow`
-4. Workflow discovers your system design, diagnoses issues, pauses for review
-5. Approve fixes and watch Phase 3 apply TDD-driven changes
-6. Review final architecture documentation in Phase 4
-
-Or use individual skills standalone for targeted analysis:
-- `/python-architecture-review` on a Python backend
-- `/cloud-infrastructure` on your Terraform
-- `/describe-design` to generate architecture diagrams
+Version 2 replaces the five reviewers with one that asks the same questions
+of any stack and takes its standards from the project. `describe-design` now
+describes without recommending. `architecture-workflow` no longer
+orchestrates other skills; it is a short procedure for making structural
+changes safely. The earlier skills are in the git history.
 
 ## License
 
 MIT
-
----
-
-**Repository:** [keez97/claude-architecture-skills](https://github.com/keez97/claude-architecture-skills)

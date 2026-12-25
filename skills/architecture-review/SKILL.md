@@ -121,8 +121,11 @@ the design leaves unspecified.
 
 The review judges against the project's own drivers and principles, kept in a
 file in the repo so that teammates see them and later reviews reuse them.
-Use `docs/architecture/principles.md`, or the equivalent location if the repo
-already keeps architecture documents somewhere else.
+The path is always `docs/architecture/principles.md`. Teammates and later
+reviews find the file by its path, so a file saved under a different name in
+each review is never read again. The one exception is a principles file an
+earlier review already left somewhere else under `docs/`: search for one
+before creating a new file, and keep using it if it is there.
 
 **If the file exists**, read it. Spot-check that the inferred entries still
 match the code, and ask only about what has changed.
@@ -160,16 +163,32 @@ A question is worth asking only if it passes all of these:
 
 The best questions come from contradictions (a stated rule that most of the
 code breaks: is it still the goal?), from two patterns coexisting (which one
-is the target?), and from things that live only in someone's head (what is due
-to be replaced, expected growth, what hurt recently, what is off-limits).
+is the target?), and from things that live only in someone's head where a
+specific part of the code depends on the answer (is this module due to be
+replaced, is a second writer to this table planned).
 
 Ask three to five at most, multiple choice where possible, using a structured
-question tool if one is available. With each question, state the assumption
-you will use if it goes unanswered. If nobody is there to answer, proceed on
-those assumptions and list them at the top of the report.
+question tool if one is available. Each question asks for one decision. If a
+question needs "and", or a list of sub-questions under it, it is several
+questions: keep the one whose answer moves a finding furthest and assume the
+rest. Don't close with a catch-all ("what's coming next year?", "anything
+off-limits?"). It can be put to any project unchanged, which is the sign that
+it isn't grounded in this one.
 
-**Write the file** in this shape, tell the user where it is, and don't commit
-it unless asked:
+With each question, state the assumption you will use if it goes unanswered.
+If nobody is there to answer, proceed on those assumptions and list them at
+the top of the report.
+
+**Write the file** in the shape below with the file-writing tool, tell the
+user where it is, and don't commit it unless asked.
+
+Write it even when nobody was available to confirm anything. Label the
+entries inferred or assumed and put the unanswered questions under "Open
+questions". An unconfirmed file is what lets the next person correct it,
+and skipping it throws away the work of this stage. Leave it out only when
+the user asked for no files, or when there is no repository to put it in. If
+the write fails, say so and put the file's content in the report so the user
+can save it.
 
 ```markdown
 # Architecture principles: <project>
@@ -215,6 +234,12 @@ and the path of its own lens brief. Subagents do not see this skill, so the
 prompt must carry what they need, including the finding format below and the
 three rules.
 
+Most of what a parallel review costs is reviewers reading: every step a
+subagent takes re-reads everything it has gathered so far, so opening files
+one at a time is the expensive way to read a large codebase. Ask each
+reviewer to plan from the map which files it needs and open them several at a
+time, and to return its findings without a narrative of how it got there.
+
 Whichever way you work, cover every component in the map under every lens
 that applies to it. A frontend, an infrastructure folder or a worker is as
 much part of the architecture as the main service, and a component nobody
@@ -233,10 +258,13 @@ actually uses and current documentation. Don't rely on recall for these.
 Reviewers find what they look for, so every candidate finding gets a second
 look whose job is to refute it. The brief is `references/verify.md`.
 
-In parallel mode, hand each lens's candidates to a fresh subagent with that
-brief and the principles file, but not the reviewer's reasoning. One verifier
-per lens keeps the cost bounded. In a single pass, do it yourself as a
-separate step: reopen every cited location and work through the brief.
+In parallel mode, first merge candidates from different lenses that describe
+the same problem and set aside those that would not make the report. Then
+hand the rest to fresh subagents with that brief and the principles file, but
+not the reviewers' reasoning. Two verifiers are enough for most reviews:
+group the candidates by the part of the code they touch, so that each
+verifier reads its area once. In a single pass, do it yourself as a separate
+step: reopen every cited location and work through the brief.
 
 Each finding comes back confirmed, narrowed to what the evidence supports, or
 rejected with a reason. Drop the rejected ones. A wrong finding costs the user
@@ -252,6 +280,19 @@ touches. Three to seven findings is typical; fewer is fine.
 
 Present the report in the conversation, and offer to save it if the user
 wants a file.
+
+Match the report to what was reviewed. The template below is for a codebase.
+For a design document, or a quick look at one subsystem, use a shorter form:
+
+- the verdict, including a plain answer to the decision the reader faces
+  (go ahead, go ahead with a named smaller version, or don't)
+- each finding as a short paragraph: what the document says, what goes wrong,
+  what to do instead
+- what in the proposal is right and should be kept
+- what it leaves unspecified, and the assumptions you made
+
+A review much longer than the document it reviews is not being read. A
+one-page proposal gets about a page.
 
 ```markdown
 # Architecture review: <scope>
