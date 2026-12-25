@@ -211,6 +211,9 @@ class Noise(unittest.TestCase):
     def tearDownClass(cls):
         cls.tmp.cleanup()
 
+    def test_reports_how_much_source_there_is(self):
+        self.assertEqual(self.result["source"], {"files": 2, "lines": 220, "test_files": 0})
+
     def test_bot_commits_are_skipped(self):
         self.assertEqual(self.result["bot_commits_skipped"], 20)
         self.assertEqual(self.result["module_pairs"], [])
@@ -239,6 +242,24 @@ class Modules(unittest.TestCase):
         self.assertEqual(modules["backend/main.py"], "backend")
         self.assertEqual(modules["scripts/tool0.sh"], "scripts")
         self.assertEqual(modules["frontend/app/components/c0.vue"], "frontend/app/components")
+
+    def test_a_package_with_its_own_manifest_stays_whole(self):
+        paths = (
+            [f"services/orders/src/routes/r{i}.ts" for i in range(10)]
+            + [f"services/orders/src/s{i}.ts" for i in range(10)]
+            + [f"services/stock/src/s{i}.ts" for i in range(20)]
+            + [f"web/src/pages/p{i}.tsx" for i in range(30)]
+            + [f"web/src/lib/l{i}.ts" for i in range(30)]
+        )
+        packages = {"services/orders", "services/stock", "web"}
+        modules = git_evidence.assign_modules(paths, packages=packages)
+        # 20% each: over the ordinary limit, kept whole because they are packages
+        self.assertEqual(modules["services/orders/src/routes/r0.ts"], "services/orders")
+        self.assertEqual(modules["services/stock/src/s0.ts"], "services/stock")
+        # 60% of the code: too big to be one module even as a package
+        self.assertEqual(modules["web/src/pages/p0.tsx"], "web/src/pages")
+        without = git_evidence.assign_modules(paths)
+        self.assertEqual(without["services/orders/src/routes/r0.ts"], "services/orders/src/routes")
 
     def test_fixed_depth_overrides_sizing(self):
         modules = git_evidence.assign_modules(["a/b/c/d.py", "a/x.py"], fixed_depth=2)

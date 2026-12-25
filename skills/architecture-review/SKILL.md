@@ -60,25 +60,37 @@ buries the structural findings.
 5. Verify
 6. Report
 
-Keep working files (the map, the git evidence, reviewer notes) in a scratch
-directory outside the user's repo. The only file this skill writes into the
-repo is the principles file.
+The only file this skill writes into the repo is the principles file. Keep
+any other working files (the map, reviewer notes) in a scratch directory
+outside the repo, or don't write them at all.
 
 ### 1. Scope and depth
 
 Settle what is being reviewed: the whole repo, one subsystem, or a proposed
 design (a document, plan or diff with little or no code yet).
 
-Then pick a depth and say which you picked:
+Then measure it, because how to work depends on how much there is to read.
+The history script reports the amount of source along with the change
+history used in the next stage:
 
-- **Single pass**: a small codebase (roughly under 30 source files), one
-  subsystem, or a design document. Work through the four lenses yourself.
+```bash
+python3 <this-skill-dir>/scripts/git_evidence.py <repo>
+```
+
+Pick a depth and say which you picked:
+
+- **Read it all**: up to roughly 15,000 lines of source, one subsystem, or a
+  design document. One reviewer can hold this much, so read every source file
+  in every component and work through the four lenses yourself. Don't sample
+  by file name. At this size the problem that matters is often in the part
+  that looked routine, and the part you skip is the part you will get wrong.
 - **Parallel**: anything larger. Run the four lenses as parallel subagents and
   verify with separate subagents. If subagents are not available, run the
   lenses one after another yourself.
 
-The parallel form costs noticeably more. Use it when the codebase is too large
-for one careful read, not by default.
+The parallel form costs several times more, so use it because the codebase is
+too large for one careful read, not by default. If the user asks for a quick
+look or a deep one, that overrides size; say what a quick look left out.
 
 ### 2. Map
 
@@ -93,17 +105,13 @@ describe-design skill is available, follow it. The minimum the review needs:
 - external systems and how they are called
 - entry points, and two or three critical flows traced end to end
 
-Then collect change history:
-
-```bash
-python3 <this-skill-dir>/scripts/git_evidence.py <repo> --json <scratch>/git_evidence.json
-```
-
-It reports hotspots (large files that change often), large files nobody
-touches, files and modules that keep changing together, and how many modules a
-typical commit touches. If it reports insufficient history, carry on without
-it and say so in the report. Co-change is a lead to investigate, never a
-finding on its own: two files can change together for good reasons.
+Then read the change history from the script's output. It reports hotspots
+(large files that change often), large files nobody touches, files and modules
+that keep changing together, and how many modules a typical commit touches.
+Add `--json <file>` to get the full tables for handing to subagents. If it
+reports insufficient history, carry on without it and say so in the report.
+Co-change is a lead to investigate, never a finding on its own: two files can
+change together for good reasons.
 
 For a design review there is no code to map. Restate the proposed structure in
 the same terms (components, dependencies, data ownership, flows) and list what
@@ -207,6 +215,12 @@ and the path of its own lens brief. Subagents do not see this skill, so the
 prompt must carry what they need, including the finding format below and the
 three rules.
 
+Whichever way you work, cover every component in the map under every lens
+that applies to it. A frontend, an infrastructure folder or a worker is as
+much part of the architecture as the main service, and a component nobody
+opened cannot be reported as fine. In parallel mode, say this in each
+reviewer's prompt and list the components.
+
 Each lens returns candidate findings in the finding format, ranked, five at
 most. "Nothing significant under this lens" is a valid and useful result.
 
@@ -267,7 +281,8 @@ Specific structures that work well, so that later changes don't break them.
 Serious bugs or security problems seen on the way. One line each.
 
 ## Not covered
-What was out of scope or could not be examined.
+What the repo cannot show (the running system, other repositories) and what
+the user excluded. Not a place for components that were skipped.
 ```
 
 ### Finding format
@@ -287,6 +302,16 @@ Not verified    Whether webhooks are handled outside this repo.
 
 - Title the finding by its consequence, not by a pattern name. "Orders can be
   lost" tells the reader why to care; "missing saga" doesn't.
+- Cite files by their path from the repo root so they can be opened. A bare
+  file name or a commit hash supports a claim but doesn't locate it.
+- Keep the evidence to the few facts that carry the finding, usually three to
+  five lines. Everything else the reviewers collected stays in your notes;
+  length is a cost the reader pays.
+- Recommend; don't hand the decision back. "Consider merging the services" and
+  "decide whether to merge" return the judgment to the person who asked for
+  yours. Say what you would do given the drivers as you understand them, and
+  name the fact that would change your answer. When a stated principle and
+  the code disagree, say which of the two should give way.
 - "Why it matters" names a driver or principle from the file and a concrete
   scenario. If you can't name one, the finding probably isn't proportionate.
 - Express cost as what has to change and what could break. Don't give time

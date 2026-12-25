@@ -51,6 +51,13 @@ CODE_EXTS = {
     ".ex", ".exs", ".erl", ".clj", ".hs", ".lua", ".r", ".jl", ".pl",
     ".sql", ".sh", ".tf", ".proto", ".graphql",
 }
+# A directory holding one of these is a unit its authors already drew a line
+# around, so it stays whole as a module unless it dominates the repo.
+MANIFESTS = {
+    "package.json", "pyproject.toml", "setup.py", "go.mod", "Cargo.toml",
+    "pom.xml", "build.gradle", "build.gradle.kts", "Gemfile", "composer.json",
+    "mix.exs", "pubspec.yaml",
+}
 BOT_MARKERS = ("[bot]", "dependabot", "renovate", "github-actions", "greenkeeper")
 TEST_DIRS = {"test", "tests", "__tests__", "spec", "specs", "e2e", "testdata", "fixtures"}
 
@@ -113,24 +120,32 @@ def directory_at(path, depth):
     return "/".join(parts[:depth]) if parts else "(root)"
 
 
-def assign_modules(paths, fixed_depth=None, max_share=0.15, max_depth=4):
+def assign_modules(paths, fixed_depth=None, packages=(), max_share=0.15,
+                   max_package_share=0.4, max_depth=4):
     """Map each path to a module: a directory small enough to mean something.
 
     Top-level directories are the starting point. Any directory holding more
     than `max_share` of the code is split into its subdirectories, repeatedly,
     so a repo with everything under src/, or one with a huge frontend next to
     a small scripts folder, still ends up with modules of comparable size.
+
+    `packages` are directories with their own manifest (a service, a workspace
+    package). Those are kept whole up to `max_package_share`, because how one
+    service changes with another is the question, and splitting a service into
+    its folders would hide it.
     """
     if fixed_depth:
         return {p: directory_at(p, fixed_depth) for p in paths}
+    packages = set(packages)
     depth = {p: 1 for p in paths}
     while True:
         modules = {p: directory_at(p, depth[p]) for p in paths}
         sizes = Counter(modules.values())
         changed = False
         for path in paths:
+            limit = max_package_share if modules[path] in packages else max_share
             if (
-                sizes[modules[path]] > max_share * len(paths)
+                sizes[modules[path]] > limit * len(paths)
                 and depth[path] < max_depth
                 and path.count("/") > depth[path]  # it sits in a subdirectory
             ):
@@ -174,6 +189,13 @@ def analyse(repo, since, max_files, min_shared, top, depth, extra_globs, force):
     shallow = git(repo, "rev-parse", "--is-shallow-repository").strip() == "true"
     tracked = {p for p in git(repo, "ls-files").split("\n") if p}
 
+    code = sorted(
+        p for p in tracked
+        if is_code(p) and not is_noise(p, extra_globs) and not is_test(p)
+    )
+    loc = {p: n for p in code if (n := count_lines(repo, p)) is not None}
+    tests = [p for p in tracked if is_code(p) and not is_noise(p, extra_globs) and is_test(p)]
+
     raw = read_history(repo, since, extra_globs, tracked)
     human = [c for c in raw if not is_bot(c[0])]
     non_empty = [c for c in human if c[1]]
@@ -187,6 +209,11 @@ def analyse(repo, since, max_files, min_shared, top, depth, extra_globs, force):
         "commits_analysed": len(kept),
         "bulk_commits_skipped": len(non_empty) - len(kept),
         "bot_commits_skipped": len(raw) - len(human),
+        "source": {
+            "files": len(loc),
+            "lines": sum(loc.values()),
+            "test_files": len(tests),
+        },
     }
     if len(kept) < MIN_COMMITS and not force:
         result["status"] = "insufficient_history"
@@ -199,13 +226,12 @@ def analyse(repo, since, max_files, min_shared, top, depth, extra_globs, force):
         return result
     result["status"] = "ok"
 
-    code = sorted(
-        p for p in tracked
-        if is_code(p) and not is_noise(p, extra_globs) and not is_test(p)
-    )
-    module = assign_modules(code, fixed_depth=depth)
+    packages = {
+        os.path.dirname(p) for p in tracked
+        if os.path.basename(p) in MANIFESTS and os.path.dirname(p)
+    }
+    module = assign_modules(code, fixed_depth=depth, packages=packages)
     result["modules"] = dict(sorted(Counter(module.values()).items()))
-    loc = {p: n for p in code if (n := count_lines(repo, p)) is not None}
 
     # Per-file change counts
     file_commits, file_churn = Counter(), Counter()
@@ -289,6 +315,9 @@ def render(result):
         f"{result['bulk_commits_skipped']} bulk and "
         f"{result['bot_commits_skipped']} bot commits skipped"
         + ("; shallow clone, history may be cut off" if result["shallow_clone"] else ""),
+        f"Source: {result['source']['files']} files, {result['source']['lines']} lines, "
+        f"not counting {result['source']['test_files']} test files or generated, "
+        "vendored and non-code files",
     ]
     if result["status"] != "ok":
         lines += ["", "Insufficient history: " + result["note"]]
