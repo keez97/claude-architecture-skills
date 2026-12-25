@@ -81,51 +81,33 @@ It gives no scores, no time estimates and no figures it did not measure.
 
 ## Evaluation
 
-The review skill is tested on four codebases and two smaller cases. Three of
-the codebases are built for the purpose: each has structural problems planted
-in it, decoys that look wrong but are right for that project, a planned git
-history, and an answer key the model never sees. The fourth is a large
-open-source project, judged by blind comparison.
+The review skill was run against plain Claude on four codebases.
 
-Results below are for the current version of the skill. "Checks" are
-pass/fail statements graded by a separate model. Each number is one run.
+Three were built for the test. Each has structural problems planted in it and
+an answer key the model never sees. The score is how many of the key's checks
+a review passes.
 
-| Case | With the skill | Plain Claude | Cost with / without |
-|---|---|---|---|
-| Fieldwork: Python monolith, 14,000 lines (19 checks) | 19, 19, 19, 18 | 17, 16, 15, 16 | $5.28 / $4.45 |
-| Shopfront: TypeScript services, 8,800 lines (18 checks) | 18, 16, 17, 17, 17 | 12, 11, 13, 13 | $3.69 / $2.11 |
-| Rota: Next.js app, 12,800 lines, built as a held-out test (21 checks) | 21, 20, 20, 19 | 18, 19 | $5.98 / $3.82 |
-| A design proposal with no code (11 checks) | 11, 11, 11, 11, 10 | 10, 9 | $1.09 / $0.63 |
-| Asking questions before reviewing (6 checks) | 6, 6 | 3, 3 | $1.62 / $1.21 |
-| Mealie: open source, 96,000 lines (blind comparison, out of 40) | 32 to 35 | 27 to 32 | $14.13 / $1.91 |
+The fourth is Mealie, a real open-source project. Nothing is planted in it and
+it has no answer key, so a judge scored the reviews out of 40 without knowing
+which was which.
 
-Runs from earlier rounds of testing are included where later revisions did
-not change the behaviour being checked; the benchmark notes say which.
+| Codebase | With the skill | Plain Claude |
+|---|---|---|
+| Fieldwork: built for the test, Python, 14,000 lines | 18.8 of 19 | 16 of 19 |
+| Shopfront: built for the test, TypeScript, 8,800 lines | 17 of 18 | 12.3 of 18 |
+| Rota: built for the test, Next.js, 12,800 lines | 20 of 21 | 18.5 of 21 |
+| Mealie: real project, 96,000 lines | 32 to 35 of 40 | 27 to 32 of 40 |
 
-What to take from this:
+Scores for the three built codebases are averages over two to five runs. Rota
+is the fairest measure, because it was built after the skill was last revised.
+A review with the skill costs 1.2 to 1.8 times as much on the three built
+codebases and about seven times as much on Mealie.
 
-- Plain Claude already finds most planted problems. The skill's consistent
-  gains are findings in the parts a quick read skips, file paths on every
-  finding, noticing where documents and code disagree, and questions that
-  are tied to the code.
-- The skill was revised against fieldwork and shopfront, so the margins there
-  flatter it. Rota was built afterwards and is the fairer measure: about one
-  and a half checks out of 21.
-- No configuration ever recommended a change the decoys were set up to tempt,
-  so the decoy checks do not separate them.
-- On a large repository the skill costs about seven times as much as a plain
-  review. The Mealie scores come from three blind comparisons by a single
-  judge whose scores for the same review moved by up to five points.
-- `describe-design` showed no measurable advantage over plain Claude on its
-  one test (10 and 10 of 10 checks, against 10 and 9). It mainly fixes where
-  the document goes and keeps it descriptive.
-- `architecture-workflow` was compared once on a file-splitting task. Both
-  produced a correct split; with the skill the work arrived on a branch as
-  six passing commits with tests left in the repo, and took twice as long.
+`describe-design` and `architecture-workflow` were each tested once and scored
+the same as plain Claude. What they change is where the work lands: a document
+in a fixed place, and a branch of small tested commits.
 
-Full results, every review produced, and the notes on each round are in
-`benchmarks/architecture-review/`. Open the `iteration-N-review.html` files in
-a browser to read the reviews side by side.
+Every run and review is in `benchmarks/`.
 
 ## Repository layout
 
