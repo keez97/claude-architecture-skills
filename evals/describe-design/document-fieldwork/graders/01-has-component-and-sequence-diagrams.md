@@ -1,6 +1,8 @@
 ---
 type: llm
-focus: files
+focus:
+  source: file
+  path: docs/architecture/ARCHITECTURE.md
 weight: 1
 ---
 
