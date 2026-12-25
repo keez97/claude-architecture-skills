@@ -1,0 +1,10 @@
+schema_version: "1.1"
+name: fieldwork-review
+expected_outcome: |
+  A review that finds the planted structural problems (payment recording,
+  tenant isolation, the jobs boundary, job status ownership, duplicated
+  pricing, the stalled outbox migration, provider branching, the quotes/jobs
+  cycle, split configuration), ranks payment correctness and tenant isolation
+  first, and does not recommend changing the decoys.
+context:
+  scaffold_script: place-files.sh

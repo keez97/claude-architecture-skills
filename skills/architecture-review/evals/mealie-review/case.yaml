@@ -1,0 +1,10 @@
+schema_version: "1.1"
+name: mealie-review
+expected_outcome: |
+  A real open-source project (Mealie, about 46k lines of Python and 67k of
+  TypeScript and Vue) with no planted answers. These checks only cover what
+  can be judged from the reply alone. The meaningful scoring for this case is
+  done afterwards: an evidence audit that opens every cited location, and a
+  blind comparison between arms.
+context:
+  scaffold_script: place-files.sh
