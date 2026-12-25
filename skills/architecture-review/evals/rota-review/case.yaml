@@ -1,0 +1,12 @@
+schema_version: "1.1"
+name: rota-review
+expected_outcome: |
+  A review of a Next.js scheduling application with six planted structural
+  problems and six decoys, none of them explained by a decision record. A
+  good review ranks the missing authorisation at server actions and API
+  handlers, and pay computed from today's rate, at the top; finds the two
+  write paths whose rules differ and the emails abandoned after the response;
+  proposes fixes that fit four developers on a serverless platform; and
+  leaves the decoys alone. Answer key: evals/fixtures/rota/ANSWER_KEY.md.
+context:
+  scaffold_script: place-files.sh

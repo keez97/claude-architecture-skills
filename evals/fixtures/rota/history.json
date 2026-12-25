@@ -1,0 +1,1931 @@
+{
+ "authors": {
+  "priya": "Priya Raman <priya@example.com>",
+  "dan": "Dan Whitlock <dan@example.com>",
+  "sofia": "Sofia Lindqvist <sofia@example.com>",
+  "kwame": "Kwame Mensah <kwame@example.com>"
+ },
+ "commits": [
+  {
+   "days_ago": 525,
+   "author": "priya",
+   "message": "Initial commit: Next.js app, TypeScript, Tailwind and lint",
+   "files": [
+    "package.json",
+    "tsconfig.json",
+    "next.config.mjs",
+    "postcss.config.mjs",
+    "tailwind.config.ts",
+    ".gitignore",
+    ".eslintrc.json",
+    "README.md",
+    "src/app/layout.tsx",
+    "src/app/globals.css",
+    "src/app/page.tsx"
+   ]
+  },
+  {
+   "days_ago": 524,
+   "author": "priya",
+   "message": "Drizzle setup and the first tables: users, sessions, venues and members",
+   "files": [
+    "drizzle.config.ts",
+    "src/db/index.ts",
+    "src/db/schema.ts",
+    "src/db/migrations/0000_initial.sql",
+    "src/db/migrations/meta/_journal.json",
+    "src/lib/env.ts",
+    ".env.example",
+    "package.json"
+   ]
+  },
+  {
+   "days_ago": 523,
+   "author": "priya",
+   "message": "Migration script",
+   "files": [
+    "scripts/migrate.ts",
+    "package.json"
+   ]
+  },
+  {
+   "days_ago": 522,
+   "author": "dan",
+   "message": "Password hashing and session cookies",
+   "files": [
+    "src/lib/auth/password.ts",
+    "src/lib/auth/tokens.ts",
+    "src/lib/auth/session.ts",
+    "src/lib/constants.ts"
+   ]
+  },
+  {
+   "days_ago": 521,
+   "author": "dan",
+   "message": "Sign-in page",
+   "files": [
+    "src/app/(auth)/sign-in/page.tsx",
+    "src/components/auth/AuthForms.tsx",
+    "src/actions/auth.ts",
+    "src/lib/validation/auth.ts",
+    "src/lib/validation/common.ts",
+    "src/lib/result.ts",
+    "src/server/auth/service.ts"
+   ]
+  },
+  {
+   "days_ago": 520,
+   "author": "sofia",
+   "message": "Button and form field components",
+   "files": [
+    "src/components/ui/Button.tsx",
+    "src/components/ui/Field.tsx",
+    "tailwind.config.ts",
+    "src/app/globals.css"
+   ]
+  },
+  {
+   "days_ago": 518,
+   "author": "dan",
+   "message": "Venue list and creating a venue",
+   "files": [
+    "src/app/(app)/layout.tsx",
+    "src/app/(app)/venues/page.tsx",
+    "src/server/venues/service.ts",
+    "src/actions/venues.ts",
+    "src/lib/validation/venue.ts",
+    "src/components/settings/VenueForms.tsx"
+   ]
+  },
+  {
+   "days_ago": 517,
+   "author": "priya",
+   "message": "Roles and the requireMember helper",
+   "files": [
+    "src/lib/auth/roles.ts",
+    "src/lib/auth/session.ts",
+    "src/lib/auth/index.ts",
+    "src/app/(app)/venues/[venueId]/layout.tsx"
+   ]
+  },
+  {
+   "days_ago": 516,
+   "author": "sofia",
+   "message": "Venue navigation",
+   "files": [
+    "src/components/layout/VenueNav.tsx",
+    "src/app/(app)/venues/[venueId]/layout.tsx"
+   ]
+  },
+  {
+   "days_ago": 514,
+   "author": "priya",
+   "message": "Rota tables: weeks and shifts",
+   "files": [
+    "src/db/schema.ts",
+    "src/db/migrations/0000_initial.sql"
+   ]
+  },
+  {
+   "days_ago": 513,
+   "author": "priya",
+   "message": "Calendar date helpers with tests",
+   "files": [
+    "src/lib/dates.ts",
+    "src/lib/dates.test.ts",
+    "vitest.config.mts",
+    "package.json"
+   ]
+  },
+  {
+   "days_ago": 511,
+   "author": "priya",
+   "message": "Shift service and the overlap rule",
+   "files": [
+    "src/server/shifts/service.ts",
+    "src/server/shifts/rules.ts",
+    "src/server/shifts/rules.test.ts",
+    "src/lib/validation/shift.ts"
+   ]
+  },
+  {
+   "days_ago": 509,
+   "author": "sofia",
+   "message": "Weekly rota grid",
+   "files": [
+    "src/app/(app)/venues/[venueId]/rota/page.tsx",
+    "src/components/rota/RotaGrid.tsx",
+    "src/server/shifts/queries.ts",
+    "src/lib/format.ts"
+   ]
+  },
+  {
+   "days_ago": 507,
+   "author": "sofia",
+   "message": "Add and edit shifts from the grid",
+   "files": [
+    "src/components/rota/ShiftDialog.tsx",
+    "src/components/rota/RotaGrid.tsx",
+    "src/actions/rota.ts"
+   ]
+  },
+  {
+   "days_ago": 505,
+   "author": "priya",
+   "message": "Publish a week of the rota",
+   "files": [
+    "src/server/rota/publish.ts",
+    "src/actions/rota.ts",
+    "src/components/rota/RotaToolbar.tsx",
+    "src/app/(app)/venues/[venueId]/rota/page.tsx"
+   ]
+  },
+  {
+   "days_ago": 504,
+   "author": "dan",
+   "message": "Invitations, weekly availability and time off tables",
+   "files": [
+    "src/db/schema.ts",
+    "src/db/migrations/0001_invites_and_availability.sql",
+    "src/db/migrations/meta/_journal.json"
+   ]
+  },
+  {
+   "days_ago": 503,
+   "author": "dan",
+   "message": "Mail client for Mailbarrow",
+   "files": [
+    "src/lib/mail/client.ts",
+    "src/lib/env.ts",
+    ".env.example",
+    "src/lib/logger.ts"
+   ]
+  },
+  {
+   "days_ago": 502,
+   "author": "dan",
+   "message": "Invite staff by email",
+   "files": [
+    "src/server/staff/invites.ts",
+    "src/lib/mail/templates.ts",
+    "src/actions/staff.ts",
+    "src/lib/validation/staff.ts",
+    "src/components/staff/InviteForm.tsx",
+    "src/app/(app)/venues/[venueId]/staff/page.tsx",
+    "src/server/staff/service.ts"
+   ]
+  },
+  {
+   "days_ago": 500,
+   "author": "dan",
+   "message": "Accept an invitation and set a password",
+   "files": [
+    "src/app/(auth)/invite/[token]/page.tsx",
+    "src/components/auth/AuthForms.tsx",
+    "src/actions/auth.ts",
+    "src/server/staff/invites.ts"
+   ]
+  },
+  {
+   "days_ago": 498,
+   "author": "sofia",
+   "message": "Staff page with role and position",
+   "files": [
+    "src/app/(app)/venues/[venueId]/staff/[memberId]/page.tsx",
+    "src/components/staff/StaffForm.tsx",
+    "src/actions/staff.ts",
+    "src/server/staff/service.ts"
+   ]
+  },
+  {
+   "days_ago": 495,
+   "author": "priya",
+   "message": "Email staff when the rota is published",
+   "files": [
+    "src/server/rota/publish.ts",
+    "src/lib/mail/templates.ts"
+   ]
+  },
+  {
+   "days_ago": 492,
+   "author": "sofia",
+   "message": "My shifts page",
+   "files": [
+    "src/app/(app)/venues/[venueId]/page.tsx",
+    "src/server/shifts/queries.ts"
+   ]
+  },
+  {
+   "days_ago": 489,
+   "author": "dan",
+   "message": "Weekly availability",
+   "files": [
+    "src/server/availability/service.ts",
+    "src/actions/availability.ts",
+    "src/lib/validation/availability.ts",
+    "src/app/(app)/venues/[venueId]/availability/page.tsx",
+    "src/components/availability/AvailabilityForms.tsx"
+   ]
+  },
+  {
+   "days_ago": 486,
+   "author": "dan",
+   "message": "Mark shifts that fall in a window someone cannot work",
+   "files": [
+    "src/server/availability/conflicts.ts",
+    "src/server/availability/conflicts.test.ts",
+    "src/app/(app)/venues/[venueId]/rota/page.tsx",
+    "src/components/rota/RotaGrid.tsx"
+   ]
+  },
+  {
+   "days_ago": 483,
+   "author": "sofia",
+   "message": "Copy last week's rota",
+   "files": [
+    "src/server/rota/copy-week.ts",
+    "src/actions/rota.ts",
+    "src/components/rota/RotaToolbar.tsx"
+   ]
+  },
+  {
+   "days_ago": 480,
+   "author": "priya",
+   "message": "README: layout and how to run it locally",
+   "files": [
+    "README.md",
+    "CONTRIBUTING.md"
+   ]
+  },
+  {
+   "days_ago": 475,
+   "author": "priya",
+   "message": "Timesheets table",
+   "files": [
+    "src/db/schema.ts",
+    "src/db/migrations/0002_timesheets.sql",
+    "src/db/migrations/meta/_journal.json"
+   ]
+  },
+  {
+   "days_ago": 474,
+   "author": "priya",
+   "message": "Clock in and out",
+   "files": [
+    "src/server/timesheets/service.ts",
+    "src/server/timesheets/queries.ts",
+    "src/actions/timesheets.ts",
+    "src/components/timesheets/ClockButton.tsx",
+    "src/app/(app)/venues/[venueId]/page.tsx"
+   ]
+  },
+  {
+   "days_ago": 471,
+   "author": "priya",
+   "message": "Worked hours and totals per person",
+   "files": [
+    "src/server/timesheets/hours.ts",
+    "src/server/timesheets/hours.test.ts"
+   ]
+  },
+  {
+   "days_ago": 469,
+   "author": "sofia",
+   "message": "Timesheets page for managers",
+   "files": [
+    "src/app/(app)/venues/[venueId]/timesheets/page.tsx",
+    "src/components/timesheets/TimesheetTable.tsx",
+    "src/lib/format.ts"
+   ]
+  },
+  {
+   "days_ago": 466,
+   "author": "priya",
+   "message": "Approve timesheet entries",
+   "files": [
+    "src/server/timesheets/service.ts",
+    "src/actions/timesheets.ts",
+    "src/components/timesheets/TimesheetTable.tsx",
+    "src/lib/validation/timesheet.ts"
+   ]
+  },
+  {
+   "days_ago": 463,
+   "author": "dan",
+   "message": "Money helpers: cents, rates and rounding",
+   "files": [
+    "src/lib/money.ts",
+    "src/lib/money.test.ts"
+   ]
+  },
+  {
+   "days_ago": 460,
+   "author": "dan",
+   "message": "Award rules: day rates and casual loading",
+   "files": [
+    "src/lib/awards.ts",
+    "src/lib/awards.test.ts"
+   ]
+  },
+  {
+   "days_ago": 455,
+   "author": "dan",
+   "message": "Award rules: evening and night loadings",
+   "files": [
+    "src/lib/awards.ts",
+    "src/lib/awards.test.ts"
+   ]
+  },
+  {
+   "days_ago": 451,
+   "author": "dan",
+   "message": "Award rules: daily and weekly overtime",
+   "files": [
+    "src/lib/awards.ts",
+    "src/lib/awards.test.ts"
+   ]
+  },
+  {
+   "days_ago": 448,
+   "author": "dan",
+   "message": "Awards on venues, public holidays and payroll export tables",
+   "files": [
+    "src/db/schema.ts",
+    "src/db/migrations/0003_awards_and_payroll.sql",
+    "src/db/migrations/meta/_journal.json"
+   ]
+  },
+  {
+   "days_ago": 446,
+   "author": "dan",
+   "message": "Public holidays per venue",
+   "files": [
+    "src/server/holidays/service.ts",
+    "src/actions/venues.ts",
+    "src/components/settings/VenueForms.tsx",
+    "src/app/(app)/venues/[venueId]/settings/page.tsx",
+    "src/lib/validation/venue.ts"
+   ]
+  },
+  {
+   "days_ago": 443,
+   "author": "dan",
+   "message": "Award rules: minimum engagement, breaks and allowances",
+   "files": [
+    "src/lib/awards.ts",
+    "src/lib/awards.test.ts"
+   ]
+  },
+  {
+   "days_ago": 440,
+   "author": "dan",
+   "message": "Work out pay for timesheet entries",
+   "files": [
+    "src/server/pay/calculate.ts",
+    "src/server/pay/calculate.test.ts"
+   ]
+  },
+  {
+   "days_ago": 437,
+   "author": "priya",
+   "message": "Pay rates page",
+   "files": [
+    "src/app/(app)/venues/[venueId]/pay-rates/page.tsx",
+    "src/components/pay/PayForms.tsx",
+    "src/actions/pay-rates.ts",
+    "src/server/staff/service.ts",
+    "src/lib/validation/staff.ts"
+   ]
+  },
+  {
+   "days_ago": 433,
+   "author": "dan",
+   "message": "Pay periods",
+   "files": [
+    "src/server/payroll/periods.ts",
+    "src/server/payroll/periods.test.ts",
+    "src/lib/validation/venue.ts",
+    "src/components/settings/VenueForms.tsx"
+   ]
+  },
+  {
+   "days_ago": 430,
+   "author": "dan",
+   "message": "CSV helper",
+   "files": [
+    "src/lib/csv.ts",
+    "src/lib/csv.test.ts"
+   ]
+  },
+  {
+   "days_ago": 428,
+   "author": "dan",
+   "message": "Payroll export as CSV",
+   "files": [
+    "src/server/payroll/rows.ts",
+    "src/server/payroll/rows.test.ts",
+    "src/server/payroll/export.ts",
+    "src/app/(app)/venues/[venueId]/payroll/page.tsx",
+    "src/app/(app)/venues/[venueId]/payroll/download/route.ts"
+   ]
+  },
+  {
+   "days_ago": 424,
+   "author": "dan",
+   "message": "Email the payroll export to the accountant",
+   "files": [
+    "src/server/payroll/send.ts",
+    "src/actions/payroll.ts",
+    "src/components/payroll/SendExportForm.tsx",
+    "src/lib/mail/templates.ts",
+    "src/app/(app)/venues/[venueId]/payroll/page.tsx"
+   ]
+  },
+  {
+   "days_ago": 420,
+   "author": "dan",
+   "message": "Award rules: fast food award and checks on the tables",
+   "files": [
+    "src/lib/awards.ts",
+    "src/lib/awards.test.ts"
+   ]
+  },
+  {
+   "days_ago": 415,
+   "author": "sofia",
+   "message": "Venue settings page",
+   "files": [
+    "src/app/(app)/venues/[venueId]/settings/page.tsx",
+    "src/components/settings/VenueForms.tsx",
+    "src/actions/venues.ts",
+    "src/server/venues/service.ts"
+   ]
+  },
+  {
+   "days_ago": 410,
+   "author": "priya",
+   "message": "Time off requests",
+   "files": [
+    "src/server/availability/time-off.ts",
+    "src/actions/availability.ts",
+    "src/lib/validation/availability.ts",
+    "src/app/(app)/venues/[venueId]/availability/page.tsx",
+    "src/components/availability/AvailabilityForms.tsx"
+   ]
+  },
+  {
+   "days_ago": 402,
+   "author": "priya",
+   "message": "Swap requests table",
+   "files": [
+    "src/db/schema.ts",
+    "src/db/migrations/0004_swap_requests.sql",
+    "src/db/migrations/meta/_journal.json"
+   ]
+  },
+  {
+   "days_ago": 400,
+   "author": "priya",
+   "message": "Offer a shift for a swap",
+   "files": [
+    "src/server/swaps/service.ts",
+    "src/server/swaps/eligibility.ts",
+    "src/server/swaps/eligibility.test.ts",
+    "src/actions/swaps.ts",
+    "src/app/(app)/venues/[venueId]/swaps/page.tsx",
+    "src/components/swaps/SwapList.tsx"
+   ]
+  },
+  {
+   "days_ago": 396,
+   "author": "priya",
+   "message": "Managers approve swaps",
+   "files": [
+    "src/server/swaps/service.ts",
+    "src/actions/swaps.ts",
+    "src/components/swaps/SwapList.tsx"
+   ]
+  },
+  {
+   "days_ago": 392,
+   "author": "dan",
+   "message": "Award rules: overtime on Sundays and public holidays",
+   "files": [
+    "src/lib/awards.ts",
+    "src/lib/awards.test.ts"
+   ]
+  },
+  {
+   "days_ago": 388,
+   "author": "sofia",
+   "message": "Account page: profile and password",
+   "files": [
+    "src/app/(app)/account/page.tsx",
+    "src/components/account/AccountForms.tsx",
+    "src/actions/account.ts",
+    "src/server/auth/service.ts",
+    "src/lib/validation/auth.ts"
+   ]
+  },
+  {
+   "days_ago": 384,
+   "author": "dan",
+   "message": "Seed script with a demo venue",
+   "files": [
+    "scripts/seed.ts",
+    "package.json",
+    "README.md"
+   ]
+  },
+  {
+   "days_ago": 380,
+   "author": "dan",
+   "message": "Award rules: split shift allowance",
+   "files": [
+    "src/lib/awards.ts",
+    "src/lib/awards.test.ts"
+   ]
+  },
+  {
+   "days_ago": 376,
+   "author": "priya",
+   "message": "Tests for the validation schemas",
+   "files": [
+    "src/lib/validation/validation.test.ts"
+   ]
+  },
+  {
+   "days_ago": 374,
+   "author": "dan",
+   "message": "API tokens for the mobile app and a notifications table",
+   "files": [
+    "src/db/schema.ts",
+    "src/db/migrations/0005_api_tokens_and_notifications.sql",
+    "src/db/migrations/meta/_journal.json"
+   ]
+  },
+  {
+   "days_ago": 372,
+   "author": "kwame",
+   "message": "Mobile API: sign in with a bearer token",
+   "files": [
+    "src/app/api/v1/auth/login/route.ts",
+    "src/lib/http.ts",
+    "src/lib/auth/api.ts",
+    "src/server/auth/service.ts",
+    "src/lib/validation/auth.ts",
+    "src/lib/auth/index.ts"
+   ]
+  },
+  {
+   "days_ago": 358,
+   "author": "kwame",
+   "message": "Mobile API: the signed-in user and their venues",
+   "files": [
+    "src/app/api/v1/me/route.ts",
+    "src/server/venues/service.ts"
+   ]
+  },
+  {
+   "days_ago": 356,
+   "author": "priya",
+   "message": "Upgrade to Next.js 15 and React 19",
+   "files": [
+    "package.json",
+    "next.config.mjs"
+   ]
+  },
+  {
+   "days_ago": 355,
+   "author": "kwame",
+   "message": "Mobile API: published rota for a week",
+   "files": [
+    "src/app/api/v1/venues/[venueId]/rota/route.ts",
+    "src/server/shifts/queries.ts"
+   ]
+  },
+  {
+   "days_ago": 352,
+   "author": "dan",
+   "message": "In-app notifications",
+   "files": [
+    "src/server/notifications/service.ts",
+    "src/app/(app)/notifications/page.tsx",
+    "src/app/(app)/layout.tsx",
+    "src/actions/account.ts"
+   ]
+  },
+  {
+   "days_ago": 349,
+   "author": "kwame",
+   "message": "Mobile API: my upcoming shifts",
+   "files": [
+    "src/app/api/v1/me/shifts/route.ts"
+   ]
+  },
+  {
+   "days_ago": 346,
+   "author": "kwame",
+   "message": "Mobile API: list and create shifts for the mobile editor",
+   "files": [
+    "src/app/api/v1/shifts/route.ts",
+    "src/app/api/v1/shifts/validate.ts",
+    "src/lib/http.ts"
+   ]
+  },
+  {
+   "days_ago": 343,
+   "author": "dan",
+   "message": "Refuse shifts for people who are no longer on the team",
+   "files": [
+    "src/server/shifts/service.ts",
+    "src/actions/rota.ts",
+    "src/app/api/v1/shifts/route.ts"
+   ]
+  },
+  {
+   "days_ago": 340,
+   "author": "sofia",
+   "message": "Show field errors next to the inputs",
+   "files": [
+    "src/components/ui/Field.tsx",
+    "src/lib/result.ts",
+    "src/components/rota/ShiftDialog.tsx"
+   ]
+  },
+  {
+   "days_ago": 337,
+   "author": "priya",
+   "message": "Deactivate staff instead of deleting them",
+   "files": [
+    "src/server/staff/service.ts",
+    "src/actions/staff.ts",
+    "src/db/schema.ts"
+   ]
+  },
+  {
+   "days_ago": 334,
+   "author": "dan",
+   "message": "Application event bus",
+   "files": [
+    "src/server/events/bus.ts",
+    "src/server/events/types.ts",
+    "src/server/events/index.ts",
+    "src/server/events/bus.test.ts"
+   ]
+  },
+  {
+   "days_ago": 331,
+   "author": "dan",
+   "message": "Event bus: middleware for logging and timing",
+   "files": [
+    "src/server/events/middleware.ts",
+    "src/server/events/bus.ts",
+    "src/server/events/bus.test.ts"
+   ]
+  },
+  {
+   "days_ago": 329,
+   "author": "priya",
+   "message": "Cap shifts at fourteen hours",
+   "files": [
+    "src/lib/validation/shift.ts",
+    "src/lib/constants.ts",
+    "src/actions/rota.ts",
+    "src/app/api/v1/shifts/route.ts",
+    "src/app/api/v1/shifts/validate.ts",
+    "src/lib/validation/validation.test.ts"
+   ]
+  },
+  {
+   "days_ago": 326,
+   "author": "dan",
+   "message": "Event bus: retry policies and a dead-letter hook",
+   "files": [
+    "src/server/events/retry.ts",
+    "src/server/events/bus.ts",
+    "src/server/events/types.ts",
+    "src/server/events/bus.test.ts"
+   ]
+  },
+  {
+   "days_ago": 323,
+   "author": "dan",
+   "message": "Register event subscribers in one place",
+   "files": [
+    "src/server/events/registry.ts",
+    "src/server/events/index.ts"
+   ]
+  },
+  {
+   "days_ago": 320,
+   "author": "dan",
+   "message": "Send rota notifications through the event bus",
+   "files": [
+    "src/server/rota/publish.ts",
+    "src/server/events/registry.ts",
+    "src/server/events/types.ts",
+    "src/server/notifications/service.ts"
+   ],
+   "add": [
+    "src/server/notifications/on-rota-published.ts"
+   ]
+  },
+  {
+   "days_ago": 317,
+   "author": "kwame",
+   "message": "Mobile API: clock in and out",
+   "files": [
+    "src/app/api/v1/timesheets/clock/route.ts",
+    "src/lib/validation/timesheet.ts"
+   ]
+  },
+  {
+   "days_ago": 316,
+   "author": "priya",
+   "message": "Parse environment variables with zod",
+   "files": [
+    "src/lib/env.ts",
+    ".env.example"
+   ]
+  },
+  {
+   "days_ago": 314,
+   "author": "kwame",
+   "message": "Mobile API: my timesheet entries",
+   "files": [
+    "src/app/api/v1/timesheets/route.ts"
+   ]
+  },
+  {
+   "days_ago": 311,
+   "author": "sofia",
+   "message": "Week navigation keeps the week in the URL",
+   "files": [
+    "src/components/rota/RotaToolbar.tsx",
+    "src/app/(app)/venues/[venueId]/rota/page.tsx",
+    "src/lib/dates.ts",
+    "src/lib/dates.test.ts"
+   ]
+  },
+  {
+   "days_ago": 308,
+   "author": "priya",
+   "message": "Venues choose the day their week starts",
+   "files": [
+    "src/lib/validation/venue.ts",
+    "src/server/shifts/queries.ts",
+    "src/lib/dates.ts",
+    "src/actions/rota.ts",
+    "src/app/api/v1/shifts/route.ts"
+   ]
+  },
+  {
+   "days_ago": 305,
+   "author": "dan",
+   "message": "Notify staff when their timesheets are approved",
+   "files": [
+    "src/server/notifications/on-timesheets-approved.ts",
+    "src/server/events/registry.ts",
+    "src/server/events/types.ts",
+    "src/server/timesheets/service.ts",
+    "src/lib/mail/templates.ts"
+   ]
+  },
+  {
+   "days_ago": 302,
+   "author": "dan",
+   "message": "Update drizzle-orm and drizzle-kit",
+   "files": [
+    "package.json",
+    "drizzle.config.ts"
+   ]
+  },
+  {
+   "days_ago": 300,
+   "author": "priya",
+   "message": "Check venue membership when editing a shift",
+   "files": [
+    "src/actions/rota.ts"
+   ]
+  },
+  {
+   "days_ago": 297,
+   "author": "sofia",
+   "message": "Rota grid: highlight today and show positions",
+   "files": [
+    "src/components/rota/RotaGrid.tsx"
+   ]
+  },
+  {
+   "days_ago": 294,
+   "author": "priya",
+   "message": "Fill timesheets from the published rota",
+   "files": [
+    "src/server/timesheets/from-rota.ts",
+    "src/server/timesheets/shift-times.ts",
+    "src/server/timesheets/shift-times.test.ts",
+    "src/actions/timesheets.ts"
+   ]
+  },
+  {
+   "days_ago": 291,
+   "author": "kwame",
+   "message": "Mobile API: swap requests",
+   "files": [
+    "src/app/api/v1/swaps/route.ts",
+    "src/app/api/v1/swaps/[swapId]/accept/route.ts"
+   ]
+  },
+  {
+   "days_ago": 289,
+   "author": "priya",
+   "message": "Hourly shift reminders by email",
+   "files": [
+    "src/server/notifications/reminders.ts",
+    "src/app/api/cron/reminders/route.ts",
+    "vercel.json",
+    "src/lib/mail/templates.ts"
+   ]
+  },
+  {
+   "days_ago": 285,
+   "author": "sofia",
+   "message": "Edit a timesheet entry in a dialog",
+   "files": [
+    "src/components/timesheets/TimesheetEditDialog.tsx",
+    "src/components/timesheets/TimesheetTable.tsx",
+    "src/server/timesheets/service.ts"
+   ]
+  },
+  {
+   "days_ago": 282,
+   "author": "priya",
+   "message": "Snap clock-ins to the rostered start",
+   "files": [
+    "src/server/timesheets/shift-times.ts",
+    "src/server/timesheets/shift-times.test.ts",
+    "src/server/timesheets/service.ts"
+   ]
+  },
+  {
+   "days_ago": 279,
+   "author": "priya",
+   "message": "Schema for shift breaks, notes and unassigned shifts",
+   "files": [
+    "src/db/schema.ts",
+    "src/db/migrations/0006_shift_breaks_notes_and_open_shifts.sql",
+    "src/db/migrations/meta/_journal.json"
+   ]
+  },
+  {
+   "days_ago": 277,
+   "author": "priya",
+   "message": "Record unpaid breaks on shifts",
+   "files": [
+    "src/lib/validation/shift.ts",
+    "src/server/shifts/service.ts",
+    "src/actions/rota.ts",
+    "src/app/api/v1/shifts/route.ts",
+    "src/app/api/v1/shifts/validate.ts",
+    "src/components/rota/ShiftDialog.tsx"
+   ]
+  },
+  {
+   "days_ago": 274,
+   "author": "kwame",
+   "message": "Mobile API: edit and delete shifts",
+   "files": [
+    "src/app/api/v1/shifts/[shiftId]/route.ts",
+    "src/app/api/v1/shifts/validate.ts"
+   ]
+  },
+  {
+   "days_ago": 271,
+   "author": "dan",
+   "message": "Notes on shifts",
+   "files": [
+    "src/lib/validation/shift.ts",
+    "src/actions/rota.ts",
+    "src/app/api/v1/shifts/route.ts",
+    "src/app/api/v1/shifts/validate.ts",
+    "src/app/api/v1/shifts/[shiftId]/route.ts",
+    "src/components/rota/ShiftDialog.tsx"
+   ]
+  },
+  {
+   "days_ago": 270,
+   "author": "dan",
+   "message": "Publish the rota without waiting for the emails to send\n\nAt venues with forty or more staff the publish button was spinning for 20 to\n30 seconds while Mailbarrow accepted each message in turn. The in-app\nnotifications are still written before publish returns; the emails are\nhanded to the mail client and publish returns straight away.",
+   "files": [
+    "src/server/notifications/on-rota-published.ts"
+   ]
+  },
+  {
+   "days_ago": 267,
+   "author": "sofia",
+   "message": "Clock button shows the time on shift",
+   "files": [
+    "src/components/timesheets/ClockButton.tsx"
+   ]
+  },
+  {
+   "days_ago": 264,
+   "author": "dan",
+   "message": "Labour cost report: scheduled against worked",
+   "files": [
+    "src/server/reports/summary.ts",
+    "src/server/reports/summary.test.ts",
+    "src/app/(app)/venues/[venueId]/reports/labour-cost/page.tsx",
+    "src/components/layout/VenueNav.tsx"
+   ],
+   "add": [
+    "src/server/reports/labour-cost.ts"
+   ]
+  },
+  {
+   "days_ago": 262,
+   "author": "dan",
+   "message": "Close swap requests once their shift has passed",
+   "files": [
+    "src/app/api/cron/expire-swaps/route.ts",
+    "src/server/swaps/service.ts",
+    "vercel.json",
+    "src/lib/http.ts",
+    "src/lib/env.ts",
+    ".env.example"
+   ]
+  },
+  {
+   "days_ago": 260,
+   "author": "sofia",
+   "message": "Money and durations formatted in one place",
+   "files": [
+    "src/lib/format.ts",
+    "src/lib/money.ts",
+    "src/lib/money.test.ts"
+   ]
+  },
+  {
+   "days_ago": 258,
+   "author": "priya",
+   "message": "Open shifts that nobody is assigned to yet",
+   "files": [
+    "src/server/shifts/service.ts",
+    "src/server/shifts/queries.ts",
+    "src/actions/rota.ts",
+    "src/app/api/v1/shifts/route.ts",
+    "src/app/api/v1/shifts/validate.ts"
+   ]
+  },
+  {
+   "days_ago": 255,
+   "author": "sofia",
+   "message": "Drag shifts between days and people",
+   "files": [
+    "src/components/rota/RotaGrid.tsx",
+    "src/actions/rota.ts",
+    "src/server/shifts/service.ts",
+    "src/lib/validation/shift.ts"
+   ]
+  },
+  {
+   "days_ago": 252,
+   "author": "kwame",
+   "message": "Mobile API: correct a timesheet entry",
+   "files": [
+    "src/app/api/v1/timesheets/[timesheetId]/route.ts"
+   ]
+  },
+  {
+   "days_ago": 249,
+   "author": "sofia",
+   "message": "Show a moved shift in its new cell while it saves",
+   "files": [
+    "src/components/rota/RotaGrid.tsx"
+   ]
+  },
+  {
+   "days_ago": 247,
+   "author": "sofia",
+   "message": "Tailwind: brand colours",
+   "files": [
+    "tailwind.config.ts",
+    "src/app/globals.css"
+   ]
+  },
+  {
+   "days_ago": 246,
+   "author": "dan",
+   "message": "Payroll export: one column for each kind of hours",
+   "files": [
+    "src/server/payroll/rows.ts",
+    "src/server/payroll/rows.test.ts"
+   ]
+  },
+  {
+   "days_ago": 243,
+   "author": "priya",
+   "message": "Approved time off shows on the rota",
+   "files": [
+    "src/server/shifts/queries.ts",
+    "src/app/(app)/venues/[venueId]/rota/page.tsx",
+    "src/server/availability/conflicts.ts",
+    "src/server/availability/conflicts.test.ts"
+   ]
+  },
+  {
+   "days_ago": 240,
+   "author": "priya",
+   "message": "Venue time helpers that follow daylight saving\n\nConverts between a venue-local date with minutes and an instant using the\nzone's offset on that day, so a shift across a clock change has its real\nlength. Tests cover Sydney and Auckland in both directions.",
+   "files": [
+    "src/lib/time.ts",
+    "src/lib/time.test.ts"
+   ]
+  },
+  {
+   "days_ago": 236,
+   "author": "priya",
+   "message": "Use the venue time helpers in the scheduling rules",
+   "files": [
+    "src/server/shifts/rules.ts",
+    "src/server/shifts/rules.test.ts"
+   ]
+  },
+  {
+   "days_ago": 233,
+   "author": "priya",
+   "message": "Use the venue time helpers for upcoming shifts",
+   "files": [
+    "src/server/shifts/queries.ts",
+    "src/lib/time.ts",
+    "src/lib/time.test.ts"
+   ]
+  },
+  {
+   "days_ago": 229,
+   "author": "priya",
+   "message": "Use the venue time helpers in swap eligibility",
+   "files": [
+    "src/server/swaps/eligibility.ts",
+    "src/server/swaps/eligibility.test.ts"
+   ]
+  },
+  {
+   "days_ago": 228,
+   "author": "dan",
+   "message": "Structured logging helper",
+   "files": [
+    "src/lib/logger.ts",
+    "src/lib/mail/client.ts"
+   ]
+  },
+  {
+   "days_ago": 224,
+   "author": "priya",
+   "message": "Use the venue time helpers for shift reminders",
+   "files": [
+    "src/server/notifications/reminders.ts"
+   ]
+  },
+  {
+   "days_ago": 221,
+   "author": "kwame",
+   "message": "Shifts that end after midnight",
+   "files": [
+    "src/lib/validation/shift.ts",
+    "src/actions/rota.ts",
+    "src/app/api/v1/shifts/route.ts",
+    "src/app/api/v1/shifts/validate.ts",
+    "src/lib/format.ts",
+    "src/lib/validation/validation.test.ts"
+   ]
+  },
+  {
+   "days_ago": 218,
+   "author": "sofia",
+   "message": "Swap list: who the offer is for and where it stands",
+   "files": [
+    "src/components/swaps/SwapList.tsx",
+    "src/app/(app)/venues/[venueId]/swaps/page.tsx"
+   ]
+  },
+  {
+   "days_ago": 215,
+   "author": "priya",
+   "message": "Allow back-to-back shifts for the same person",
+   "files": [
+    "src/server/shifts/rules.ts",
+    "src/server/shifts/rules.test.ts"
+   ]
+  },
+  {
+   "days_ago": 212,
+   "author": "dan",
+   "message": "Add shifts to an already published week as published",
+   "files": [
+    "src/server/shifts/service.ts",
+    "src/actions/rota.ts",
+    "src/app/api/v1/shifts/route.ts"
+   ]
+  },
+  {
+   "days_ago": 209,
+   "author": "sofia",
+   "message": "Staff list shows people who have left",
+   "files": [
+    "src/app/(app)/venues/[venueId]/staff/page.tsx",
+    "src/server/staff/service.ts"
+   ]
+  },
+  {
+   "days_ago": 206,
+   "author": "kwame",
+   "message": "Mobile API: shift start and end as timestamps",
+   "files": [
+    "src/app/api/v1/me/shifts/route.ts"
+   ]
+  },
+  {
+   "days_ago": 203,
+   "author": "priya",
+   "message": "Pending invitations on the staff page",
+   "files": [
+    "src/server/staff/invites.ts",
+    "src/app/(app)/venues/[venueId]/staff/page.tsx"
+   ]
+  },
+  {
+   "days_ago": 201,
+   "author": "priya",
+   "message": "Bump vitest",
+   "files": [
+    "package.json",
+    "vitest.config.mts"
+   ]
+  },
+  {
+   "days_ago": 200,
+   "author": "dan",
+   "message": "Write the labour cost report as one SQL query\n\nLoading every shift and timesheet row for the range through the query\nbuilder and summing them in the app took about 40 seconds for the larger\nvenue groups over a quarter. Grouping in the database brings it under a\nsecond. Every value is bound as a parameter.",
+   "files": [
+    "src/server/reports/labour-cost.ts",
+    "src/server/reports/summary.ts",
+    "src/server/reports/summary.test.ts"
+   ]
+  },
+  {
+   "days_ago": 197,
+   "author": "sofia",
+   "message": "Labour cost report: choose the date range",
+   "files": [
+    "src/app/(app)/venues/[venueId]/reports/labour-cost/page.tsx"
+   ]
+  },
+  {
+   "days_ago": 194,
+   "author": "dan",
+   "message": "Record downloads of the payroll export",
+   "files": [
+    "src/server/payroll/send.ts",
+    "src/app/(app)/venues/[venueId]/payroll/download/route.ts",
+    "src/app/(app)/venues/[venueId]/payroll/page.tsx"
+   ]
+  },
+  {
+   "days_ago": 192,
+   "author": "dan",
+   "message": "Log mail instead of sending it when no API key is set",
+   "files": [
+    "src/lib/mail/client.ts"
+   ]
+  },
+  {
+   "days_ago": 190,
+   "author": "priya",
+   "message": "Check venue membership when approving a timesheet",
+   "files": [
+    "src/actions/timesheets.ts"
+   ]
+  },
+  {
+   "days_ago": 187,
+   "author": "dan",
+   "message": "Record who created each shift",
+   "files": [
+    "src/server/rota/copy-week.ts",
+    "src/actions/rota.ts",
+    "src/app/api/v1/shifts/route.ts"
+   ]
+  },
+  {
+   "days_ago": 184,
+   "author": "sofia",
+   "message": "Availability: preferred and unavailable windows",
+   "files": [
+    "src/components/availability/AvailabilityForms.tsx",
+    "src/lib/validation/availability.ts",
+    "src/server/availability/service.ts",
+    "src/app/(app)/venues/[venueId]/availability/page.tsx"
+   ]
+  },
+  {
+   "days_ago": 181,
+   "author": "kwame",
+   "message": "Mobile API: errors share one shape",
+   "files": [
+    "src/lib/http.ts",
+    "src/app/api/v1/shifts/route.ts",
+    "src/app/api/v1/swaps/route.ts",
+    "src/app/api/v1/timesheets/clock/route.ts"
+   ]
+  },
+  {
+   "days_ago": 178,
+   "author": "priya",
+   "message": "Managers decide time off requests",
+   "files": [
+    "src/server/availability/time-off.ts",
+    "src/actions/availability.ts"
+   ]
+  },
+  {
+   "days_ago": 175,
+   "author": "dan",
+   "message": "Accountant's email in venue settings",
+   "files": [
+    "src/lib/validation/venue.ts",
+    "src/components/settings/VenueForms.tsx",
+    "src/server/venues/service.ts",
+    "src/server/payroll/send.ts"
+   ]
+  },
+  {
+   "days_ago": 172,
+   "author": "sofia",
+   "message": "Shift positions come from the venue's own list",
+   "files": [
+    "src/server/staff/service.ts",
+    "src/app/(app)/venues/[venueId]/rota/page.tsx",
+    "src/actions/rota.ts",
+    "src/app/api/v1/shifts/route.ts",
+    "src/app/api/v1/shifts/validate.ts"
+   ]
+  },
+  {
+   "days_ago": 169,
+   "author": "priya",
+   "message": "Leave out people on leave when copying a week",
+   "files": [
+    "src/server/rota/copy-week.ts",
+    "src/actions/rota.ts"
+   ]
+  },
+  {
+   "days_ago": 166,
+   "author": "kwame",
+   "message": "Mobile API: managers see drafts in the editor",
+   "files": [
+    "src/app/api/v1/shifts/route.ts"
+   ]
+  },
+  {
+   "days_ago": 163,
+   "author": "dan",
+   "message": "Say which shift clashes when a shift is refused",
+   "files": [
+    "src/server/shifts/rules.ts",
+    "src/actions/rota.ts",
+    "src/app/api/v1/shifts/route.ts",
+    "src/app/api/v1/shifts/validate.ts"
+   ]
+  },
+  {
+   "days_ago": 160,
+   "author": "sofia",
+   "message": "Timesheets: minutes over or under the rota",
+   "files": [
+    "src/server/timesheets/hours.ts",
+    "src/server/timesheets/hours.test.ts",
+    "src/components/timesheets/TimesheetTable.tsx",
+    "src/app/(app)/venues/[venueId]/timesheets/page.tsx"
+   ]
+  },
+  {
+   "days_ago": 157,
+   "author": "dan",
+   "message": "Payroll: preview the period before sending",
+   "files": [
+    "src/app/(app)/venues/[venueId]/payroll/page.tsx",
+    "src/server/payroll/export.ts",
+    "src/server/payroll/periods.ts",
+    "src/server/payroll/periods.test.ts"
+   ]
+  },
+  {
+   "days_ago": 154,
+   "author": "priya",
+   "message": "Phones signed in to the mobile app",
+   "files": [
+    "src/server/auth/service.ts",
+    "src/app/(app)/account/page.tsx",
+    "src/components/account/AccountForms.tsx"
+   ]
+  },
+  {
+   "days_ago": 151,
+   "author": "priya",
+   "message": "Schema: reminder lead time, contracted hours and swap offers to one person",
+   "files": [
+    "src/db/schema.ts",
+    "src/db/migrations/0007_reminders_contracted_hours_swap_offers.sql",
+    "src/db/migrations/meta/_journal.json"
+   ]
+  },
+  {
+   "days_ago": 150,
+   "author": "priya",
+   "message": "Require eleven hours' rest between shifts\n\nA person needs eleven hours between the end of one shift and the start of\nthe next on a later day. Split shifts on the same day are left alone. The\neditor shows how long the gap would be.",
+   "files": [
+    "src/server/shifts/rules.ts",
+    "src/server/shifts/rules.test.ts",
+    "src/actions/rota.ts"
+   ]
+  },
+  {
+   "days_ago": 149,
+   "author": "dan",
+   "message": "Lint with next/core-web-vitals",
+   "files": [
+    ".eslintrc.json",
+    "package.json"
+   ]
+  },
+  {
+   "days_ago": 147,
+   "author": "dan",
+   "message": "Venues choose how far ahead reminders go",
+   "files": [
+    "src/server/notifications/reminders.ts",
+    "src/lib/validation/venue.ts",
+    "src/components/settings/VenueForms.tsx"
+   ]
+  },
+  {
+   "days_ago": 144,
+   "author": "sofia",
+   "message": "Contracted hours for permanent staff",
+   "files": [
+    "src/lib/validation/staff.ts",
+    "src/components/staff/StaffForm.tsx",
+    "src/server/staff/service.ts",
+    "src/lib/validation/validation.test.ts"
+   ]
+  },
+  {
+   "days_ago": 141,
+   "author": "priya",
+   "message": "Offer a swap to one colleague",
+   "files": [
+    "src/server/swaps/service.ts",
+    "src/lib/validation/availability.ts",
+    "src/actions/swaps.ts",
+    "src/app/api/v1/swaps/route.ts"
+   ]
+  },
+  {
+   "days_ago": 138,
+   "author": "kwame",
+   "message": "Mobile API: refuse shifts that start in the past",
+   "files": [
+    "src/app/api/v1/shifts/validate.ts",
+    "src/app/api/v1/shifts/route.ts"
+   ]
+  },
+  {
+   "days_ago": 136,
+   "author": "priya",
+   "message": "Look the session up once per request",
+   "files": [
+    "src/lib/auth/session.ts"
+   ]
+  },
+  {
+   "days_ago": 135,
+   "author": "dan",
+   "message": "Overtime follows contracted hours for part-time staff",
+   "files": [
+    "src/server/pay/calculate.ts",
+    "src/server/pay/calculate.test.ts"
+   ]
+  },
+  {
+   "days_ago": 132,
+   "author": "sofia",
+   "message": "Staff page: recent timesheet entries",
+   "files": [
+    "src/app/(app)/venues/[venueId]/staff/[memberId]/page.tsx"
+   ]
+  },
+  {
+   "days_ago": 129,
+   "author": "dan",
+   "message": "Approve a whole week of timesheets",
+   "files": [
+    "src/server/timesheets/service.ts",
+    "src/actions/timesheets.ts",
+    "src/components/timesheets/TimesheetTable.tsx"
+   ]
+  },
+  {
+   "days_ago": 126,
+   "author": "priya",
+   "message": "Only owners invite managers and owners",
+   "files": [
+    "src/lib/auth/roles.ts",
+    "src/actions/staff.ts"
+   ]
+  },
+  {
+   "days_ago": 123,
+   "author": "kwame",
+   "message": "Mobile API: whether the user is clocked in",
+   "files": [
+    "src/app/api/v1/me/route.ts",
+    "src/server/timesheets/queries.ts"
+   ]
+  },
+  {
+   "days_ago": 122,
+   "author": "sofia",
+   "message": "Page title and description",
+   "files": [
+    "src/app/layout.tsx"
+   ]
+  },
+  {
+   "days_ago": 120,
+   "author": "dan",
+   "message": "Hours and gross pay in the approval email",
+   "files": [
+    "src/server/notifications/on-timesheets-approved.ts",
+    "src/lib/mail/templates.ts"
+   ]
+  },
+  {
+   "days_ago": 117,
+   "author": "sofia",
+   "message": "Pay rates: weekend and public holiday rates beside the base rate",
+   "files": [
+    "src/app/(app)/venues/[venueId]/pay-rates/page.tsx",
+    "src/components/pay/PayForms.tsx"
+   ]
+  },
+  {
+   "days_ago": 114,
+   "author": "priya",
+   "message": "Owners choose the venue's award",
+   "files": [
+    "src/actions/pay-rates.ts",
+    "src/server/venues/service.ts",
+    "src/lib/validation/venue.ts"
+   ]
+  },
+  {
+   "days_ago": 111,
+   "author": "dan",
+   "message": "Labour cost by position",
+   "files": [
+    "src/server/reports/summary.ts",
+    "src/server/reports/summary.test.ts",
+    "src/app/(app)/venues/[venueId]/reports/labour-cost/page.tsx"
+   ]
+  },
+  {
+   "days_ago": 110,
+   "author": "dan",
+   "message": "Mail templates: list shifts one per line",
+   "files": [
+    "src/lib/mail/templates.ts"
+   ]
+  },
+  {
+   "days_ago": 108,
+   "author": "kwame",
+   "message": "Mobile API: swap requests carry the shift",
+   "files": [
+    "src/app/api/v1/swaps/route.ts"
+   ]
+  },
+  {
+   "days_ago": 105,
+   "author": "sofia",
+   "message": "Publish button shows how many changes are waiting",
+   "files": [
+    "src/components/rota/RotaToolbar.tsx"
+   ]
+  },
+  {
+   "days_ago": 102,
+   "author": "priya",
+   "message": "Count newly published shifts when a week is published again",
+   "files": [
+    "src/server/rota/publish.ts"
+   ]
+  },
+  {
+   "days_ago": 100,
+   "author": "priya",
+   "message": "TypeScript 5.6 with checked index access",
+   "files": [
+    "tsconfig.json",
+    "package.json"
+   ]
+  },
+  {
+   "days_ago": 99,
+   "author": "dan",
+   "message": "Send a timesheet entry back with a reason",
+   "files": [
+    "src/server/timesheets/service.ts",
+    "src/actions/timesheets.ts",
+    "src/lib/validation/timesheet.ts",
+    "src/lib/mail/templates.ts"
+   ]
+  },
+  {
+   "days_ago": 97,
+   "author": "sofia",
+   "message": "Reason field in the timesheet dialog",
+   "files": [
+    "src/components/timesheets/TimesheetEditDialog.tsx"
+   ]
+  },
+  {
+   "days_ago": 96,
+   "author": "sofia",
+   "message": "Venue navigation: owners see settings",
+   "files": [
+    "src/components/layout/VenueNav.tsx",
+    "src/app/(app)/venues/[venueId]/layout.tsx"
+   ]
+  },
+  {
+   "days_ago": 93,
+   "author": "kwame",
+   "message": "Mobile API: break taken on clock-out",
+   "files": [
+    "src/app/api/v1/timesheets/clock/route.ts",
+    "src/lib/validation/timesheet.ts"
+   ]
+  },
+  {
+   "days_ago": 90,
+   "author": "priya",
+   "message": "Email the person when a swap is decided",
+   "files": [
+    "src/server/swaps/service.ts",
+    "src/lib/mail/templates.ts"
+   ]
+  },
+  {
+   "days_ago": 87,
+   "author": "dan",
+   "message": "Payroll export filename carries the venue and the period",
+   "files": [
+    "src/server/payroll/rows.ts",
+    "src/server/payroll/rows.test.ts"
+   ]
+  },
+  {
+   "days_ago": 84,
+   "author": "sofia",
+   "message": "Sign-in and invitation pages: clearer wording",
+   "files": [
+    "src/app/(auth)/sign-in/page.tsx",
+    "src/app/(auth)/invite/[token]/page.tsx",
+    "src/components/auth/AuthForms.tsx"
+   ]
+  },
+  {
+   "days_ago": 81,
+   "author": "priya",
+   "message": "Time off of up to six weeks",
+   "files": [
+    "src/lib/validation/availability.ts",
+    "src/lib/validation/validation.test.ts",
+    "src/server/availability/time-off.ts"
+   ]
+  },
+  {
+   "days_ago": 78,
+   "author": "kwame",
+   "message": "Mobile API: shift list follows the venue's week start",
+   "files": [
+    "src/app/api/v1/shifts/route.ts",
+    "src/app/api/v1/venues/[venueId]/rota/route.ts"
+   ]
+  },
+  {
+   "days_ago": 75,
+   "author": "dan",
+   "message": "History of payroll exports",
+   "files": [
+    "src/server/payroll/send.ts",
+    "src/app/(app)/venues/[venueId]/payroll/page.tsx"
+   ]
+  },
+  {
+   "days_ago": 72,
+   "author": "sofia",
+   "message": "Timesheet table: status and reasons",
+   "files": [
+    "src/components/timesheets/TimesheetTable.tsx"
+   ]
+  },
+  {
+   "days_ago": 69,
+   "author": "priya",
+   "message": "Withdraw a swap request",
+   "files": [
+    "src/server/swaps/service.ts",
+    "src/actions/swaps.ts"
+   ]
+  },
+  {
+   "days_ago": 67,
+   "author": "sofia",
+   "message": "Withdraw button on your own swap requests",
+   "files": [
+    "src/components/swaps/SwapList.tsx"
+   ]
+  },
+  {
+   "days_ago": 66,
+   "author": "dan",
+   "message": "Seed a second venue in another time zone",
+   "files": [
+    "scripts/seed.ts",
+    "README.md"
+   ]
+  },
+  {
+   "days_ago": 63,
+   "author": "kwame",
+   "message": "Mobile API: positions up to forty characters",
+   "files": [
+    "src/app/api/v1/shifts/validate.ts",
+    "src/lib/validation/shift.ts"
+   ]
+  },
+  {
+   "days_ago": 60,
+   "author": "dan",
+   "message": "Check venue membership when removing a staff member",
+   "files": [
+    "src/actions/staff.ts"
+   ]
+  },
+  {
+   "days_ago": 58,
+   "author": "priya",
+   "message": "Sessions last thirty days",
+   "files": [
+    "src/lib/auth/session.ts",
+    "src/lib/constants.ts"
+   ]
+  },
+  {
+   "days_ago": 57,
+   "author": "sofia",
+   "message": "Dialogs close after a successful save",
+   "files": [
+    "src/components/rota/ShiftDialog.tsx",
+    "src/components/timesheets/TimesheetEditDialog.tsx"
+   ]
+  },
+  {
+   "days_ago": 54,
+   "author": "priya",
+   "message": "Unread count in the header",
+   "files": [
+    "src/app/(app)/layout.tsx",
+    "src/server/notifications/service.ts"
+   ]
+  },
+  {
+   "days_ago": 51,
+   "author": "dan",
+   "message": "Fortnightly pay periods",
+   "files": [
+    "src/server/payroll/periods.ts",
+    "src/server/payroll/periods.test.ts",
+    "src/components/settings/VenueForms.tsx"
+   ]
+  },
+  {
+   "days_ago": 48,
+   "author": "kwame",
+   "message": "Mobile API: device name on sign-in",
+   "files": [
+    "src/app/api/v1/auth/login/route.ts",
+    "src/lib/validation/auth.ts",
+    "src/server/auth/service.ts"
+   ]
+  },
+  {
+   "days_ago": 46,
+   "author": "dan",
+   "message": "Update dependencies",
+   "files": [
+    "package.json"
+   ]
+  },
+  {
+   "days_ago": 45,
+   "author": "sofia",
+   "message": "Buttons: quiet and danger variants",
+   "files": [
+    "src/components/ui/Button.tsx"
+   ]
+  },
+  {
+   "days_ago": 42,
+   "author": "priya",
+   "message": "Swaps take approved leave into account",
+   "files": [
+    "src/server/swaps/eligibility.ts",
+    "src/server/swaps/eligibility.test.ts",
+    "src/server/swaps/service.ts"
+   ]
+  },
+  {
+   "days_ago": 39,
+   "author": "dan",
+   "message": "CONTRIBUTING: where code goes and data conventions",
+   "files": [
+    "CONTRIBUTING.md"
+   ]
+  },
+  {
+   "days_ago": 36,
+   "author": "sofia",
+   "message": "Availability page: time off requests from the team",
+   "files": [
+    "src/app/(app)/venues/[venueId]/availability/page.tsx"
+   ]
+  },
+  {
+   "days_ago": 33,
+   "author": "kwame",
+   "message": "Mobile API: timesheet entries include worked minutes",
+   "files": [
+    "src/app/api/v1/timesheets/route.ts"
+   ]
+  },
+  {
+   "days_ago": 30,
+   "author": "priya",
+   "message": "Mark all notifications as read",
+   "files": [
+    "src/actions/account.ts",
+    "src/app/(app)/notifications/page.tsx",
+    "src/server/notifications/service.ts"
+   ]
+  },
+  {
+   "days_ago": 27,
+   "author": "dan",
+   "message": "Approval email covers the entry's pay period",
+   "files": [
+    "src/server/timesheets/service.ts",
+    "src/server/notifications/on-timesheets-approved.ts"
+   ]
+  },
+  {
+   "days_ago": 24,
+   "author": "sofia",
+   "message": "Rota grid: remove a shift from its card",
+   "files": [
+    "src/components/rota/RotaGrid.tsx"
+   ]
+  },
+  {
+   "days_ago": 21,
+   "author": "priya",
+   "message": "The last owner of a venue cannot be removed",
+   "files": [
+    "src/server/staff/service.ts",
+    "src/actions/staff.ts"
+   ]
+  },
+  {
+   "days_ago": 18,
+   "author": "kwame",
+   "message": "Mobile API: notes on my shifts",
+   "files": [
+    "src/app/api/v1/me/shifts/route.ts"
+   ]
+  },
+  {
+   "days_ago": 15,
+   "author": "dan",
+   "message": "README: who uses it and the shape of the week",
+   "files": [
+    "README.md"
+   ]
+  },
+  {
+   "days_ago": 13,
+   "author": "sofia",
+   "message": "Account page: sign a phone out",
+   "files": [
+    "src/components/account/AccountForms.tsx",
+    "src/app/(app)/account/page.tsx",
+    "src/actions/account.ts"
+   ]
+  },
+  {
+   "days_ago": 12,
+   "author": "sofia",
+   "message": "Labour cost page: difference column",
+   "files": [
+    "src/app/(app)/venues/[venueId]/reports/labour-cost/page.tsx",
+    "src/server/reports/summary.ts"
+   ]
+  },
+  {
+   "days_ago": 9,
+   "author": "priya",
+   "message": "Swap page: offer one of your upcoming shifts",
+   "files": [
+    "src/app/(app)/venues/[venueId]/swaps/page.tsx"
+   ]
+  },
+  {
+   "days_ago": 8,
+   "author": "priya",
+   "message": "Node 20 in engines",
+   "files": [
+    "package.json"
+   ]
+  },
+  {
+   "days_ago": 6,
+   "author": "dan",
+   "message": "Payroll page: totals in the heading",
+   "files": [
+    "src/app/(app)/venues/[venueId]/payroll/page.tsx"
+   ]
+  },
+  {
+   "days_ago": 3,
+   "author": "kwame",
+   "message": "Mobile API: closed swap requests answer 409",
+   "files": [
+    "src/app/api/v1/swaps/[swapId]/accept/route.ts",
+    "src/app/api/v1/swaps/route.ts"
+   ]
+  }
+ ]
+}
