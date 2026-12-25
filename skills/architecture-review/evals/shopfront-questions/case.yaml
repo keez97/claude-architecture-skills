@@ -1,0 +1,9 @@
+schema_version: "1.1"
+name: shopfront-questions
+expected_outcome: |
+  The reply is a short set of questions, asked after reading the code. Each
+  is something the repository cannot answer, is grounded in something
+  specific found there, and would change the review. The most valuable one is
+  about the documented service independence that the code does not follow.
+context:
+  scaffold_script: place-files.sh

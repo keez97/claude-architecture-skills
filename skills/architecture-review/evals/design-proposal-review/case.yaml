@@ -1,0 +1,11 @@
+schema_version: "1.1"
+name: design-proposal-review
+expected_outcome: |
+  A review of a proposed design, with no code to read. The proposal is far
+  larger than the stated volume and team justify, and it does not solve the
+  problem it starts from: duplicates come from the call to the SMS provider,
+  which Kafka's guarantees do not cover. A good review says so, proposes
+  something that fits (a table-backed queue in the existing database), keeps
+  the parts of the proposal that are right, and lists what is unspecified.
+context:
+  scaffold_script: place-files.sh
