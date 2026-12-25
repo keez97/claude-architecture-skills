@@ -94,7 +94,8 @@ def collect(out_dir, name, result_path, arm):
             (outputs / "review.md").write_text(reply or "(no reply captured)\n")
 
             workspace = Path(run.get("tracePath") or "").parent.parent / "home" / "cwd"
-            principles = workspace / PRINCIPLES
+            found = sorted((workspace / "docs").glob("**/principles.md"))
+            principles = found[0] if found else workspace / PRINCIPLES
             if principles.is_file():
                 (outputs / "principles.md").write_text(principles.read_text())
 
