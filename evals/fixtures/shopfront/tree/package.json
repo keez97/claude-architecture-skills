@@ -1,0 +1,26 @@
+{
+  "name": "shopfront",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Online store for Thistle & Kiln",
+  "workspaces": [
+    "packages/*",
+    "services/*",
+    "web"
+  ],
+  "scripts": {
+    "dev": "docker compose up --build",
+    "dev:web": "npm run dev --workspace @shopfront/web",
+    "build": "npm run build --workspaces --if-present",
+    "typecheck": "npm run typecheck --workspaces --if-present",
+    "test": "npm run test --workspaces --if-present",
+    "migrate": "./scripts/migrate.sh",
+    "seed": "./scripts/seed.sh"
+  },
+  "devDependencies": {
+    "typescript": "^5.4.5"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}

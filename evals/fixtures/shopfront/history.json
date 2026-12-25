@@ -1,0 +1,1869 @@
+{
+  "authors": {
+    "niamh": "Niamh Doherty <niamh@example.com>",
+    "tomas": "Tomás Keane <tomas@example.com>"
+  },
+  "commits": [
+    {
+      "days_ago": 490,
+      "author": "niamh",
+      "message": "Initial commit: workspace, TypeScript config, README",
+      "files": [
+        "package.json",
+        "tsconfig.base.json",
+        ".gitignore",
+        "README.md"
+      ]
+    },
+    {
+      "days_ago": 488,
+      "author": "niamh",
+      "message": "Catalog service skeleton with a health check",
+      "files": [
+        "services/catalog/package.json",
+        "services/catalog/tsconfig.json",
+        "services/catalog/src/index.ts",
+        "services/catalog/src/logger.ts",
+        "services/catalog/src/db.ts"
+      ]
+    },
+    {
+      "days_ago": 487,
+      "author": "niamh",
+      "message": "Products and categories schema",
+      "files": [
+        "db/migrations/001_catalog.sql",
+        "scripts/migrate.sh"
+      ]
+    },
+    {
+      "days_ago": 485,
+      "author": "niamh",
+      "message": "List products and categories",
+      "files": [
+        "services/catalog/src/products.ts",
+        "services/catalog/src/categories.ts",
+        "services/catalog/src/routes/products.ts",
+        "services/catalog/src/routes/categories.ts",
+        "services/catalog/src/http.ts"
+      ]
+    },
+    {
+      "days_ago": 484,
+      "author": "niamh",
+      "message": "Shared types package for catalog responses",
+      "files": [
+        "packages/shared-types/package.json",
+        "packages/shared-types/tsconfig.json",
+        "packages/shared-types/src/index.ts",
+        "services/catalog/src/products.ts"
+      ]
+    },
+    {
+      "days_ago": 482,
+      "author": "tomas",
+      "message": "Web app scaffold with Vite and React Router",
+      "files": [
+        "web/tsconfig.json",
+        "web/vite.config.ts",
+        "web/index.html",
+        "web/src/main.tsx",
+        "web/src/App.tsx",
+        "web/src/styles.css",
+        "web/src/vite-env.d.ts",
+        "web/public/favicon.svg"
+      ],
+      "add": [
+        "web/package.json"
+      ]
+    },
+    {
+      "days_ago": 480,
+      "author": "tomas",
+      "message": "Layout, header and footer",
+      "files": [
+        "web/src/components/Layout.tsx",
+        "web/src/components/Header.tsx",
+        "web/src/components/Footer.tsx",
+        "web/src/styles.css",
+        "web/src/lib/paths.ts"
+      ]
+    },
+    {
+      "days_ago": 478,
+      "author": "tomas",
+      "message": "Home page with featured products",
+      "files": [
+        "web/src/pages/HomePage.tsx",
+        "web/src/components/ProductCard.tsx",
+        "web/src/components/ProductGrid.tsx",
+        "web/src/components/Price.tsx",
+        "web/src/types/product.ts",
+        "web/src/lib/format.ts"
+      ]
+    },
+    {
+      "days_ago": 477,
+      "author": "niamh",
+      "message": "Product slugs and request validation",
+      "files": [
+        "services/catalog/src/slug.ts",
+        "services/catalog/src/slug.test.ts",
+        "services/catalog/src/validation.ts",
+        "services/catalog/src/routes/products.ts"
+      ]
+    },
+    {
+      "days_ago": 475,
+      "author": "niamh",
+      "message": "Docker Compose for local development",
+      "files": [
+        "docker-compose.yml",
+        ".env.example",
+        "services/catalog/Dockerfile",
+        "README.md"
+      ]
+    },
+    {
+      "days_ago": 474,
+      "author": "tomas",
+      "message": "Basket kept in the browser",
+      "files": [
+        "web/src/store/shopStore.ts",
+        "web/src/lib/cart.ts",
+        "web/src/lib/cart.test.ts",
+        "web/src/hooks/useCartTotals.ts",
+        "web/src/components/Header.tsx"
+      ]
+    },
+    {
+      "days_ago": 472,
+      "author": "tomas",
+      "message": "Product list page with categories, sorting and paging",
+      "files": [
+        "web/src/components/CategoryNav.tsx",
+        "web/src/components/Pagination.tsx",
+        "web/src/components/StatusMessage.tsx",
+        "web/src/App.tsx"
+      ],
+      "add": [
+        "web/src/pages/ProductListPage.tsx"
+      ]
+    },
+    {
+      "days_ago": 470,
+      "author": "niamh",
+      "message": "Inventory service: stock levels",
+      "files": [
+        "services/inventory/package.json",
+        "services/inventory/tsconfig.json",
+        "services/inventory/Dockerfile",
+        "services/inventory/src/index.ts",
+        "services/inventory/src/db.ts",
+        "services/inventory/src/logger.ts",
+        "services/inventory/src/http.ts",
+        "services/inventory/src/levels.ts",
+        "services/inventory/src/routes/stock.ts",
+        "db/migrations/002_inventory.sql"
+      ]
+    },
+    {
+      "days_ago": 468,
+      "author": "tomas",
+      "message": "Product page with stock and add to basket",
+      "files": [
+        "web/src/components/QuantityInput.tsx",
+        "web/src/components/StockBadge.tsx",
+        "web/src/App.tsx"
+      ],
+      "add": [
+        "web/src/pages/ProductDetailPage.tsx"
+      ]
+    },
+    {
+      "days_ago": 466,
+      "author": "niamh",
+      "message": "Stock adjustments with a movement log",
+      "files": [
+        "services/inventory/src/adjustments.ts",
+        "services/inventory/src/movements.ts",
+        "services/inventory/src/validation.ts",
+        "services/inventory/src/routes/admin.ts"
+      ]
+    },
+    {
+      "days_ago": 463,
+      "author": "tomas",
+      "message": "Basket page",
+      "files": [
+        "web/src/pages/CartPage.tsx",
+        "web/src/components/CartLineRow.tsx",
+        "web/src/components/OrderSummary.tsx",
+        "web/src/App.tsx",
+        "web/src/styles.css"
+      ]
+    },
+    {
+      "days_ago": 460,
+      "author": "niamh",
+      "message": "Orders service: schema and checkout endpoint",
+      "files": [
+        "services/orders/package.json",
+        "services/orders/tsconfig.json",
+        "services/orders/Dockerfile",
+        "services/orders/src/index.ts",
+        "services/orders/src/db.ts",
+        "services/orders/src/logger.ts",
+        "services/orders/src/http.ts",
+        "services/orders/src/types.ts",
+        "services/orders/src/routes/checkout.ts",
+        "db/migrations/003_orders.sql"
+      ]
+    },
+    {
+      "days_ago": 458,
+      "author": "niamh",
+      "message": "Checkout prices the basket from the catalog",
+      "files": [
+        "services/orders/src/clients/catalog.ts",
+        "services/orders/src/pricing.ts",
+        "services/orders/src/pricing.test.ts",
+        "services/orders/src/routes/checkout.ts",
+        "services/catalog/src/routes/products.ts"
+      ]
+    },
+    {
+      "days_ago": 456,
+      "author": "niamh",
+      "message": "Take card payments through Tillpoint",
+      "files": [
+        "services/orders/src/clients/payments.ts",
+        "services/orders/src/routes/checkout.ts",
+        ".env.example"
+      ]
+    },
+    {
+      "days_ago": 455,
+      "author": "tomas",
+      "message": "Country and region data for the address form",
+      "files": [
+        "web/src/lib/countries.ts"
+      ]
+    },
+    {
+      "days_ago": 453,
+      "author": "tomas",
+      "message": "Checkout page with address form and card field",
+      "files": [
+        "web/src/pages/CheckoutPage.tsx",
+        "web/src/components/AddressForm.tsx",
+        "web/src/lib/payments.ts",
+        "web/src/lib/address.ts",
+        "web/src/App.tsx",
+        "web/index.html"
+      ]
+    },
+    {
+      "days_ago": 451,
+      "author": "niamh",
+      "message": "Checkout checks stock with the inventory service",
+      "files": [
+        "services/orders/src/clients/inventory.ts",
+        "services/orders/src/stock.ts",
+        "services/orders/src/routes/checkout.ts",
+        "docker-compose.yml"
+      ]
+    },
+    {
+      "days_ago": 449,
+      "author": "tomas",
+      "message": "Order confirmation page",
+      "files": [
+        "web/src/pages/OrderConfirmationPage.tsx",
+        "web/src/types/order.ts",
+        "web/src/App.tsx"
+      ]
+    },
+    {
+      "days_ago": 446,
+      "author": "niamh",
+      "message": "Validate checkout requests",
+      "files": [
+        "services/orders/src/validation.ts",
+        "services/orders/src/validation.test.ts",
+        "services/orders/src/routes/checkout.ts"
+      ]
+    },
+    {
+      "days_ago": 443,
+      "author": "tomas",
+      "message": "Add UK counties and US states",
+      "files": [
+        "web/src/lib/countries.ts"
+      ]
+    },
+    {
+      "days_ago": 440,
+      "author": "niamh",
+      "message": "Terraform for the AWS environment",
+      "files": [
+        "infra/terraform/main.tf",
+        "infra/terraform/variables.tf",
+        "infra/terraform/outputs.tf",
+        "infra/terraform/terraform.tfvars"
+      ]
+    },
+    {
+      "days_ago": 436,
+      "author": "niamh",
+      "message": "Deploy workflow",
+      "files": [
+        ".github/workflows/deploy.yml",
+        "README.md"
+      ]
+    },
+    {
+      "days_ago": 432,
+      "author": "tomas",
+      "message": "Address validation for Eircodes and UK postcodes",
+      "files": [
+        "web/src/lib/address.ts",
+        "web/src/lib/address.test.ts",
+        "web/src/components/AddressForm.tsx"
+      ]
+    },
+    {
+      "days_ago": 428,
+      "author": "niamh",
+      "message": "Architecture notes",
+      "files": [
+        "docs/architecture.md"
+      ]
+    },
+    {
+      "days_ago": 424,
+      "author": "tomas",
+      "message": "Regions for Germany, France, Italy, Spain and the Netherlands",
+      "files": [
+        "web/src/lib/countries.ts"
+      ]
+    },
+    {
+      "days_ago": 420,
+      "author": "niamh",
+      "message": "Update stock levels when an order is placed",
+      "files": [
+        "services/orders/src/stock.ts",
+        "services/orders/src/routes/checkout.ts"
+      ]
+    },
+    {
+      "days_ago": 415,
+      "author": "tomas",
+      "message": "Format money and dates in one place",
+      "files": [
+        "web/src/lib/format.ts",
+        "web/src/lib/format.test.ts",
+        "web/src/components/Price.tsx"
+      ]
+    },
+    {
+      "days_ago": 410,
+      "author": "niamh",
+      "message": "Seed script with sample products",
+      "files": [
+        "db/seed.sql",
+        "scripts/seed.sh",
+        "package.json"
+      ]
+    },
+    {
+      "days_ago": 405,
+      "author": "niamh",
+      "message": "Terraform: CloudFront in front of the web bucket",
+      "files": [
+        "infra/terraform/main.tf",
+        "infra/terraform/outputs.tf"
+      ]
+    },
+    {
+      "days_ago": 402,
+      "author": "tomas",
+      "message": "Document title per page",
+      "files": [
+        "web/src/hooks/useDocumentTitle.ts",
+        "web/src/pages/HomePage.tsx",
+        "web/src/pages/CartPage.tsx"
+      ]
+    },
+    {
+      "days_ago": 350,
+      "author": "niamh",
+      "message": "Cache catalog reads in memory for a minute",
+      "files": [
+        "services/catalog/src/cache.ts",
+        "services/catalog/src/cache.test.ts",
+        "services/catalog/src/routes/products.ts",
+        "services/catalog/src/routes/categories.ts"
+      ]
+    },
+    {
+      "days_ago": 349,
+      "author": "niamh",
+      "message": "Hold stock for showroom and phone customers",
+      "files": [
+        "db/migrations/004_reservations.sql",
+        "services/inventory/src/reservations.ts",
+        "services/inventory/src/routes/reservations.ts",
+        "services/inventory/src/validation.ts",
+        "services/inventory/src/index.ts"
+      ]
+    },
+    {
+      "days_ago": 347,
+      "author": "niamh",
+      "message": "Stock API reports what is available after holds",
+      "files": [
+        "services/inventory/src/levels.ts",
+        "services/inventory/src/routes/stock.ts",
+        "services/orders/src/clients/inventory.ts",
+        "services/orders/src/stock.ts",
+        "packages/shared-types/src/index.ts"
+      ]
+    },
+    {
+      "days_ago": 345,
+      "author": "tomas",
+      "message": "Track an order with its number and email",
+      "files": [
+        "web/src/pages/OrderDetailPage.tsx",
+        "web/src/App.tsx",
+        "web/src/components/Footer.tsx",
+        "web/src/lib/format.ts",
+        "web/src/lib/paths.ts"
+      ]
+    },
+    {
+      "days_ago": 344,
+      "author": "niamh",
+      "message": "Order lookup endpoint for customers",
+      "files": [
+        "services/orders/src/routes/orders.ts",
+        "services/orders/src/index.ts",
+        "services/orders/src/db.ts",
+        "services/orders/src/validation.ts"
+      ]
+    },
+    {
+      "days_ago": 342,
+      "author": "niamh",
+      "message": "Catalog lookup takes up to 100 ids",
+      "files": [
+        "services/catalog/src/routes/products.ts",
+        "services/catalog/src/validation.ts",
+        "services/orders/src/clients/catalog.ts"
+      ]
+    },
+    {
+      "days_ago": 341,
+      "author": "niamh",
+      "message": "Check stock for the whole basket in one request",
+      "files": [
+        "services/inventory/src/routes/stock.ts",
+        "services/inventory/src/validation.ts",
+        "services/orders/src/clients/inventory.ts",
+        "services/orders/src/stock.ts"
+      ]
+    },
+    {
+      "days_ago": 338,
+      "author": "tomas",
+      "message": "Basket shows low stock on each line",
+      "files": [
+        "web/src/components/CartLineRow.tsx",
+        "web/src/components/StockBadge.tsx",
+        "web/src/store/shopStore.ts",
+        "web/src/lib/cart.ts"
+      ]
+    },
+    {
+      "days_ago": 335,
+      "author": "niamh",
+      "message": "Delivery rates by zone",
+      "files": [
+        "services/orders/src/pricing.ts",
+        "services/orders/src/pricing.test.ts",
+        "services/orders/src/types.ts",
+        "packages/shared-types/src/index.ts",
+        "web/src/types/order.ts",
+        "services/orders/src/routes/checkout.ts"
+      ]
+    },
+    {
+      "days_ago": 333,
+      "author": "tomas",
+      "message": "Show delivery options at checkout",
+      "files": [
+        "web/src/pages/CheckoutPage.tsx",
+        "web/src/pages/CartPage.tsx",
+        "web/src/components/OrderSummary.tsx"
+      ]
+    },
+    {
+      "days_ago": 330,
+      "author": "niamh",
+      "message": "Bump express and pg",
+      "files": [
+        "services/catalog/package.json",
+        "services/orders/package.json",
+        "services/inventory/package.json"
+      ]
+    },
+    {
+      "days_ago": 328,
+      "author": "niamh",
+      "message": "Record a stock movement for each order line",
+      "files": [
+        "services/orders/src/stock.ts",
+        "services/orders/src/routes/checkout.ts",
+        "services/inventory/src/movements.ts"
+      ]
+    },
+    {
+      "days_ago": 325,
+      "author": "niamh",
+      "message": "Merge repeated basket lines at checkout",
+      "files": [
+        "services/orders/src/routes/checkout.ts",
+        "services/orders/src/validation.ts"
+      ]
+    },
+    {
+      "days_ago": 322,
+      "author": "niamh",
+      "message": "Discount codes",
+      "files": [
+        "db/migrations/005_discount_codes.sql",
+        "services/orders/src/db.ts",
+        "services/orders/src/pricing.ts",
+        "services/orders/src/pricing.test.ts",
+        "services/orders/src/routes/checkout.ts"
+      ]
+    },
+    {
+      "days_ago": 321,
+      "author": "niamh",
+      "message": "Orders carry the discount that was applied",
+      "files": [
+        "services/orders/src/types.ts",
+        "packages/shared-types/src/index.ts"
+      ]
+    },
+    {
+      "days_ago": 319,
+      "author": "tomas",
+      "message": "Discount code box on the checkout page",
+      "files": [
+        "web/src/pages/CheckoutPage.tsx",
+        "web/src/components/OrderSummary.tsx",
+        "web/src/lib/cart.ts",
+        "web/src/lib/cart.test.ts"
+      ]
+    },
+    {
+      "days_ago": 316,
+      "author": "niamh",
+      "message": "Return stock when an order is cancelled",
+      "files": [
+        "services/orders/src/stock.ts",
+        "services/orders/src/routes/orders.ts",
+        "services/inventory/src/movements.ts"
+      ]
+    },
+    {
+      "days_ago": 314,
+      "author": "tomas",
+      "message": "README: local setup steps",
+      "files": [
+        "README.md"
+      ]
+    },
+    {
+      "days_ago": 312,
+      "author": "niamh",
+      "message": "Admin token check for back-office endpoints",
+      "files": [
+        "services/catalog/src/http.ts",
+        "services/orders/src/http.ts",
+        "services/inventory/src/http.ts",
+        "services/catalog/src/index.ts",
+        "services/orders/src/index.ts",
+        "services/inventory/src/index.ts"
+      ]
+    },
+    {
+      "days_ago": 309,
+      "author": "niamh",
+      "message": "Catalog admin: create and edit products",
+      "files": [
+        "services/catalog/src/routes/admin.ts",
+        "services/catalog/src/products.ts",
+        "services/catalog/src/validation.ts",
+        "services/catalog/src/index.ts",
+        "services/catalog/src/categories.ts"
+      ]
+    },
+    {
+      "days_ago": 306,
+      "author": "tomas",
+      "message": "Admin sign-in and a hook for loading admin data",
+      "files": [
+        "web/src/hooks/useApi.ts",
+        "web/src/lib/adminToken.ts",
+        "web/src/components/AdminGate.tsx",
+        "web/src/components/AdminNav.tsx",
+        "web/src/App.tsx"
+      ]
+    },
+    {
+      "days_ago": 304,
+      "author": "niamh",
+      "message": "Checkout saves the delivery address on the order",
+      "files": [
+        "services/orders/src/routes/checkout.ts",
+        "services/orders/src/validation.ts"
+      ]
+    },
+    {
+      "days_ago": 303,
+      "author": "tomas",
+      "message": "Admin products page",
+      "files": [
+        "web/src/pages/AdminProductsPage.tsx",
+        "web/src/App.tsx",
+        "web/src/types/product.ts",
+        "web/src/styles.css"
+      ]
+    },
+    {
+      "days_ago": 300,
+      "author": "niamh",
+      "message": "Order summaries for the admin list",
+      "files": [
+        "services/orders/src/routes/orders.ts",
+        "services/orders/src/db.ts",
+        "services/orders/src/types.ts",
+        "packages/shared-types/src/index.ts",
+        "web/src/types/order.ts"
+      ]
+    },
+    {
+      "days_ago": 299,
+      "author": "tomas",
+      "message": "Remember the products a customer has seen",
+      "files": [
+        "web/src/store/shopStore.ts",
+        "web/src/pages/HomePage.tsx",
+        "web/src/lib/cart.ts"
+      ]
+    },
+    {
+      "days_ago": 297,
+      "author": "tomas",
+      "message": "Admin orders page",
+      "files": [
+        "web/src/pages/AdminOrdersPage.tsx",
+        "web/src/App.tsx",
+        "web/src/hooks/useApi.ts"
+      ]
+    },
+    {
+      "days_ago": 294,
+      "author": "niamh",
+      "message": "Stock levels list with reorder levels",
+      "files": [
+        "services/inventory/src/levels.ts",
+        "services/inventory/src/routes/admin.ts",
+        "services/inventory/src/validation.ts",
+        "services/orders/src/stock.ts"
+      ]
+    },
+    {
+      "days_ago": 291,
+      "author": "tomas",
+      "message": "Admin stock page",
+      "files": [
+        "web/src/pages/AdminStockPage.tsx",
+        "web/src/App.tsx",
+        "web/src/types/product.ts"
+      ]
+    },
+    {
+      "days_ago": 288,
+      "author": "niamh",
+      "message": "Products that were never stocked report zero",
+      "files": [
+        "services/inventory/src/levels.ts",
+        "services/orders/src/stock.ts",
+        "services/orders/src/routes/checkout.ts"
+      ]
+    },
+    {
+      "days_ago": 285,
+      "author": "niamh",
+      "message": "Dispatch orders with a tracking number",
+      "files": [
+        "db/migrations/006_order_shipping.sql",
+        "services/orders/src/db.ts",
+        "services/orders/src/routes/orders.ts",
+        "services/orders/src/types.ts",
+        "packages/shared-types/src/index.ts",
+        "web/src/types/order.ts"
+      ]
+    },
+    {
+      "days_ago": 283,
+      "author": "tomas",
+      "message": "Admin: mark orders as shipped",
+      "files": [
+        "web/src/pages/AdminOrdersPage.tsx",
+        "web/src/pages/OrderDetailPage.tsx"
+      ]
+    },
+    {
+      "days_ago": 280,
+      "author": "niamh",
+      "message": "Bump vitest and tsx",
+      "files": [
+        "services/catalog/package.json",
+        "services/orders/package.json",
+        "services/inventory/package.json"
+      ]
+    },
+    {
+      "days_ago": 278,
+      "author": "niamh",
+      "message": "Out-of-stock response lists the lines that fell short",
+      "files": [
+        "services/orders/src/stock.ts",
+        "services/orders/src/routes/checkout.ts"
+      ]
+    },
+    {
+      "days_ago": 275,
+      "author": "tomas",
+      "message": "Styles for admin tables and forms",
+      "files": [
+        "web/src/styles.css"
+      ]
+    },
+    {
+      "days_ago": 272,
+      "author": "niamh",
+      "message": "Stocktake and damage adjustments",
+      "files": [
+        "services/inventory/src/adjustments.ts",
+        "services/inventory/src/validation.ts",
+        "services/inventory/src/routes/admin.ts",
+        "packages/shared-types/src/index.ts"
+      ]
+    },
+    {
+      "days_ago": 270,
+      "author": "niamh",
+      "message": "Record when an order was cancelled",
+      "files": [
+        "services/orders/src/types.ts",
+        "packages/shared-types/src/index.ts",
+        "web/src/types/order.ts",
+        "services/orders/src/routes/orders.ts"
+      ]
+    },
+    {
+      "days_ago": 267,
+      "author": "niamh",
+      "message": "Holds and orders share one quantity limit per line",
+      "files": [
+        "services/orders/src/validation.ts",
+        "services/inventory/src/validation.ts"
+      ]
+    },
+    {
+      "days_ago": 264,
+      "author": "tomas",
+      "message": "Admin: hold stock for a customer",
+      "files": [
+        "web/src/pages/AdminStockPage.tsx",
+        "web/src/types/product.ts"
+      ]
+    },
+    {
+      "days_ago": 262,
+      "author": "niamh",
+      "message": "Featured products and faster name search",
+      "files": [
+        "db/migrations/007_product_featured_search.sql",
+        "services/catalog/src/products.ts",
+        "services/catalog/src/routes/products.ts",
+        "services/catalog/src/validation.ts",
+        "packages/shared-types/src/index.ts"
+      ]
+    },
+    {
+      "days_ago": 260,
+      "author": "tomas",
+      "message": "Home page uses the featured endpoint",
+      "files": [
+        "web/src/pages/HomePage.tsx",
+        "web/src/types/product.ts"
+      ]
+    },
+    {
+      "days_ago": 259,
+      "author": "niamh",
+      "message": "One error shape across the three services",
+      "files": [
+        "services/catalog/src/http.ts",
+        "services/orders/src/http.ts",
+        "services/inventory/src/http.ts"
+      ]
+    },
+    {
+      "days_ago": 257,
+      "author": "niamh",
+      "message": "Search by SKU and by several words",
+      "files": [
+        "services/catalog/src/search.ts",
+        "services/catalog/src/search.test.ts",
+        "services/catalog/src/products.ts",
+        "services/catalog/src/routes/products.ts"
+      ]
+    },
+    {
+      "days_ago": 254,
+      "author": "tomas",
+      "message": "Search page",
+      "files": [
+        "web/src/pages/SearchPage.tsx",
+        "web/src/components/SearchBox.tsx",
+        "web/src/hooks/useDebounce.ts",
+        "web/src/components/Header.tsx",
+        "web/src/App.tsx"
+      ]
+    },
+    {
+      "days_ago": 251,
+      "author": "niamh",
+      "message": "Products taken off sale cannot be ordered",
+      "files": [
+        "services/catalog/src/products.ts",
+        "services/orders/src/clients/catalog.ts",
+        "services/orders/src/routes/checkout.ts"
+      ]
+    },
+    {
+      "days_ago": 248,
+      "author": "niamh",
+      "message": "Link stock movements to orders and holds",
+      "files": [
+        "db/migrations/008_stock_movement_reference.sql",
+        "services/inventory/src/movements.ts",
+        "services/inventory/src/reservations.ts",
+        "services/orders/src/stock.ts",
+        "packages/shared-types/src/index.ts"
+      ]
+    },
+    {
+      "days_ago": 245,
+      "author": "niamh",
+      "message": "Script to create the next migration file",
+      "files": [
+        "scripts/new-migration.sh",
+        "README.md"
+      ]
+    },
+    {
+      "days_ago": 242,
+      "author": "niamh",
+      "message": "Job that ends holds when their time runs out",
+      "files": [
+        "services/inventory/src/jobs.ts",
+        "services/inventory/src/reservations.ts",
+        "services/inventory/src/index.ts"
+      ]
+    },
+    {
+      "days_ago": 240,
+      "author": "tomas",
+      "message": "Order page shows dispatch details",
+      "files": [
+        "web/src/pages/OrderDetailPage.tsx",
+        "web/src/lib/format.ts",
+        "web/src/lib/format.test.ts"
+      ]
+    },
+    {
+      "days_ago": 237,
+      "author": "niamh",
+      "message": "Stock movements list filters by product",
+      "files": [
+        "services/inventory/src/movements.ts",
+        "services/inventory/src/routes/admin.ts",
+        "services/inventory/src/validation.ts"
+      ]
+    },
+    {
+      "days_ago": 236,
+      "author": "niamh",
+      "message": "Checkout answers 409 when a line cannot be met",
+      "files": [
+        "services/orders/src/routes/checkout.ts",
+        "services/orders/src/stock.ts"
+      ]
+    },
+    {
+      "days_ago": 234,
+      "author": "niamh",
+      "message": "Order movements use the same reasons as adjustments",
+      "files": [
+        "services/orders/src/stock.ts",
+        "services/inventory/src/movements.ts"
+      ]
+    },
+    {
+      "days_ago": 231,
+      "author": "niamh",
+      "message": "Product image uploads to S3",
+      "files": [
+        "services/catalog/src/images.ts",
+        "services/catalog/src/routes/admin.ts",
+        "services/catalog/src/validation.ts",
+        "services/catalog/package.json",
+        ".env.example"
+      ]
+    },
+    {
+      "days_ago": 228,
+      "author": "niamh",
+      "message": "Terraform: images bucket behind CloudFront",
+      "files": [
+        "infra/terraform/main.tf",
+        "infra/terraform/variables.tf"
+      ]
+    },
+    {
+      "days_ago": 225,
+      "author": "niamh",
+      "message": "Refunded status for orders that were sent back",
+      "files": [
+        "services/orders/src/types.ts",
+        "services/orders/src/types.test.ts",
+        "packages/shared-types/src/index.ts",
+        "web/src/types/order.ts",
+        "services/orders/src/routes/orders.ts"
+      ]
+    },
+    {
+      "days_ago": 222,
+      "author": "niamh",
+      "message": "Refunds can put goods back into stock",
+      "files": [
+        "services/orders/src/routes/orders.ts",
+        "services/orders/src/stock.ts",
+        "services/orders/src/validation.ts",
+        "services/orders/src/clients/payments.ts"
+      ]
+    },
+    {
+      "days_ago": 221,
+      "author": "niamh",
+      "message": "Parse every request at the edge of its route",
+      "files": [
+        "services/catalog/src/validation.ts",
+        "services/orders/src/validation.ts",
+        "services/inventory/src/validation.ts"
+      ]
+    },
+    {
+      "days_ago": 219,
+      "author": "tomas",
+      "message": "Admin: cancel and refund orders",
+      "files": [
+        "web/src/pages/AdminOrdersPage.tsx"
+      ]
+    },
+    {
+      "days_ago": 216,
+      "author": "niamh",
+      "message": "Stock list CSV export",
+      "files": [
+        "services/inventory/src/csv.ts",
+        "services/inventory/src/csv.test.ts",
+        "services/inventory/src/routes/admin.ts"
+      ]
+    },
+    {
+      "days_ago": 213,
+      "author": "tomas",
+      "message": "Admin: download the stock list",
+      "files": [
+        "web/src/pages/AdminStockPage.tsx",
+        "web/src/hooks/useApi.ts"
+      ]
+    },
+    {
+      "days_ago": 210,
+      "author": "niamh",
+      "message": "Health checks include the database",
+      "files": [
+        "services/catalog/src/index.ts",
+        "services/orders/src/index.ts",
+        "services/inventory/src/index.ts"
+      ]
+    },
+    {
+      "days_ago": 207,
+      "author": "niamh",
+      "message": "Deploy: wait for services to settle before publishing the web app",
+      "files": [
+        ".github/workflows/deploy.yml"
+      ]
+    },
+    {
+      "days_ago": 204,
+      "author": "niamh",
+      "message": "Stock level timestamps update on every change",
+      "files": [
+        "services/inventory/src/levels.ts",
+        "services/inventory/src/adjustments.ts",
+        "services/inventory/src/reservations.ts",
+        "services/orders/src/stock.ts"
+      ]
+    },
+    {
+      "days_ago": 201,
+      "author": "niamh",
+      "message": "Checkout logs order total and country",
+      "files": [
+        "services/orders/src/routes/checkout.ts",
+        "services/orders/src/logger.ts"
+      ]
+    },
+    {
+      "days_ago": 199,
+      "author": "tomas",
+      "message": "Tighter spacing on small screens",
+      "files": [
+        "web/src/styles.css"
+      ]
+    },
+    {
+      "days_ago": 198,
+      "author": "niamh",
+      "message": "Queue order confirmation emails for the mailer",
+      "files": [
+        "services/orders/src/email.ts",
+        "services/orders/src/routes/checkout.ts",
+        "services/orders/package.json",
+        ".env.example",
+        "docker-compose.yml"
+      ]
+    },
+    {
+      "days_ago": 195,
+      "author": "niamh",
+      "message": "Terraform: order email queue",
+      "files": [
+        "infra/terraform/main.tf",
+        "infra/terraform/outputs.tf"
+      ]
+    },
+    {
+      "days_ago": 193,
+      "author": "tomas",
+      "message": "Search results are remembered for the basket",
+      "files": [
+        "web/src/pages/SearchPage.tsx",
+        "web/src/store/shopStore.ts"
+      ]
+    },
+    {
+      "days_ago": 192,
+      "author": "niamh",
+      "message": "Dispatch and cancellation emails",
+      "files": [
+        "services/orders/src/email.ts",
+        "services/orders/src/routes/orders.ts"
+      ]
+    },
+    {
+      "days_ago": 191,
+      "author": "niamh",
+      "message": "Keep the Tillpoint charge reference on paid orders",
+      "files": [
+        "services/orders/src/routes/checkout.ts",
+        "services/orders/src/clients/payments.ts"
+      ]
+    },
+    {
+      "days_ago": 189,
+      "author": "niamh",
+      "message": "Daily sales and top products reports",
+      "files": [
+        "services/orders/src/db.ts",
+        "services/orders/src/routes/orders.ts",
+        "services/orders/src/validation.ts"
+      ]
+    },
+    {
+      "days_ago": 186,
+      "author": "tomas",
+      "message": "Admin orders: sales for the last week",
+      "files": [
+        "web/src/pages/AdminOrdersPage.tsx",
+        "web/src/lib/format.ts"
+      ]
+    },
+    {
+      "days_ago": 183,
+      "author": "niamh",
+      "message": "Line totals on order items",
+      "files": [
+        "services/orders/src/db.ts",
+        "services/orders/src/types.ts",
+        "packages/shared-types/src/index.ts",
+        "web/src/types/order.ts"
+      ]
+    },
+    {
+      "days_ago": 180,
+      "author": "tomas",
+      "message": "Order page uses line totals from the API",
+      "files": [
+        "web/src/pages/OrderDetailPage.tsx"
+      ]
+    },
+    {
+      "days_ago": 177,
+      "author": "niamh",
+      "message": "Stock lookups accept up to 100 products",
+      "files": [
+        "services/inventory/src/validation.ts",
+        "services/inventory/src/routes/stock.ts",
+        "services/orders/src/clients/inventory.ts"
+      ]
+    },
+    {
+      "days_ago": 174,
+      "author": "niamh",
+      "message": "Catalog lookup returns products in id order",
+      "files": [
+        "services/catalog/src/products.ts",
+        "services/orders/src/clients/catalog.ts"
+      ]
+    },
+    {
+      "days_ago": 171,
+      "author": "tomas",
+      "message": "Quantity input keeps within stock",
+      "files": [
+        "web/src/components/QuantityInput.tsx",
+        "web/src/store/shopStore.ts"
+      ]
+    },
+    {
+      "days_ago": 168,
+      "author": "niamh",
+      "message": "Bump zod",
+      "files": [
+        "services/catalog/package.json",
+        "services/orders/package.json",
+        "services/inventory/package.json"
+      ]
+    },
+    {
+      "days_ago": 165,
+      "author": "niamh",
+      "message": "Minimum spend on discount codes",
+      "files": [
+        "services/orders/src/pricing.ts",
+        "services/orders/src/pricing.test.ts",
+        "services/orders/src/routes/checkout.ts"
+      ]
+    },
+    {
+      "days_ago": 163,
+      "author": "niamh",
+      "message": "Tests for discount rounding",
+      "files": [
+        "services/orders/src/pricing.test.ts"
+      ]
+    },
+    {
+      "days_ago": 162,
+      "author": "tomas",
+      "message": "Checkout shows the message for a code that cannot be used",
+      "files": [
+        "web/src/pages/CheckoutPage.tsx"
+      ]
+    },
+    {
+      "days_ago": 159,
+      "author": "niamh",
+      "message": "Free delivery in Ireland counts the basket after discount",
+      "files": [
+        "services/orders/src/routes/checkout.ts",
+        "services/orders/src/pricing.ts"
+      ]
+    },
+    {
+      "days_ago": 156,
+      "author": "niamh",
+      "message": "Reorder log line names the product and its level",
+      "files": [
+        "services/orders/src/stock.ts",
+        "services/inventory/src/levels.ts"
+      ]
+    },
+    {
+      "days_ago": 153,
+      "author": "niamh",
+      "message": "README: deployment and conventions",
+      "files": [
+        "README.md"
+      ]
+    },
+    {
+      "days_ago": 150,
+      "author": "tomas",
+      "message": "Add React Query and move the product list to it",
+      "files": [
+        "web/src/lib/queryClient.ts",
+        "web/src/lib/api.ts",
+        "web/src/App.tsx",
+        "web/src/pages/ProductListPage.tsx",
+        "web/package.json",
+        "docs/architecture.md"
+      ]
+    },
+    {
+      "days_ago": 149,
+      "author": "niamh",
+      "message": "Units held for customers are left out of what checkout can sell",
+      "files": [
+        "services/orders/src/stock.ts",
+        "services/inventory/src/levels.ts",
+        "services/inventory/src/reservations.ts"
+      ]
+    },
+    {
+      "days_ago": 146,
+      "author": "niamh",
+      "message": "Stock check uses the merged quantity for each product",
+      "files": [
+        "services/orders/src/stock.ts",
+        "services/orders/src/routes/checkout.ts"
+      ]
+    },
+    {
+      "days_ago": 143,
+      "author": "niamh",
+      "message": "Stock API validates product ids",
+      "files": [
+        "services/inventory/src/routes/stock.ts",
+        "services/inventory/src/validation.ts"
+      ]
+    },
+    {
+      "days_ago": 141,
+      "author": "tomas",
+      "message": "Empty states for product lists",
+      "files": [
+        "web/src/components/ProductGrid.tsx",
+        "web/src/components/StatusMessage.tsx"
+      ]
+    },
+    {
+      "days_ago": 140,
+      "author": "niamh",
+      "message": "Product edits must change at least one field",
+      "files": [
+        "services/catalog/src/validation.ts",
+        "services/catalog/src/routes/admin.ts"
+      ]
+    },
+    {
+      "days_ago": 137,
+      "author": "niamh",
+      "message": "Holds list filters by status and product",
+      "files": [
+        "services/inventory/src/reservations.ts",
+        "services/inventory/src/routes/reservations.ts",
+        "services/inventory/src/validation.ts"
+      ]
+    },
+    {
+      "days_ago": 134,
+      "author": "niamh",
+      "message": "Checkout and stock API agree on the stock level fields",
+      "files": [
+        "services/orders/src/clients/inventory.ts",
+        "services/orders/src/stock.ts",
+        "services/inventory/src/levels.ts",
+        "services/inventory/src/routes/stock.ts"
+      ]
+    },
+    {
+      "days_ago": 133,
+      "author": "niamh",
+      "message": "Services read port and log level the same way",
+      "files": [
+        "services/catalog/src/index.ts",
+        "services/orders/src/index.ts",
+        "services/inventory/src/index.ts"
+      ]
+    },
+    {
+      "days_ago": 131,
+      "author": "tomas",
+      "message": "Footer delivery note and opening hours",
+      "files": [
+        "web/src/components/Footer.tsx"
+      ]
+    },
+    {
+      "days_ago": 128,
+      "author": "tomas",
+      "message": "Product page loads product and stock with React Query",
+      "files": [
+        "web/src/pages/ProductDetailPage.tsx",
+        "web/src/lib/queryClient.ts"
+      ]
+    },
+    {
+      "days_ago": 127,
+      "author": "niamh",
+      "message": "Endpoint to check a discount code before ordering",
+      "files": [
+        "services/orders/src/routes/checkout.ts",
+        "services/orders/src/validation.ts"
+      ]
+    },
+    {
+      "days_ago": 126,
+      "author": "tomas",
+      "message": "Checkout applies codes through the discount endpoint",
+      "files": [
+        "web/src/pages/CheckoutPage.tsx"
+      ]
+    },
+    {
+      "days_ago": 125,
+      "author": "niamh",
+      "message": "Collected holds write a stock movement",
+      "files": [
+        "services/inventory/src/reservations.ts",
+        "services/inventory/src/movements.ts"
+      ]
+    },
+    {
+      "days_ago": 122,
+      "author": "niamh",
+      "message": "Idempotency keys on Tillpoint requests",
+      "files": [
+        "services/orders/src/clients/payments.ts",
+        "services/orders/src/routes/checkout.ts"
+      ]
+    },
+    {
+      "days_ago": 121,
+      "author": "niamh",
+      "message": "Tests for slug suffixes",
+      "files": [
+        "services/catalog/src/slug.test.ts"
+      ]
+    },
+    {
+      "days_ago": 119,
+      "author": "niamh",
+      "message": "Order status changes check the current status",
+      "files": [
+        "services/orders/src/db.ts",
+        "services/orders/src/routes/orders.ts"
+      ]
+    },
+    {
+      "days_ago": 116,
+      "author": "niamh",
+      "message": "Request logs leave out health checks",
+      "files": [
+        "services/catalog/src/http.ts",
+        "services/orders/src/http.ts",
+        "services/inventory/src/http.ts"
+      ]
+    },
+    {
+      "days_ago": 113,
+      "author": "niamh",
+      "message": "Cancelled orders return stock with the order id",
+      "files": [
+        "services/orders/src/stock.ts",
+        "services/orders/src/routes/orders.ts",
+        "services/inventory/src/movements.ts"
+      ]
+    },
+    {
+      "days_ago": 110,
+      "author": "tomas",
+      "message": "Basket estimate uses the Irish standard rate",
+      "files": [
+        "web/src/pages/CartPage.tsx"
+      ]
+    },
+    {
+      "days_ago": 107,
+      "author": "niamh",
+      "message": "Express delivery for Ireland and the UK",
+      "files": [
+        "services/orders/src/pricing.ts",
+        "services/orders/src/pricing.test.ts",
+        "services/orders/src/types.ts",
+        "packages/shared-types/src/index.ts",
+        "web/src/types/order.ts",
+        "services/orders/src/validation.ts"
+      ]
+    },
+    {
+      "days_ago": 104,
+      "author": "tomas",
+      "message": "Choose a delivery option at checkout",
+      "files": [
+        "web/src/pages/CheckoutPage.tsx",
+        "web/src/styles.css"
+      ]
+    },
+    {
+      "days_ago": 101,
+      "author": "niamh",
+      "message": "Checkout turns down delivery options a country does not have",
+      "files": [
+        "services/orders/src/routes/checkout.ts",
+        "services/orders/src/validation.test.ts"
+      ]
+    },
+    {
+      "days_ago": 98,
+      "author": "niamh",
+      "message": "Terraform: variables for task size and database class",
+      "files": [
+        "infra/terraform/main.tf",
+        "infra/terraform/variables.tf",
+        "infra/terraform/terraform.tfvars"
+      ]
+    },
+    {
+      "days_ago": 97,
+      "author": "niamh",
+      "message": "Same log format in the three services",
+      "files": [
+        "services/catalog/src/logger.ts",
+        "services/orders/src/logger.ts",
+        "services/inventory/src/logger.ts"
+      ]
+    },
+    {
+      "days_ago": 95,
+      "author": "niamh",
+      "message": "Deploy: publish index.html without caching",
+      "files": [
+        ".github/workflows/deploy.yml"
+      ]
+    },
+    {
+      "days_ago": 92,
+      "author": "niamh",
+      "message": "Adjustments cannot go below held stock",
+      "files": [
+        "services/inventory/src/adjustments.ts",
+        "services/inventory/src/reservations.ts"
+      ]
+    },
+    {
+      "days_ago": 89,
+      "author": "niamh",
+      "message": "Stock check compares against available units",
+      "files": [
+        "services/orders/src/stock.ts",
+        "services/orders/src/clients/inventory.ts",
+        "services/inventory/src/levels.ts"
+      ]
+    },
+    {
+      "days_ago": 87,
+      "author": "tomas",
+      "message": "Pagination shows the page count",
+      "files": [
+        "web/src/components/Pagination.tsx"
+      ]
+    },
+    {
+      "days_ago": 86,
+      "author": "niamh",
+      "message": "Bump TypeScript to 5.4",
+      "files": [
+        "package.json",
+        "packages/shared-types/package.json",
+        "services/catalog/package.json",
+        "services/orders/package.json",
+        "services/inventory/package.json"
+      ]
+    },
+    {
+      "days_ago": 83,
+      "author": "niamh",
+      "message": "Order lookup ignores case in the email address",
+      "files": [
+        "services/orders/src/routes/orders.ts",
+        "services/orders/src/validation.ts"
+      ]
+    },
+    {
+      "days_ago": 80,
+      "author": "tomas",
+      "message": "Admin stock: reasons for adjustments",
+      "files": [
+        "web/src/pages/AdminStockPage.tsx"
+      ]
+    },
+    {
+      "days_ago": 79,
+      "author": "niamh",
+      "message": "Trim and limit free-text fields",
+      "files": [
+        "services/catalog/src/validation.ts",
+        "services/orders/src/validation.ts",
+        "services/inventory/src/validation.ts"
+      ]
+    },
+    {
+      "days_ago": 77,
+      "author": "niamh",
+      "message": "Database pool settings for the busy season",
+      "files": [
+        "services/catalog/src/db.ts",
+        "services/orders/src/db.ts",
+        "services/inventory/src/db.ts"
+      ]
+    },
+    {
+      "days_ago": 74,
+      "author": "niamh",
+      "message": "Low stock list sorts by what is left",
+      "files": [
+        "services/inventory/src/levels.ts",
+        "services/inventory/src/routes/admin.ts"
+      ]
+    },
+    {
+      "days_ago": 73,
+      "author": "tomas",
+      "message": "Eircode label and hint on the address form",
+      "files": [
+        "web/src/components/AddressForm.tsx",
+        "web/src/lib/address.ts",
+        "web/src/lib/address.test.ts"
+      ]
+    },
+    {
+      "days_ago": 71,
+      "author": "niamh",
+      "message": "Order stock movements record units per line",
+      "files": [
+        "services/orders/src/stock.ts",
+        "services/inventory/src/movements.ts"
+      ]
+    },
+    {
+      "days_ago": 68,
+      "author": "tomas",
+      "message": "Checkout button shows progress while the order is placed",
+      "files": [
+        "web/src/pages/CheckoutPage.tsx"
+      ]
+    },
+    {
+      "days_ago": 65,
+      "author": "niamh",
+      "message": "Count a discount as used when its order is paid",
+      "files": [
+        "services/orders/src/routes/checkout.ts"
+      ]
+    },
+    {
+      "days_ago": 62,
+      "author": "niamh",
+      "message": "Structured fields on stock log lines",
+      "files": [
+        "services/orders/src/stock.ts",
+        "services/inventory/src/adjustments.ts",
+        "services/inventory/src/reservations.ts"
+      ]
+    },
+    {
+      "days_ago": 59,
+      "author": "niamh",
+      "message": "Catalog cache clears when a product is edited",
+      "files": [
+        "services/catalog/src/cache.ts",
+        "services/catalog/src/cache.test.ts",
+        "services/catalog/src/routes/admin.ts"
+      ]
+    },
+    {
+      "days_ago": 58,
+      "author": "niamh",
+      "message": "Checkout and stock lookups handle products with no stock row",
+      "files": [
+        "services/orders/src/routes/checkout.ts",
+        "services/orders/src/stock.ts",
+        "services/inventory/src/levels.ts"
+      ]
+    },
+    {
+      "days_ago": 56,
+      "author": "tomas",
+      "message": "Category links in the header",
+      "files": [
+        "web/src/components/Header.tsx",
+        "web/src/components/CategoryNav.tsx"
+      ]
+    },
+    {
+      "days_ago": 53,
+      "author": "niamh",
+      "message": "Checkout message when an item is no longer sold",
+      "files": [
+        "services/orders/src/routes/checkout.ts",
+        "services/orders/src/clients/catalog.ts"
+      ]
+    },
+    {
+      "days_ago": 50,
+      "author": "niamh",
+      "message": "Close the database pool on shutdown",
+      "files": [
+        "services/catalog/src/index.ts",
+        "services/orders/src/index.ts",
+        "services/inventory/src/index.ts"
+      ]
+    },
+    {
+      "days_ago": 48,
+      "author": "niamh",
+      "message": "Item count on order summaries",
+      "files": [
+        "services/orders/src/db.ts",
+        "services/orders/src/types.ts",
+        "packages/shared-types/src/index.ts",
+        "web/src/types/order.ts"
+      ]
+    },
+    {
+      "days_ago": 46,
+      "author": "tomas",
+      "message": "Admin orders list shows item counts",
+      "files": [
+        "web/src/pages/AdminOrdersPage.tsx"
+      ]
+    },
+    {
+      "days_ago": 44,
+      "author": "niamh",
+      "message": "Holds last 48 hours unless told otherwise",
+      "files": [
+        "services/inventory/src/validation.ts",
+        "services/inventory/src/reservations.ts"
+      ]
+    },
+    {
+      "days_ago": 43,
+      "author": "tomas",
+      "message": "Admin products: change a price from the list",
+      "files": [
+        "web/src/pages/AdminProductsPage.tsx"
+      ]
+    },
+    {
+      "days_ago": 41,
+      "author": "niamh",
+      "message": "Reorder check after checkout covers every line",
+      "files": [
+        "services/orders/src/stock.ts",
+        "services/orders/src/routes/checkout.ts"
+      ]
+    },
+    {
+      "days_ago": 38,
+      "author": "niamh",
+      "message": "Page size for the admin stock list",
+      "files": [
+        "services/inventory/src/validation.ts",
+        "services/inventory/src/routes/admin.ts",
+        "services/inventory/src/levels.ts"
+      ]
+    },
+    {
+      "days_ago": 37,
+      "author": "niamh",
+      "message": "Prices are whole cents from catalog to checkout",
+      "files": [
+        "services/catalog/src/validation.ts",
+        "services/orders/src/clients/catalog.ts",
+        "services/orders/src/routes/checkout.ts"
+      ]
+    },
+    {
+      "days_ago": 35,
+      "author": "niamh",
+      "message": "Free delivery threshold as a named constant",
+      "files": [
+        "services/orders/src/pricing.ts",
+        "services/orders/src/pricing.test.ts"
+      ]
+    },
+    {
+      "days_ago": 32,
+      "author": "tomas",
+      "message": "Home page copy for the season",
+      "files": [
+        "web/src/pages/HomePage.tsx"
+      ]
+    },
+    {
+      "days_ago": 29,
+      "author": "niamh",
+      "message": "Returns and adjustments share movement reasons",
+      "files": [
+        "services/orders/src/stock.ts",
+        "services/inventory/src/movements.ts",
+        "services/inventory/src/adjustments.ts"
+      ]
+    },
+    {
+      "days_ago": 27,
+      "author": "tomas",
+      "message": "Show order numbers as TK-000123",
+      "files": [
+        "web/src/lib/format.ts",
+        "web/src/lib/format.test.ts",
+        "web/src/pages/OrderConfirmationPage.tsx"
+      ]
+    },
+    {
+      "days_ago": 26,
+      "author": "niamh",
+      "message": "Declined cards show the message from Tillpoint",
+      "files": [
+        "services/orders/src/clients/payments.ts",
+        "services/orders/src/routes/checkout.ts"
+      ]
+    },
+    {
+      "days_ago": 23,
+      "author": "niamh",
+      "message": "Checkout checks availability before looking up the discount",
+      "files": [
+        "services/orders/src/routes/checkout.ts",
+        "services/orders/src/stock.ts"
+      ]
+    },
+    {
+      "days_ago": 20,
+      "author": "niamh",
+      "message": "Stock check and holds use the same availability rule",
+      "files": [
+        "services/inventory/src/reservations.ts",
+        "services/inventory/src/levels.ts",
+        "services/orders/src/stock.ts"
+      ]
+    },
+    {
+      "days_ago": 17,
+      "author": "tomas",
+      "message": "Basket badge counts units",
+      "files": [
+        "web/src/components/Header.tsx",
+        "web/src/hooks/useCartTotals.ts",
+        "web/src/lib/cart.ts"
+      ]
+    },
+    {
+      "days_ago": 15,
+      "author": "niamh",
+      "message": "Delivery rates endpoint takes the basket subtotal",
+      "files": [
+        "services/orders/src/routes/checkout.ts",
+        "services/orders/src/validation.ts"
+      ]
+    },
+    {
+      "days_ago": 14,
+      "author": "niamh",
+      "message": "Deploy: type-check before running tests",
+      "files": [
+        ".github/workflows/deploy.yml"
+      ]
+    },
+    {
+      "days_ago": 11,
+      "author": "niamh",
+      "message": "Order placed log includes the number of lines",
+      "files": [
+        "services/orders/src/routes/checkout.ts"
+      ]
+    },
+    {
+      "days_ago": 9,
+      "author": "tomas",
+      "message": "Dev proxy for the three services",
+      "files": [
+        "web/vite.config.ts"
+      ]
+    },
+    {
+      "days_ago": 8,
+      "author": "niamh",
+      "message": "Log line when stock is returned",
+      "files": [
+        "services/orders/src/stock.ts",
+        "services/orders/src/routes/orders.ts"
+      ]
+    },
+    {
+      "days_ago": 5,
+      "author": "niamh",
+      "message": "Stock API reads many products in one query",
+      "files": [
+        "services/inventory/src/levels.ts",
+        "services/inventory/src/routes/stock.ts",
+        "services/orders/src/clients/inventory.ts"
+      ]
+    },
+    {
+      "days_ago": 3,
+      "author": "tomas",
+      "message": "Order confirmation wording",
+      "files": [
+        "web/src/pages/OrderConfirmationPage.tsx"
+      ]
+    },
+    {
+      "days_ago": 1,
+      "author": "niamh",
+      "message": "Checkout log includes the delivery method",
+      "files": [
+        "services/orders/src/routes/checkout.ts"
+      ]
+    }
+  ]
+}
